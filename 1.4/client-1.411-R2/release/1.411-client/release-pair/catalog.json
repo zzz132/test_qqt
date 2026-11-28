@@ -1,0 +1,302 @@
+[
+  {
+    "path": "$PLUGINSDIR/nsExec.dll",
+    "size": 6144,
+    "sha256": "bb13f2d3154d74a50278e8b0d21d2d5863f30984878207ac778d5e110a8db0a9",
+    "optional_archive": false
+  },
+  {
+    "path": "Atl.dll",
+    "size": 77368,
+    "sha256": "dbdd7d432832de6093c440c963303b364eb37b5f66e39656d14e2f9d39a85f50",
+    "optional_archive": false
+  },
+  {
+    "path": "boost_python.dll",
+    "size": 184320,
+    "sha256": "3129ed9be7e41f7792094b8bda21acbdc93dc515dc558e93cd03c2eddda9a5d6",
+    "optional_archive": false
+  },
+  {
+    "path": "Client.exe",
+    "size": 14041088,
+    "sha256": "5fce083901cef451b11c121ef10d68b6f47f00424e731584ec2a14a77fbd5ebe",
+    "optional_archive": false
+  },
+  {
+    "path": "Client.exe.before-bubble-20b4d246c0cc.bak",
+    "size": 14032896,
+    "sha256": "20b4d246c0cc088c2b47ebdd3d856b9510e94f21f5440f1fb6318cd1c8eff3ed",
+    "optional_archive": true
+  },
+  {
+    "path": "Client.exe.before-frame16-b4d7e07e6c7f.bak",
+    "size": 14032896,
+    "sha256": "b4d7e07e6c7f0b605304acb92adfc72fb435eea193c43236610eb9412ded4419",
+    "optional_archive": true
+  },
+  {
+    "path": "Configuration.dll",
+    "size": 204800,
+    "sha256": "755d589b47dd9b75c867b3093d94381332389ec5ec97a283b211c6f87db7c257",
+    "optional_archive": false
+  },
+  {
+    "path": "Core.dll",
+    "size": 79168,
+    "sha256": "278503b04550636b62732ed91e2aedfbd8de52a24b74f733c3ac189a3f8ea926",
+    "optional_archive": false
+  },
+  {
+    "path": "d3d8.dll",
+    "size": 1819136,
+    "sha256": "c9d02619dfccf94369ed25549b3adc0a9848dea667c7de8e518c8366915999a6",
+    "optional_archive": false
+  },
+  {
+    "path": "fmodex.dll",
+    "size": 258048,
+    "sha256": "cbfd815f21fbc8a2a9f0478742bf54786cdd724b3172d7a626a81f601091f082",
+    "optional_archive": false
+  },
+  {
+    "path": "gameUI.dll",
+    "size": 323627,
+    "sha256": "7c18158c32f2cd9f6af02586493b7ae1ce157ebf9fd54f3bd7b6a55bbf0f592d",
+    "optional_archive": false
+  },
+  {
+    "path": "GFX.dll",
+    "size": 340090,
+    "sha256": "a05e88b2c814287fd16f6965e885841acd4f469d81e60e7b0f6d4d67569ef386",
+    "optional_archive": false
+  },
+  {
+    "path": "GFXOld.dll",
+    "size": 114822,
+    "sha256": "00815780efb4bfadeef2361e69bad420e227594e52642f32ff79787896d2342e",
+    "optional_archive": false
+  },
+  {
+    "path": "InstTXSSO.exe",
+    "size": 83968,
+    "sha256": "181538b684a4eb809546ac9b18e7b72c1b234a08f474393cf35e6002ac696ecb",
+    "optional_archive": false
+  },
+  {
+    "path": "map/msvcp60.dll",
+    "size": 56900,
+    "sha256": "b49cb79b64831b267b1029918a7f841051cbe498c064d9b0e9d884a368b6cf05",
+    "optional_archive": false
+  },
+  {
+    "path": "mfc42.dll",
+    "size": 1028096,
+    "sha256": "82bbc5cf4fd1caa18022a16d455be6251a0f88d1ef21533442c176e3673c76c8",
+    "optional_archive": false
+  },
+  {
+    "path": "msvcp60.dll",
+    "size": 401462,
+    "sha256": "f1fd0f1a54f196b19a6f21044092c89c02353dad173c236d80f6474cb8a7ea7f",
+    "optional_archive": false
+  },
+  {
+    "path": "NetCenter.dll",
+    "size": 330488,
+    "sha256": "cec370b93975834d9ec0d3adc8c5499637f8a4bb9f869445325f870f37783067",
+    "optional_archive": false
+  },
+  {
+    "path": "python23.dll",
+    "size": 974915,
+    "sha256": "0dafa09083e5e31093c0d2f437b7db6a5d2464b433c63e434127356c7fb41718",
+    "optional_archive": false
+  },
+  {
+    "path": "qqt-practice-rules.exe",
+    "size": 5064192,
+    "sha256": "a248e4735859037a7626fafc6feb301aac3664b64a5b75931cfead5b40dd8af4",
+    "optional_archive": false
+  },
+  {
+    "path": "QQTAvatar.dll",
+    "size": 73774,
+    "sha256": "08dc0ed9820bfff87bcb5e4e576ccdc3675119a061bb88ddfc2e3dfc5bb5356d",
+    "optional_archive": false
+  },
+  {
+    "path": "QQTDealer.dll",
+    "size": 69758,
+    "sha256": "b45a635d3e9cb7502d8eb3cd9879f4f8fb0be9cba2a14a3fa11a2f2578ed0614",
+    "optional_archive": false
+  },
+  {
+    "path": "QQTDir.dll",
+    "size": 182168,
+    "sha256": "3f8a7551371d7866a62220f665038a9e569db5233da8eb283637000abc5c3578",
+    "optional_archive": false
+  },
+  {
+    "path": "QQTDownloadCenter.dll",
+    "size": 94262,
+    "sha256": "e7ddbde38ba375a53cec3432a2e7f5e8c79b97819b7e95bfcb775f2f813d15d4",
+    "optional_archive": false
+  },
+  {
+    "path": "QQTEncoder.dll",
+    "size": 147503,
+    "sha256": "5f34a2b599dbb542c7087a315dcd33aa33b67f2f9ed935c6bcc1d0a4b2ad02f7",
+    "optional_archive": false
+  },
+  {
+    "path": "qqtfeatures.pyd",
+    "size": 3469824,
+    "sha256": "c2381056c40acaf3f020c375c2d2a9993138494ff6efff2ac76f4e81c068d008",
+    "optional_archive": false
+  },
+  {
+    "path": "qqtfeatures.pyd.qqt1-before-c0c32494",
+    "size": 1233408,
+    "sha256": "907a84bf26ab3b6f7ef3910d5bd61364717c059f235470fa2ecf545fdc501ca9",
+    "optional_archive": true
+  },
+  {
+    "path": "qqtfeatures.pyd.qqt2-before-217e92b",
+    "size": 1236992,
+    "sha256": "36e51fb11bea6bcb101b7a7c2c9c91f6775d21a4024a0b0f1797f13cd616495f",
+    "optional_archive": true
+  },
+  {
+    "path": "qqtfeatures.pyd.qqt4-before-model-sync-b6b20915",
+    "size": 1236480,
+    "sha256": "b6b20915b1e757db2e7e4cede381b12b99e4db43a2d0a2521ae4f49a31adda3b",
+    "optional_archive": true
+  },
+  {
+    "path": "QQTHelp.dll",
+    "size": 62688,
+    "sha256": "c5ec5b313e74691153c64e6ec51472dc619c9639ac6c57886bbdc37fb5f9003e",
+    "optional_archive": false
+  },
+  {
+    "path": "QQTLiveUpdate.exe",
+    "size": 716800,
+    "sha256": "74bf31087d4eb58f6ed7151cbae894ca2e86a6637d94042c831de891e7d7bbb6",
+    "optional_archive": false
+  },
+  {
+    "path": "QQTModules.dll",
+    "size": 569448,
+    "sha256": "c321a539302e13b9f1c06170f2fc4e91247692c6ed558b0c76e7821f0e45cc6c",
+    "optional_archive": false
+  },
+  {
+    "path": "QQTPing.dll",
+    "size": 45100,
+    "sha256": "7abd783f668a3371c12fb4a491ceec398bbca0f0d14fedd2a610d1de81be3c6e",
+    "optional_archive": false
+  },
+  {
+    "path": "QQTPPP.dll",
+    "size": 99768,
+    "sha256": "e6aadfcd95ab1eb6cae9206a5d8839781a6f1bf7fe71e3679e4d9721b6bc112e",
+    "optional_archive": false
+  },
+  {
+    "path": "qqtrender.pyd",
+    "size": 583680,
+    "sha256": "d98122f6ea3ea82aec9720b7c053ff04fcd81258e847aa1f9f078add78bfa00a",
+    "optional_archive": false
+  },
+  {
+    "path": "QQTSection.dll",
+    "size": 483328,
+    "sha256": "60dd33cdd576cd937dd87f3486ccb973a02fd5e28a854142dc4d8594c60db7cd",
+    "optional_archive": false
+  },
+  {
+    "path": "QQTShop2ND.dll",
+    "size": 131119,
+    "sha256": "373862a98ab5f5351507f60e6ee0fa8c906c7c74c8d985b56532492cbf678e13",
+    "optional_archive": false
+  },
+  {
+    "path": "QQTStatistic.dll",
+    "size": 41009,
+    "sha256": "671039c29878de1dc330381969af4168476045e6aaecdce41e698f5933f047f8",
+    "optional_archive": false
+  },
+  {
+    "path": "QQTTempDll.dll",
+    "size": 2154543,
+    "sha256": "ed6709ec2c243255fe7925535584588b501a06c7f2802da0c5d80e747a76a835",
+    "optional_archive": false
+  },
+  {
+    "path": "QQTWebMgr.dll",
+    "size": 36910,
+    "sha256": "74b03807f339b46b1809e626843b42df50b37a23b4be23351b0e9f9c59efe9b4",
+    "optional_archive": false
+  },
+  {
+    "path": "TenFact.dll",
+    "size": 44617,
+    "sha256": "6b66ddebf4123e14d571d1acf6a0bba054a36e0d73a7ab5db7b4e8741bf874c3",
+    "optional_archive": false
+  },
+  {
+    "path": "TenQQt.dll",
+    "size": 975432,
+    "sha256": "fe88059c3e5e1c6b6b3a2746acf9d9711a87a40241d6e272908229c0d83596db",
+    "optional_archive": false
+  },
+  {
+    "path": "TerSafe.dll",
+    "size": 2048,
+    "sha256": "1ffbe92e52862c8270e4faf83ae6fc29ae986c8c638f6d5e295c76bcd1c07a9d",
+    "optional_archive": false
+  },
+  {
+    "path": "TXSSO/bin/SSOAxCtrlForPTLogin.dll",
+    "size": 132472,
+    "sha256": "d2fd15d0fdcbeb1f8f8e51a03458434f65ca23e5dec880a6654bb0065359b085",
+    "optional_archive": false
+  },
+  {
+    "path": "TXSSO/bin/SSOCommon.dll",
+    "size": 1516920,
+    "sha256": "fab165cc7b13c83737cef4b5c3b7507abea75f5a45f7cc5405500b31da6da870",
+    "optional_archive": false
+  },
+  {
+    "path": "TXSSO/bin/SSOLUIControl.dll",
+    "size": 480632,
+    "sha256": "a86cc97093dfd5370104a9a41ec6685ecdd51a6e7106e6a4de352502b6ce8d74",
+    "optional_archive": false
+  },
+  {
+    "path": "TXSSO/bin/SSOPlatform.dll",
+    "size": 697720,
+    "sha256": "70eedcf7ddb6eea34a9a8da403a2706d8d948d903ac68002937fedd35b8fc84e",
+    "optional_archive": false
+  },
+  {
+    "path": "uninst.exe",
+    "size": 35376,
+    "sha256": "7bc1f27b9a374b8216bfdb6ac1efd4ce14cf66fa9b7a76209c5080dce62f4145",
+    "optional_archive": false
+  },
+  {
+    "path": "vqqsdl.dll",
+    "size": 724992,
+    "sha256": "11e6eac29128f64a370560bede55d42dd44866f0a1ea56d437175ae569376c3e",
+    "optional_archive": false
+  },
+  {
+    "path": "zlib1.dll",
+    "size": 55808,
+    "sha256": "8aaf9e851021d1afab9e2b93c9e796d37dd31c114a76476e6c00bd8931ee9446",
+    "optional_archive": false
+  }
+]

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QQTang GM 管理后台</title>
+    <link rel="stylesheet" href="app.css">
+    <link rel="stylesheet" href="enforcement-notifications.css">
+    <link rel="stylesheet" href="minimum-victory-pending.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>QQTang GM 管理后台</h1>
+            <div class="header-actions">
+                <a href="login-notice.html">登录公告编辑</a>
+                <button id="refreshBtn" class="btn-secondary">刷新</button>
+            </div>
+        </header>
+        <section class="panel" aria-labelledby="activity-entry-title">
+            <h2 id="activity-entry-title">活动配置入口</h2>
+            <p><a href="/gm/activities.html">星星兑换与特殊活动配置</a>：进入后选择“缀夜星活动”，编辑S宠物和装备的星星兑换要求。</p>
+            <p><a href="/gm/lucky-star.html">欢乐星糖币抽奖配置</a>：编辑抽奖价格、奖池与保底。</p>
+            <p><a href="/gm/lucky-star.html?kind=bubble_lottery">糖泡卡配置</a> · <a href="/gm/lucky-star.html?kind=wing_lottery">翅膀卡配置</a></p>
+        </section>
+
+        <section id="enforcementPanel" class="panel enforcement-panel" aria-labelledby="enforcementTitle" hidden>
+            <div class="panel-header">
+                <h2 id="enforcementTitle">自动处理提醒</h2>
+                <button id="enforcementDismiss" type="button" class="btn-secondary">知道了</button>
+            </div>
+            <p id="enforcementStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+            <ol id="enforcementEvents" class="enforcement-events"></ol>
+        </section>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="online">在线用户</button>
+            <button class="tab-btn" data-tab="accounts">账号管理</button>
+            <button class="tab-btn" data-tab="broadcast">全服通知</button>
+            <button class="tab-btn" data-tab="bans">封禁管理</button>
+            <button class="tab-btn" data-tab="rewards">奖励发放</button>
+            <button class="tab-btn" data-tab="rankings">玩家排行榜</button>
+            <button class="tab-btn" data-tab="patrol">巡查管理</button>
+            <button class="tab-btn" data-tab="security">防护统计</button>
+            <button class="tab-btn" data-tab="settings">注册设置</button>
+            <button class="tab-btn" data-tab="gameSettings">游戏设置</button>
+            <button class="tab-btn" data-tab="chatFilter">敏感词管理</button>
+            <a href="activities.html" class="tab-btn">特殊活动管理</a>
+            <a href="lucky-star.html" class="tab-btn">欢乐星配置</a>
+            <a href="lucky-star.html?kind=bubble_lottery" class="tab-btn">糖泡卡配置</a>
+            <a href="lucky-star.html?kind=wing_lottery" class="tab-btn">翅膀卡配置</a>
+        </nav>
+
+        <main>
+            <section id="chatFilterTab" class="tab-content">
+                <div class="panel">
+                    <h2>敏感词管理</h2>
+                    <p class="field-help">命中的词替换为星号，其余内容正常发送。覆盖大厅、房间、对局、私聊、家族和小喇叭；保存后立即生效，无需重启服务端。名称校验共用此词库。</p>
+                    <form id="chatFilterForm">
+                        <p class="field-help">新增词条每行一个，提交后直接写入数据库；不会替换已有词库。每词 1～64 个字符，支持单个汉字或字母，合计最多 5000 个词；英文不区分大小写，词条在句子或单词中出现也会屏蔽。</p>
+                        <div class="form-group"><label for="chatFilterCustom">新增自定义词条（支持批量粘贴）</label><textarea id="chatFilterCustom" rows="8" placeholder="词库加载完成后，输入需要新增的词，每行一个" disabled></textarea></div>
+                        <div class="chat-filter-actions">
+                            <button type="submit" id="saveChatFilter" class="btn-primary" disabled>新增并生效</button>
+                            <button type="button" id="retryChatFilter" class="btn-secondary">重新加载词库</button>
+                            <button type="button" id="exportChatFilter" class="btn-secondary" disabled>导出自定义词 JSON</button><span id="chatFilterCount" class="field-help"></span>
+                        </div>
+                        <p id="chatFilterPreview" class="field-help">新增内容会自动去重，点击按钮后才提交。</p><p id="chatFilterStatus" class="field-help" role="status" aria-live="polite">尚未加载词库，请点击“重新加载词库”。加载成功后可确认保存。</p>
+                        </form><h3>数据库自定义词库</h3><label for="chatFilterSearch">搜索已保存词条</label><input id="chatFilterSearch" type="search" placeholder="输入词条进行筛选"><div class="table-container"><table class="chat-filter-table"><thead><tr><th>词条</th><th>添加时间</th><th>操作者</th><th>操作</th></tr></thead><tbody id="chatFilterList"><tr><td colspan="4">等待加载数据库词库</td></tr></tbody></table></div><div class="chat-filter-actions"><button id="chatFilterPrev" type="button" class="btn-secondary" disabled>上一页</button><span id="chatFilterPage" class="field-help"></span><button id="chatFilterNext" type="button" class="btn-secondary" disabled>下一页</button></div><p class="field-help">升级后首次启动自动导入旧词库；后续以原数据库为准。删除仅影响自定义词，固定词库保持只读。</p><fieldset disabled><legend>客户端原固定词库（只读，不可修改）</legend>
+                        <div class="form-group"><label for="chatFilterPolitical">政治类</label><textarea id="chatFilterPolitical" rows="4" placeholder="等待服务器加载固定词条"></textarea></div>
+                        <div class="form-group"><label for="chatFilterSexual">色情类</label><textarea id="chatFilterSexual" rows="4" placeholder="等待服务器加载固定词条"></textarea></div>
+                        <div class="form-group"><label for="chatFilterInsults">辱骂类</label><textarea id="chatFilterInsults" rows="4" placeholder="等待服务器加载固定词条"></textarea></div>
+                        <div class="form-group"><label for="chatFilterAdvertising">广告类</label><textarea id="chatFilterAdvertising" rows="4" placeholder="等待服务器加载固定词条"></textarea></div>
+                        </fieldset>
+                </div>
+            </section>
+            <section id="securityTab" class="tab-content">
+                <section id="minimumVictoryPending" class="panel" aria-labelledby="minimumVictoryPendingTitle" aria-busy="false">
+                    <div class="panel-header"><h2 id="minimumVictoryPendingTitle">待核对局</h2><span id="minimumVictoryPendingCount" class="badge">未读取</span></div>
+                    <p class="field-help">最终经验尚未结算，未知经验与扣额显示“待结算”。阶段记录中的账号不一定是最终胜者；最终处理以“自动处理提醒”中的已结算事件为准。历史待核记录仅供查看。</p>
+                    <div class="pending-toolbar"><button id="minimumVictoryPendingRefresh" type="button" class="btn-secondary">刷新待核记录</button><span class="field-help">只在打开此页或点击按钮时读取。</span></div>
+                    <p id="minimumVictoryPendingStatus" class="field-help" role="status" aria-live="polite" aria-atomic="true">打开此页读取待核记录。</p>
+                    <div class="table-container"><table class="pending-table" role="table"><caption class="pending-caption">待核阶段记录</caption><thead><tr><th scope="col">账号</th><th scope="col">对局 / 关卡</th><th scope="col">地图</th><th scope="col">已观察用时 / 门槛</th><th scope="col">最终经验 / 扣额</th><th scope="col">记录时间</th></tr></thead><tbody id="minimumVictoryPendingRows"></tbody></table></div>
+                    <div class="pagination"><span id="minimumVictoryPendingPage">第 1 页 · 每页最多 50 条</span><button id="minimumVictoryPendingNext" type="button" class="btn-secondary" disabled>下一页</button></div>
+                </section>
+                <div class="panel">
+                    <div class="panel-header"><h2>防护统计</h2><span id="securityCount" class="badge">0 条</span></div>
+                    <p class="field-help">对局观察仅供人工核查；静态墙格判定已停用，历史位置记录不能作为TAB或穿墙作弊依据。另列的探险关卡门槛按开关执行永久封禁。次数为去重采样记录，每会话每类最多每10秒一条，不等于作弊次数。</p>
+                    <form id="securityFilterForm" class="catalog-controls">
+                        <label>QQ号 <input id="securityUin" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="全部账号" maxlength="10"></label>
+                        <label>记录类型 <select id="securityKind"><option value="">全部类型</option><option value="fast_kill">秒怪／异常速通</option><option value="damage">伤害异常</option><option value="bombs">无限泡／密集放泡</option><option value="speed">加速／位移异常</option><option value="wall">历史静态格位置记录</option><option value="adventure_rule">关卡规则封禁</option></select></label>
+                        <button type="submit" class="btn-secondary">查询记录</button>
+                    </form>
+                    <p id="securityStatus" class="field-help" role="status">打开此页读取记录。</p>
+                    <details><summary>各项检测范围</summary><ul id="securityCoverage"></ul></details>
+                    <details><summary>探险关卡血量／用时门槛</summary><p class="field-help">仅列出的普通探险适用，全部赛事豁免。按每关开局选定档位的最高血量及服务端本关耗时判断；严格低于门槛时永久封禁本关全部参战账号，可在“封禁管理”手动解除。等于门槛放行。</p><div class="table-container"><table><thead><tr><th>路线</th><th>房间最高血量下限</th><th>各关最低秒数（按关卡顺序）</th></tr></thead><tbody id="securityAdventureRules"></tbody></table></div></details>
+                    <h3>账号汇总</h3>
+                    <div class="table-container"><table><thead><tr><th>QQ号</th><th>昵称</th><th>类型</th><th>采样条数</th><th>最近记录</th></tr></thead><tbody id="securitySummary"></tbody></table></div>
+                    <h3>最近记录</h3>
+                    <div class="table-container"><table class="security-events"><thead><tr><th>时间</th><th>发送账号／昵称</th><th>类型</th><th>房间／地图</th><th>依据与核查事项</th></tr></thead><tbody id="securityEvents"></tbody></table></div>
+                    <div class="pagination"><button type="button" id="securityPrevious" class="btn-secondary">上一页</button><span id="securityPage">1 / 1</span><button type="button" id="securityNext" class="btn-secondary">下一页</button></div>
+                    <p class="field-help">保留最近7天、最多50,000条。房主代报时账号表示报告发送方，不直接归责给被报告的人物。未发现记录不能证明没有外挂。</p>
+                </div>
+            </section>
+            <!-- 在线用户面板 -->
+            <section id="onlineTab" class="tab-content active">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>在线用户列表</h2>
+                        <span id="onlineCount" class="badge">0</span>
+                    </div>
+                    <div class="catalog-controls">
+                        <input type="search" id="onlineSearch" placeholder="按 UIN / 昵称 / 房间号搜索">
+                    </div>
+                    <div id="onlineUsers" class="user-list"></div>
+                    <div class="pagination">
+                        <button id="onlinePrev" type="button" class="btn-secondary">上一页</button>
+                        <span id="onlinePage">第 1 / 1 页</span>
+                        <button id="onlineNext" type="button" class="btn-secondary">下一页</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="gameSettingsTab" class="tab-content">
+                <div class="panel">
+                    <h2>游戏设置</h2>
+                    <form id="gameSettingsForm">
+                        <div class="form-group">
+                            <label for="experienceMultiplier">Boss及旧奖励经验倍率</label>
+                            <input id="experienceMultiplier" type="number" min="0.1" max="100" step="0.01" value="1" required>
+                            <p class="field-help">保留原Boss及其他旧奖励策略。默认 1 倍；不控制非Boss竞技。</p>
+                        </div>
+                        <div class="form-group">
+                            <p id="todayRotationSummary" role="status">正在读取今日竞技模式和探险地图…</p>
+                            <p id="tomorrowRotationDate">明日预设（北京时间）</p>
+                            <label for="tomorrowCompetitiveMode">明日竞技模式</label>
+                            <select id="tomorrowCompetitiveMode">
+                                <option value="0">自动随机</option>
+                                <option value="1">普通竞技</option>
+                                <option value="2">踢泡泡</option>
+                                <option value="3">抢包子</option>
+                                <option value="4">比武模式</option>
+                                <option value="5">夺宝</option>
+                                <option value="6">英雄传说</option>
+                                <option value="7">机械世界</option>
+                                <option value="8">推箱子</option>
+                                <option value="13">坦克</option>
+                            </select>
+                            <label for="tomorrowAdventureRoute">明日探险地图</label>
+                            <select id="tomorrowAdventureRoute">
+                                <option value="0">自动随机</option>
+                                <option value="12">永冬之巅</option>
+                                <option value="6">迷之沙漠</option>
+                                <option value="3">机械王国</option>
+                                <option value="2">魔法王国2</option>
+                                <option value="4">黑龙王国</option>
+                                <option value="13">迷失森林</option>
+                            </select>
+                            <button id="saveTomorrowRotation" type="button">保存明日预设</button>
+                            <button id="refreshDailyRotation" type="button">刷新每日模式</button>
+                            <p class="field-help">每天北京时间00:00随机选出竞技模式和探险地图，重启不重抽。可提前指定明天，选择“自动随机”可取消预设；不影响今天和进行中的对局。今日竞技模式经验再乘2，非Boss免单局上限；普通对局与Boss共用独立的每日额度，为下方基础上限的2倍。Boss单局上限、单人、短局和观战资格规则保留。今日探险地图勇气经验再乘2。</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="competitiveExperienceExtra">非Boss竞技额外倍率</label>
+                            <input id="competitiveExperienceExtra" type="number" min="-0.9" max="100" step="0.01" value="0" required>
+                            <p class="field-help">普通模式平日为2+额外值，北京周六、周日为1.5+额外值；每日模式再乘2。VIP卡在最终每日倍率上加1，不再叠乘。地图拾取积分按原值入账。今日模式非Boss免单局上限，每日额度独立累计；经验倍率不放大每日额度。默认0；兼容旧降倍率允许负值。</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="adventureExperienceExtra">探险经验额外增加值</label>
+                            <input id="adventureExperienceExtra" type="number" min="-0.9" max="100" step="0.01" value="0" required>
+                            <p class="field-help">默认0：北京时间周一至周五1倍，周六、周日2倍。填1则平日2倍、周末3倍。仅探险勇气生效，再叠加地图、今日探险、难度及个人加成。</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="competitiveBossSmallPointCap">普通竞技 Boss 单局积分上限</label>
+                            <input id="competitiveBossSmallPointCap" type="number" min="1" max="1000000" step="1" value="900" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="competitiveBossLargePointCap">高血量竞技 Boss 单局积分上限</label>
+                            <input id="competitiveBossLargePointCap" type="number" min="1" max="1000000" step="1" value="1800" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="competitiveOrdinaryPointCap">普通竞技对局单局积分上限</label>
+                            <input id="competitiveOrdinaryPointCap" type="number" min="1" max="1000000" step="1" value="300" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="competitiveDailyPointCap">Boss等旧奖励每日基础奖励上限</label>
+                            <input id="competitiveDailyPointCap" type="number" min="1" max="1000000000" step="1" value="9999999" required>
+                            <p class="field-help">仅仍走旧基础分策略的奖励使用此项（如非今日模式Boss）；生效日上限为本设置的2倍。今日模式Boss只扣今日模式的独立经验额度。</p>
+                        </div>
+                        <div class="form-group">
+                            <label for="competitiveDailyExperienceBase">当日经验基础上限</label>
+                            <input id="competitiveDailyExperienceBase" type="number" min="10" max="10000000" step="1" value="200000" required>
+                            <p class="field-help" id="competitiveDailyExperienceLimit" aria-live="polite">保存后按北京时间和本局冻结规则计算</p>
+                            <p class="field-help">默认基础上限20万。普通非Boss每日额度等于基础上限；今日竞技模式独立额度为基础上限×2，普通对局与Boss共用，两份额度分别累计。非今日Boss、聊天、任务仍按旧奖励上限（基础上限×旧奖励倍率×2），不扣今日模式额度。按北京时间零点分日；探险勇气无每日上限。</p>
+                        </div>
+                        <p class="field-help">竞技每日模式、非Boss全局倍率与额度在开局冻结，跨午夜结算仍使用该场开局日；保存的新值下一局生效。Boss倍率和限额也在开局冻结；勇气仍沿用原生效规则，已获得的经验不扣回。</p>
+                        <button type="submit" class="btn-primary">保存游戏设置</button>
+                    </form>
+                    <hr>
+                    <h2>糖币获取</h2>
+                    <p class="field-help">竞技（含BOSS）与探险分别累计每日额度，北京时间00:00重置。配置从下一局生效。填0关闭对应奖励或额度。</p>
+                    <p class="field-help">新竞技对局不再掉落场景糖币；地图、箱子和已获得的Boss糖币奖池在结算时由最终在场真人平分。胜负基础糖币、今日模式额外糖币及额度仍分别按原规则计算。</p>
+                    <div class="form-group"><label for="moneyRewardVersion">配置历史</label><select id="moneyRewardVersion"><option value="current">当前配置</option></select></div>
+                    <button id="moneyRewardCopy" class="btn-secondary" type="button" hidden>复制此版本为编辑草稿</button>
+                    <form id="moneyRewardForm">
+                      <fieldset id="moneyRewardFields">
+                        <div id="moneyRewardLimits" class="form-grid"></div>
+                        <h3>探险通关糖币：每人一份</h3>
+                        <p class="field-help">新开局使用本配置，符合本局通关结算条件的玩家各获一份糖币，无需拾取，也不争抢共享糖币。每人基准金额为 N × 路线面额：黑龙王国、迷失森林500；永冬之巅100；其余路线200。N 为0至8，0关闭奖励。实际到账受个人单局及每日剩余额度限制；已开局的历史地面拾取策略保持不变。</p>
+                        <p id="moneyRewardPreviewHelp" class="field-help">预览已按每人单局上限裁剪，合计按符合条件人数计算；尚未扣除各人的每日已领金额。</p>
+                        <div class="table-container"><table><thead><tr><th>路线</th><th>每人份额 N</th><th>每人上限内金额</th><th>4人合计</th><th>8人合计</th></tr></thead><tbody id="moneyRewardRoutes"></tbody></table></div>
+                      </fieldset>
+                      <button id="moneyRewardSave" type="submit" class="btn-primary">保存糖币配置</button>
+                      <button id="moneyRewardReload" type="button" class="btn-secondary">刷新当前配置</button>
+                    </form>
+                    <p id="moneyRewardStatus" class="field-help" role="status"></p>
+
+                </div>
+            </section>
+
+            <section id="bansTab" class="tab-content">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>封号 / 禁言</h2>
+                        <button id="refreshPenalties" type="button" class="btn-secondary">刷新</button>
+                    </div>
+                    <p class="field-help">封号会立即断开该账号的游戏和商城连接，并阻止重新登录；禁言关闭聊天。永久封禁需要手动解除，临时封禁到期自动放行。</p>
+                    <form id="newPenaltyForm" class="account-form-grid">
+                        <div class="form-group"><label for="newPenaltyUIN">玩家账号 UIN</label><input id="newPenaltyUIN" type="number" min="1" max="4294967295" step="1" required></div>
+                        <div class="form-group"><label for="newPenaltyKind">处罚</label><select id="newPenaltyKind"><option value="ban">封号</option><option value="mute">禁言</option></select></div>
+                        <button type="submit" class="btn-danger">设置处罚</button>
+                    </form>
+                    <div id="penaltyList" class="penalty-list"></div>
+                    <label class="checkbox-line"><input id="showPermanentPenalties" type="checkbox">显示永久封号记录（用于解封）</label>
+                </div>
+		        <div class="panel">
+		            <h2>封 IP</h2>
+		            <p class="field-help">封禁单个 IPv4 / IPv6 地址，同一公网 IP 下的账号都会被断开并禁止连接游戏服务。账号封禁与 IP 封禁分别解除。</p>
+		            <form id="ipBanForm" class="account-form-grid">
+		                <div class="form-group"><label for="ipBanAddress">IP 地址</label><input id="ipBanAddress" type="text" maxlength="128" placeholder="例如 203.0.113.10 或 2001:db8::1" required></div>
+		                <div class="form-group"><label for="ipBanDays">时长（天，1–3650）</label><input id="ipBanDays" type="number" min="1" max="3650" step="1" value="7" required disabled></div>
+		                <div class="form-group"><label for="ipBanPermanent"><input id="ipBanPermanent" type="checkbox" checked>永久</label></div>
+		                <div class="form-group"><label for="ipBanReason">原因</label><input id="ipBanReason" type="text" maxlength="200" placeholder="封禁原因（可选）"></div>
+		                <button type="submit" class="btn-danger">保存 IP 封禁</button>
+		            </form>
+		        </div>
+		        <div class="panel">
+		            <div class="panel-header"><h2>生效中的 IP 封禁</h2><button id="refreshIPBans" type="button" class="btn-secondary">刷新</button></div>
+		            <div id="ipBanList" class="penalty-list"></div>
+		        </div>
+		    </section>
+
+            <section id="rewardsTab" class="tab-content">
+                <form id="rewardForm">
+                    <fieldset id="rewardFields" class="reward-fields">
+                        <div class="panel">
+                            <div class="panel-header"><h2>选择用户</h2><button id="clearRewardUsers" type="button" class="btn-secondary">清空选择</button></div>
+                            <div class="form-group">
+                                <label for="rewardScope">赠送范围</label>
+                                <select id="rewardScope" aria-describedby="rewardScopeHelp"><option value="selected">所选用户</option><option value="online">全体在线用户</option><option value="recent7d">最近7天登录玩家（含离线）</option><option value="all">全部已注册账号（包含离线）</option></select>
+                            </div>
+                            <p id="rewardScopeHelp" class="field-help">全员赠送包含发放开始时已注册的所有账号，不受搜索、分页和在线状态影响。</p>
+                            <div id="rewardUserSelection">
+                            <div class="search-box"><input id="rewardUserSearch" type="search" placeholder="按 UIN 或昵称搜索用户" aria-label="搜索奖励用户"></div>
+                            <div class="list-toolbar">
+                                <span id="rewardUserResult">共 0 个账号</span>
+                                <div class="pagination"><button id="rewardUserPrev" type="button" class="btn-secondary">上一页</button><span id="rewardUserPage">第 1 / 1 页</span><button id="rewardUserNext" type="button" class="btn-secondary">下一页</button></div>
+                            </div>
+                            <div id="rewardUsers" class="user-list"></div>
+                            <p id="rewardSelectedCount" class="field-help">已选择 0 个用户，最多 100 个。</p>
+                            <div id="rewardSelectedUsers" class="reward-selected-users"></div>
+                            </div>
+                        </div>
+                        <div class="panel">
+                            <h2>填写奖励</h2>
+                            <p class="field-help">每位用户获得相同奖励。每种道具可选30天或永久，保留已有锻造效果。重复发放30天延长原有效期，已有永久道具保持永久。</p>
+                            <div class="form-group"><label for="rewardMoney">每人糖币</label><input id="rewardMoney" type="number" min="0" max="99999999" step="1" value="0" required></div>
+                            <div class="panel-header"><h3>每人道具</h3><button id="addRewardItem" type="button" class="btn-secondary" aria-haspopup="dialog">＋ 添加道具</button></div>
+                            <div id="rewardItems" class="reward-item-list"></div>
+                            <p class="field-help">点击“＋ 添加道具”连续选择，每种本次发放 1–99999 个，最多 100 种。</p>
+                            <div class="reward-submit"><button id="sendReward" type="submit" class="btn-primary" disabled>发放奖励</button><span id="rewardSummary" class="field-help">请选择用户并填写奖励。</span></div>
+                            <p id="rewardResult" class="reward-result" role="status"></p>
+                        </div>
+                    </fieldset>
+                </form>
+                <div class="panel operation-history">
+                    <div class="panel-header"><h2>发放历史</h2><button id="rewardsHistoryRefresh" type="button" class="btn-secondary">刷新</button></div>
+                    <p class="field-help">记录更新后成功发放的奖励，每次发放单独保存。可展开查看实际发放账号。</p>
+                    <div id="rewardsHistoryList" class="user-list" role="region" aria-label="奖励发放历史"></div>
+                    <div class="list-toolbar"><span id="rewardsHistoryCount" role="status"></span><div class="pagination"><button id="rewardsHistoryPrev" type="button" class="btn-secondary" disabled>上一页</button><span id="rewardsHistoryPage">第 1 / 1 页</span><button id="rewardsHistoryNext" type="button" class="btn-secondary" disabled>下一页</button></div></div>
+                </div>
+                <dialog id="rewardItemModal" class="modal" aria-labelledby="rewardItemModalTitle">
+                    <div class="modal-content">
+                        <div class="modal-header"><h2 id="rewardItemModalTitle">添加奖励道具</h2><button id="closeRewardItemModal" type="button" class="close-btn" aria-label="关闭道具选择">&times;</button></div>
+                        <div class="modal-body">
+                            <p class="field-help">点击“＋ 添加”连续选择多种道具，完成后在奖励列表填写每人数量。</p>
+                            <div class="catalog-toolbar catalog-controls">
+                                <div class="search-box"><input id="rewardItemSearch" type="search" placeholder="按道具 ID 或名称搜索" aria-label="搜索奖励道具"></div>
+                                <select id="rewardItemKind" aria-label="道具分类"><option value="">全部分类</option></select>
+                            </div>
+                            <div class="list-toolbar">
+                                <span id="rewardItemResult">共 0 种道具</span>
+                                <div class="pagination"><button id="rewardItemPrev" type="button" class="btn-secondary">上一页</button><span id="rewardItemPage">第 1 / 1 页</span><button id="rewardItemNext" type="button" class="btn-secondary">下一页</button></div>
+                            </div>
+                            <div id="rewardCatalog" class="user-list"></div>
+                            <p id="rewardItemSelectionCount" class="field-help" role="status">已添加 0 种道具。</p>
+                        </div>
+                        <div class="modal-footer"><button id="finishRewardItemSelection" type="button" class="btn-primary">完成选择</button></div>
+                    </div>
+                </dialog>
+            </section>
+
+            <section id="rankingsTab" class="tab-content">
+                <div class="panel">
+                    <div class="panel-header"><h2>玩家排行榜</h2><button id="refreshRankings" type="button" class="btn-secondary">刷新</button></div>
+                    <p id="rankingDate" class="field-help"></p>
+                    <p id="rankingHistory" class="field-help"></p>
+                    <p class="field-help">点击玩家昵称或账号，可直接管理人物资料、背包和宠物。</p>
+                    <div class="form-group">
+                        <label for="rankingKind">排行榜</label>
+                        <select id="rankingKind"><option value="adventure">探险等级排行榜</option><option value="yesterday_points">昨日积分增加榜</option><option value="yesterday_courage">昨日勇气值增加榜</option><option value="hourly_points">小时基础积分榜（过去24小时）</option><option value="hourly_courage">小时基础勇气值榜（过去24小时）</option></select>
+                    </div>
+                    <div id="rankingHourGroup" class="form-group" hidden><label for="rankingHour">查看时段（北京时间）</label><select id="rankingHour"></select></div>
+                    <div id="rankingList" class="registration-table-wrap"></div>
+                </div>
+            </section>
+
+            <section id="patrolTab" class="tab-content">
+                <div class="panel">
+                    <h2>巡查账号授权</h2>
+                    <form id="patrolAuthorityForm" class="account-form-grid">
+                        <div class="form-group">
+                            <label for="patrolUIN">玩家账号 UIN</label>
+                            <input id="patrolUIN" type="number" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="patrolAuthority">权限</label>
+                            <select id="patrolAuthority">
+                                <option value="player">普通玩家</option>
+                                <option value="inspector">巡查员</option>
+                                <option value="senior_gm">高级 GM</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary">保存权限</button>
+                    </form>
+                    <p class="field-help">巡查员可旁观、警告、禁言、临时封禁、踢人、解散对局和发送警示公告；永久封禁仅高级 GM 可执行。</p>
+                </div>
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>最近巡查记录</h2>
+                        <button id="refreshPatrolActions" type="button" class="btn-secondary">刷新记录</button>
+                    </div>
+                    <div id="patrolActions" class="user-list"></div>
+                </div>
+            </section>
+
+            <!-- 账号管理面板 -->
+            <section id="accountsTab" class="tab-content">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>账号列表</h2>
+                        <button id="createAccountBtn" class="btn-primary">创建账号</button>
+                    </div>
+                    <div class="catalog-controls account-filters">
+                        <input type="search" id="searchInput" placeholder="按 UIN 或昵称搜索账号">
+                        <select id="accountIdentityFilter" aria-label="按当前身份筛选"><option value="">全部身份</option></select>
+                    </div>
+                    <div class="account-bulk-actions">
+                        <label class="account-select-label"><input id="accountSelectPage" type="checkbox">勾选本页账号</label>
+                        <span id="identitySelectedCount">已选择 0 个账号</span>
+                        <button id="clearIdentitySelection" type="button" class="btn-secondary" disabled>清空选择</button>
+                        <button id="editIdentityBatch" type="button" class="btn-primary" disabled>批量调整身份</button>
+                    </div>
+                    <p class="field-help">可跨页批量调整，最多100人。主播兼巡查与紫钻可并存，总经验加成65%，每日糖币4.5万；单独主播含紫钻45%／2.5万，巡查含紫钻50%／2万。防挂大队长限1人，身份经验1.8倍，每日糖币5万。每周一北京时间00:00或转授后，原任自动转为巡查。主播每月1日移除主播身份，另授的巡查和紫钻保留。</p>
+                    <div id="identitySelectedAccounts" class="selected-users"></div>
+                    <p id="identityBatchResult" class="batch-result" role="status"></p>
+                    <div class="list-toolbar">
+                        <span id="accountResult">共 0 个账号</span>
+                        <div class="pagination">
+                            <button id="accountPrev" type="button" class="btn-secondary">上一页</button>
+                            <span id="accountPage">第 1 / 1 页</span>
+                            <button id="accountNext" type="button" class="btn-secondary">下一页</button>
+                        </div>
+                    </div>
+                    <div id="accountsList" class="accounts-list"></div>
+                </div>
+            </section>
+
+            <!-- 全服通知面板 -->
+            <section id="broadcastTab" class="tab-content">
+                <div class="panel">
+                    <h2>全服通知</h2>
+                    <form id="broadcastForm">
+                        <div class="form-group">
+                            <label for="broadcastMessage">通知内容</label>
+                            <textarea id="broadcastMessage" rows="4" maxlength="200" required placeholder="输入系统公告内容..."></textarea>
+                            <p class="field-help">将以彩色系统消息发送给全部在线玩家，并自动添加“【系统公告】”前缀。</p>
+                        </div>
+                        <button type="submit" class="btn-primary">发送全服系统公告</button>
+                    </form>
+                </div>
+                <div class="panel operation-history">
+                    <div class="panel-header"><h2>通知历史</h2><button id="broadcastHistoryRefresh" type="button" class="btn-secondary">刷新</button></div>
+                    <p class="field-help">记录更新后提交的全服通知，不代表每位玩家都已收到。</p>
+                    <div id="broadcastHistoryList" class="user-list" role="region" aria-label="全服通知历史"></div>
+                    <div class="list-toolbar"><span id="broadcastHistoryCount" role="status"></span><div class="pagination"><button id="broadcastHistoryPrev" type="button" class="btn-secondary" disabled>上一页</button><span id="broadcastHistoryPage">第 1 / 1 页</span><button id="broadcastHistoryNext" type="button" class="btn-secondary" disabled>下一页</button></div></div>
+                </div>
+            </section>
+
+            <!-- 注册设置面板 -->
+            <section id="settingsTab" class="tab-content">
+                <div class="panel">
+                    <h2>注册设置</h2>
+                    <form id="settingsForm">
+                        <div class="form-group">
+                            <label for="registrationMode">注册方式</label>
+                            <select id="registrationMode"><option value="closed">禁止注册</option><option value="direct">直接注册</option><option value="approval">提交申请，GM 审批</option></select>
+                        </div>
+                        <div class="form-group registration-prompt-field" data-registration-prompt="closed">
+                            <label for="registrationMessage">禁止注册时的提示语</label>
+                            <textarea id="registrationMessage" rows="2" maxlength="200" required></textarea>
+                        </div>
+                        <div class="form-group registration-prompt-field" data-registration-prompt="direct"><label for="registrationDirectMessage">直接注册成功时的提示语</label><textarea id="registrationDirectMessage" rows="2" maxlength="200" required></textarea></div>
+                        <div class="form-group registration-prompt-field" data-registration-prompt="approval"><label for="registrationApprovalMessage">提交审批申请后的提示语</label><textarea id="registrationApprovalMessage" rows="2" maxlength="200" required></textarea></div>
+                        <div class="form-group"><label for="registrationIPLimit">每个 IP 最多注册账号数（含待审批）</label><input id="registrationIPLimit" type="number" min="1" max="1000" value="1" required></div>
+                        <fieldset class="registration-initial"><legend>新账号初始属性</legend><div class="account-form-grid">
+                            <div class="form-group"><label for="initialDegree">竞技等级</label><select id="initialDegree" required></select></div>
+                            <div class="form-group"><label for="initialPoints">竞技积分</label><input id="initialPoints" type="number" min="0" max="1631150000" required><p id="initialPointsRange" class="field-help"></p></div>
+                            <div class="form-group"><label for="initialAdventurePoints">探险勇气</label><input id="initialAdventurePoints" type="number" min="0" max="10000000000000" step="1" required></div>
+                            <div class="form-group"><label for="initialMoney">糖币</label><input id="initialMoney" type="number" min="0" max="99999999" required></div>
+                            <div class="form-group"><label for="initialWins">胜场</label><input id="initialWins" type="number" min="0" max="4294967295" required></div>
+                            <div class="form-group"><label for="initialLosses">败场</label><input id="initialLosses" type="number" min="0" max="4294967295" required></div>
+                            <div class="form-group"><label for="initialDraws">平场</label><input id="initialDraws" type="number" min="0" max="4294967295" required></div>
+                            <div class="form-group"><label for="initialBunModeLevel">包子模式等级</label><select id="initialBunModeLevel"></select></div>
+                            <div class="form-group"><label for="initialMatchModeLevel">比武模式等级</label><select id="initialMatchModeLevel"></select></div>
+                            <div class="form-group"><label for="initialHeroModeLevel">英雄模式等级</label><select id="initialHeroModeLevel"></select></div>
+                            <div class="form-group"><label for="initialIdentity">身份</label><select id="initialIdentity"><option value="0">普通玩家（0）</option><option value="8192">紫钻贵族（8192）</option><option value="532480">主播（532480）</option><option value="73728">裁判（73728）</option><option value="139264">巡查（139264）</option><option value="270336">网管（270336）</option></select></div>
+                        </div></fieldset>
+                        <button type="submit" class="btn-primary">保存设置</button>
+                    </form>
+                </div>
+                <div class="panel">
+                    <div class="panel-header"><h2>注册礼包</h2><button id="registrationRewardReload" type="button" class="btn-secondary">重新读取</button></div>
+                    <p class="field-help">默认关闭。仅对之后提交的新注册申请生效，审批通过时发放申请当时的内容；被拒后重新申请使用新模板。每个账号 ID 仅一次，删除后重建不会重复领取。已有账号登录不领取本模板，原开服活动另按原规则执行。</p>
+                    <form id="registrationRewardForm"><fieldset id="registrationRewardFields" disabled>
+                        <div class="form-group"><label><input id="registrationRewardEnabled" type="checkbox">启用注册礼包</label></div>
+                        <div class="form-group"><label for="registrationRewardMoney">额外糖币（与新账号初始糖币相加）</label><input id="registrationRewardMoney" type="number" min="0" max="99999999" step="1" value="0" required></div>
+                        <div class="panel-header"><h3>礼包内容</h3><button id="registrationRewardAdd" type="button" class="btn-secondary">选择礼包或道具</button></div>
+                        <p class="field-help">每种 1–99999 个，最多 100 种。此处不配置限时权益或宠物实体。保存仅更新模板，不向现有账号发奖。</p>
+                        <div id="registrationRewardItems"></div><button type="submit" class="btn-primary">保存注册礼包</button>
+                    </fieldset></form>
+                    <p id="registrationRewardResult" class="field-help" role="status"></p>
+                    <dialog id="registrationRewardModal" class="modal" aria-labelledby="registrationRewardModalTitle"><div class="modal-content">
+                        <div class="modal-header"><h2 id="registrationRewardModalTitle">选择注册礼包或道具</h2><button id="registrationRewardClose" type="button" class="close-btn" aria-label="关闭道具选择">&times;</button></div>
+                        <input id="registrationRewardSearch" type="search" placeholder="按道具名称或 ID 搜索" aria-label="搜索新注册奖励道具">
+                        <div id="registrationRewardCatalog"></div><div class="pagination"><button id="registrationRewardCatalogPrev" type="button" class="btn-secondary">上一页</button><span id="registrationRewardCatalogPage">第 1 / 1 页</span><button id="registrationRewardCatalogNext" type="button" class="btn-secondary">下一页</button></div>
+                    </div></dialog>
+                </div>
+                <div class="panel"><div class="panel-header"><h2>待审批注册</h2><button type="button" id="refreshRegistrations" class="btn-secondary">刷新</button></div><div id="registrationRequests" class="user-list"></div></div>
+            </section>
+        </main>
+
+        <div id="toast" class="toast"></div>
+
+        <!-- 账号详情模态框 -->
+        <dialog id="accountModal" class="account-dialog">
+            <div class="modal-header">
+                <h3 id="modalTitle">账号详情</h3>
+                <button id="closeModal" type="button" class="btn-close" aria-label="关闭">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </dialog>
+
+        <!-- 批量身份调整模态框 -->
+        <dialog id="identityBatchModal" class="account-dialog">
+            <div class="modal-header">
+                <h3>批量调整身份</h3>
+                <button id="closeIdentityBatchModal" type="button" class="btn-close" aria-label="关闭">&times;</button>
+            </div>
+            <form id="identityBatchForm" class="modal-body">
+                <fieldset id="identityBatchFields" class="batch-fields">
+                    <p id="identityBatchCount" class="field-help"></p>
+                    <div class="form-group"><label for="identityBatchTarget">目标身份</label><select id="identityBatchTarget" required><option value="">请选择目标身份</option></select></div>
+                    <p id="identityBatchHint" class="field-help"></p>
+                    <div id="identityBatchPreview" class="registration-table-wrap"></div>
+                    <div class="modal-actions">
+                        <button id="cancelIdentityBatch" type="button" class="btn-secondary">取消</button>
+                        <button id="submitIdentityBatch" type="submit" class="btn-primary" disabled>确认调整</button>
+                    </div>
+                </fieldset>
+            </form>
+        </dialog>
+
+        <!-- 处罚编辑模态框 -->
+        <dialog id="penaltyModal" class="penalty-dialog">
+            <div class="modal-header">
+                <h3 id="penaltyModalTitle">编辑处罚</h3>
+                <button id="closePenaltyModal" type="button" class="btn-close" aria-label="关闭">&times;</button>
+            </div>
+            <form id="penaltyForm" class="modal-body">
+                <p id="penaltyTarget" class="penalty-target"></p>
+                <div class="form-group">
+                    <label for="penaltyDuration" id="penaltyDurationLabel">剩余时长（小时）</label>
+                    <input id="penaltyDuration" type="number" min="1" step="1" value="12" required>
+                </div>
+                <div class="form-group">
+                    <label for="penaltyPermanent"><input id="penaltyPermanent" type="checkbox">永久（不会自动到期）</label>
+                </div>
+                <div class="form-group">
+                    <label for="penaltyReason">原因</label>
+                    <input id="penaltyReason" type="text" maxlength="200" placeholder="处罚原因（可选）">
+                </div>
+                <p id="penaltyHint" class="field-help"></p>
+                <div class="modal-actions">
+                    <button id="cancelPenalty" type="button" class="btn-secondary">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </dialog>
+    </div>
+
+    <script src="chat-filter.js"></script>
+    <script src="app.js"></script>
+    <script src="registration-rewards.js"></script>
+    <script src="security-observations.js"></script>
+    <script src="enforcement-notifications.js"></script>
+    <script src="minimum-victory-pending.js"></script>
+</body>
+</html>

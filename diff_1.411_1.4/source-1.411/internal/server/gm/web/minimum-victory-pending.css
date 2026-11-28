@@ -1,0 +1,30 @@
+#minimumVictoryPending .pending-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+#minimumVictoryPending .panel-header { flex-wrap: wrap; gap: .75rem; }
+#minimumVictoryPending button { min-height: 44px; }
+#minimumVictoryPending button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#minimumVictoryPending [data-error="true"] { color: var(--danger); }
+#minimumVictoryPendingStatus { min-height: 1.6em; margin: .75rem 0; }
+#minimumVictoryPending .pending-caption { padding: .5rem 0; text-align: left; color: var(--text-secondary); }
+#minimumVictoryPending .pending-table { font-variant-numeric: tabular-nums; }
+#minimumVictoryPending .pending-table td { white-space: normal; }
+
+@media (max-width: 720px) {
+    #minimumVictoryPending .pending-caption { display: block; width: 100%; }
+    #minimumVictoryPending .pending-table,
+    #minimumVictoryPending .pending-table tbody,
+    #minimumVictoryPending .pending-table tr,
+    #minimumVictoryPending .pending-table td { display: block; min-width: 0; max-width: none; width: 100%; }
+    #minimumVictoryPending .pending-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #minimumVictoryPending .pending-table tbody tr { border: 1px solid var(--border); border-radius: 6px; margin-bottom: .75rem; padding: .5rem; }
+    #minimumVictoryPending .pending-table td { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .5rem; border: 0; padding: .4rem; }
+    #minimumVictoryPending .pending-table td::before { content: attr(data-label); color: var(--text-secondary); }
+    #minimumVictoryPending .pending-table [data-pending-message] { display: block; }
+    #minimumVictoryPending .pending-table [data-pending-message]::before { content: none; }
+    #minimumVictoryPending .pagination { justify-content: flex-start; flex-wrap: wrap; }
+}

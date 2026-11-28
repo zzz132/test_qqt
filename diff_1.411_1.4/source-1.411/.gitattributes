@@ -1,0 +1,33 @@
+* text=auto
+
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.sh text eol=lf
+
+# Event manifests hash SVG/JSON bytes; keep checkout identical on Windows/Linux.
+assets/art/events-ui/*.svg text eol=lf
+assets/art/events-ui/sources.json text eol=lf
+assets/events-ui/manifest.json text eol=lf
+
+# Reproducible approved pet portrait metadata is compared byte-for-byte.
+internal/game/petcardassets/catalog.json text eol=lf
+
+*.bin binary
+*.dll binary
+*.exe binary
+*.ico binary
+*.img binary
+*.onnx binary
+*.qtai binary
+*.so binary
+*.zip binary
+
+# These release inputs are checked byte-for-byte against the dependency manifest.
+/build-assets/resource-cache/** -text
+/build-assets/onnxruntime/** -text
+/build-assets/hd-inputs/** -text
+/build-assets/fonts/** -text
+/build-assets/inno-setup/** -text
+
+# Preserve historical unified-diff context and whitespace verbatim.
+docs/engineering/qqt-results-20261101/research/*.patch -whitespace

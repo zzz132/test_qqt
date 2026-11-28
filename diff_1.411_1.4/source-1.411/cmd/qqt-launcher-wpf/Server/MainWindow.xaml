@@ -1,0 +1,124 @@
+<Window x:Class="QQTang.ServerLauncher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="堂屿旧梦 v1.4.1 · 服务端"
+        Width="1020" Height="820" MinWidth="940" MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        Background="#F3F8FB"
+        FontFamily="Microsoft YaHei UI" FontSize="14"
+        TextOptions.TextFormattingMode="Display">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="8" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Border Background="{StaticResource PrimaryBrush}" />
+        <Grid Grid.Column="1" Margin="24,18,26,18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="72" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="34" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <StackPanel>
+                    <TextBlock Text="堂屿旧梦怀旧版" FontSize="28" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}" />
+                    <TextBlock Text="服务端管理 · Windows 10 / 11" Margin="2,4,0,0" Foreground="{StaticResource MutedBrush}" />
+                </StackPanel>
+                <TextBlock HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,2,0">
+                    <Hyperlink Click="SourceLink_Click" Foreground="#D85B30">本项目永久免费 · 从 GitHub 获取</Hyperlink>
+                </TextBlock>
+            </Grid>
+
+            <Border Grid.Row="1" Background="White" CornerRadius="10" BorderBrush="#D5E5EE" BorderThickness="1" Padding="22,18">
+                <Grid x:Name="ServerPanel">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="40" />
+                        <RowDefinition Height="48" />
+                        <RowDefinition Height="62" />
+                        <RowDefinition Height="48" />
+                        <RowDefinition Height="48" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="300" />
+                        <ColumnDefinition Width="24" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="服务端" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrush}" VerticalAlignment="Top" />
+                    <TextBlock x:Name="ServerStateText" Grid.Column="3" Text="● 未运行" FontWeight="Bold" Foreground="#768691" HorizontalAlignment="Right" VerticalAlignment="Top" />
+
+                    <TextBlock Grid.Row="1" Text="监听模式" VerticalAlignment="Center" Foreground="{StaticResource TextBrush}" />
+                    <ComboBox x:Name="ModeCombo" Grid.Row="1" Grid.Column="1" SelectionChanged="ModeCombo_SelectionChanged">
+                        <ComboBoxItem Content="仅本机" Tag="local" />
+                        <ComboBoxItem Content="局域网" Tag="lan-host" />
+                        <ComboBoxItem Content="公网部署" Tag="remote-host" />
+                    </ComboBox>
+                    <TextBlock x:Name="ModeHelpText" Grid.Row="1" Grid.Column="3" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+
+                    <TextBlock Grid.Row="2" Text="公布地址" VerticalAlignment="Top" Margin="0,10,0,0" Foreground="{StaticResource TextBrush}" />
+                    <ComboBox x:Name="ServerAddressCombo" Grid.Row="2" Grid.Column="1" IsEditable="True" IsTextSearchEnabled="False" VerticalAlignment="Top" Margin="0,3,0,0" KeyUp="ServerAddressCombo_KeyUp" LostFocus="ServerAddressCombo_LostFocus" />
+                    <StackPanel Grid.Row="2" Grid.Column="3" Margin="0,5,0,0">
+                        <TextBlock x:Name="ClientAddressText" Foreground="{StaticResource PrimaryDarkBrush}" FontWeight="SemiBold" />
+                        <CheckBox x:Name="RemoteGMCheck" Content="允许远程访问 GM 后台" Margin="0,8,0,0" Checked="RemoteGMCheck_Changed" Unchecked="RemoteGMCheck_Changed" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="3" Text="活动资源地址" VerticalAlignment="Center" Foreground="{StaticResource TextBrush}" />
+                    <TextBox x:Name="ActivityContentURLText" Grid.Row="3" Grid.Column="1" VerticalAlignment="Center" MaxLength="2048" />
+                    <TextBlock Grid.Row="3" Grid.Column="3" Text="独立只读下载地址；玩家下次启动游戏时更新。留空可停用自动下载。" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+
+                    <StackPanel Grid.Row="4" Grid.ColumnSpan="4" Orientation="Horizontal" VerticalAlignment="Bottom">
+                        <Button Content="启动服务端" Width="155" Click="StartServer_Click" />
+                        <Button Content="停止服务端" Width="155" Margin="10,0,0,0" Background="{StaticResource DangerBrush}" Click="StopServer_Click" />
+                        <Button Content="复制服务器地址" Width="175" Margin="10,0,0,0" Background="#E5F4FB" Foreground="{StaticResource PrimaryDarkBrush}" Click="CopyAddress_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="3" Background="White" CornerRadius="10" BorderBrush="#D5E5EE" BorderThickness="1" Padding="22,18">
+                <Grid x:Name="GMPanel">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="38" />
+                        <RowDefinition Height="50" />
+                        <RowDefinition Height="42" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="90" />
+                        <ColumnDefinition Width="210" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="GM 后台" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextBrush}" />
+                    <TextBlock Grid.Row="1" Text="远程账号" VerticalAlignment="Center" />
+                    <TextBox x:Name="GMUserText" Grid.Row="1" Grid.Column="1" Text="admin" MaxLength="64" />
+                    <TextBlock Grid.Row="1" Grid.Column="2" Text="远程密码" VerticalAlignment="Center" Margin="14,0,0,0" />
+                    <PasswordBox x:Name="GMPasswordBox" Grid.Row="1" Grid.Column="3" Height="34" Padding="8,5" MaxLength="256" VerticalContentAlignment="Center" />
+                    <Button x:Name="SaveGMButton" Grid.Row="1" Grid.Column="4" Content="保存密码" Width="130" HorizontalAlignment="Left" Margin="12,0,0,0" Background="#E5F4FB" Foreground="{StaticResource PrimaryDarkBrush}" Click="SaveGM_Click" />
+                    <TextBlock x:Name="GMAddressText" Grid.Row="2" Grid.ColumnSpan="4" VerticalAlignment="Center" Foreground="{StaticResource PrimaryDarkBrush}" Text="本机地址：http://127.0.0.1:18100/gm/（本机访问无需密码）" />
+                    <Button Grid.Row="2" Grid.Column="4" Content="打开 GM" Width="130" HorizontalAlignment="Left" Background="{StaticResource PrimaryDarkBrush}" Click="OpenGM_Click" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="5" Background="White" CornerRadius="10" BorderBrush="#D5E5EE" BorderThickness="1" Padding="18,14">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="30" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="状态与诊断" FontWeight="Bold" Foreground="{StaticResource PrimaryDarkBrush}" />
+                    <TextBox x:Name="StatusText" Grid.Row="1" Height="Auto" VerticalAlignment="Stretch" VerticalContentAlignment="Top" Padding="8,6" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Background="#FBFDFE" BorderBrush="#DDE8EE" />
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="6">
+                <TextBlock x:Name="LogPathText" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                <TextBlock x:Name="BusyText" Text="正在处理，请稍候……" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource PrimaryDarkBrush}" FontWeight="SemiBold" Visibility="Collapsed" />
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,59 @@
+1.4 至 1.411 更新源码基点建议（只读复核，2026-11-27）
+
+本次仅定位源码和比较提交，未改源码、编译、测试、安装、部署或推送。
+
+建议主对照范围：
+242e4f08a5bba10b23dcd3d40b7e9430bacd7361 .. 020a9e356bf1e1c32e823e3f03f4dfe371a3b004
+
+前者是明确写入 VERSION=1.4.0.0 的 1.4 发布标记（2026-11-13，compatibility 11 / build 4）。后者是本轮已上传的完整客户端源码归档，包含此前客户端基线、R2 实装新增和修改、WPF 覆盖、最终模块 catalog 及树外构建配方。
+
+这一范围包含 1.4 发布后的继续开发、1.4.1 阶段以及最终 1.411 的更新，图中共 283 个提交，Git 原始差异为 1322 个路径。路径数包含资源、历史资料等，不能直接当作应交付的文本源码数量。建议交付最终完整文本源码快照，并另外提供筛选过的更新源码/删除记录；不要只复制当前未提交 diff。
+
+基点边界必须写清：这是“从 1.4 源码发布标记到当前 1.411 源码”的对照，不是“原玩家 1.4 安装包的精确二进制差异”。原安装包已按用户要求清理，本轮没有验证其完整 manifest 与某一个源码提交严格对应。
+
+距离提升到 1.4.1 最近的第一父链 1.4.0.0 源码祖先是：
+2d6a0a8207cb059b1360efd9e1a603ad39ac72f0（2026-11-24）。
+48bfff2171e02cef8c3443f683f19bab83bac645 的直接父提交就是它，48bfff21 把 VERSION 改为 1.4.1.0。若只想查看最后一次版本提升起的较窄更新，可额外比较 2d6a0a82 .. 020a9e35（150 个原始差异路径）。它已经包含 1.4 阶段的大量更新，不适合替代完整主范围。
+
+e9a0e7eb4562f5feec42d5facc8f99a55e8cbe40 已是 VERSION=1.4.1.0（2026-11-25），标题“Merge 1.4.1 updates into the local formal 1.4 client profile”中的 formal 1.4 指本机目录/配置身份。不能把它写成原始 1.4 基点。e9a0e7eb .. 020a9e35 只有 129 个原始差异路径，会遗漏此前从 1.4 到 1.4.1 的源码变化。
+
+另有保留的 2026-11-22 打包源码：
+%PROJECT_WORK%/1.4玩家安装包-20261122\src，提交 f728091ff56d0bc11a42fb425abb05316da21dad。
+%PROJECT_WORK%/1.4玩家安装包-20261122-15封顶\src，提交 7779979bbe4ddc42c0778ab738472cf7e89d447a。
+两者 VERSION 都是 1.4.0.0。本轮没有找到并验证足以将其与原已安装玩家实物完全绑定的包级证据，所以只列为打包源码候选，不冒称精确实物基点。
+
+最终完整源码分三套，必须分别标识：
+客户端：020a9e356bf1e1c32e823e3f03f4dfe371a3b004；读取 source-1.411。
+本机测试母版服务端：ed85d0c88f8e8f01470f11ccd1ae37e83f6a477c；读取 Git 提交或 %PROJECT_WORK%/石化与泡泡同步-20261126\server-src。
+43服 ED9 配套服务端：5554d66322ff7935d75dca30b183d232dc8d4460；读取 %PROJECT_WORK%/1.411源码上传-20261127\publish-ed9。
+客户端树根部继承的服务端源码，不能代替后两套服务器的独立快照。
+
+完整文本源码清单由主窗口的 full-source-selection-preliminary.json 负责筛选，本复核不覆盖该文件。baseline.json 记录各提交、tree、VERSION、祖先关系、三个比较范围的全路径状态及 release 下全部 30 个文本/配方路径和 Git blob 身份。
+
+尤其必须保留以下最终配方：
+release/README-1.411.md
+release/1.411-client/source-inputs.json
+release/1.411-client/installed-components.json
+release/1.411-client/release_pair.py
+release/1.411-client/release-pair/catalog.json 和 overlay.json
+release/1.411-client/emergency-ui-release/build.py 和 build_ui23.py
+release/1.411-client/disconnect-client/ 下的三份 UI delta、patch-section.py、compile-ui23.cpp
+release/1.411-client/full/ 下的 WPF 参数、1.411 生成、R2 冻结及完整安装源码
+release/1.411-client/quick/ 下的 Quick.cs、build.py 和 quick.iss
+实际 WPF 文本覆盖保存在 cmd/qqt-launcher-wpf/Client。
+
+维护用 scripts/feature-ui 中的两份源码不能替代最终 R2 三份 UI 合成配方；较早 candidate/approved-client 输出不能替代当前实装 R2。source-inputs.json 已记录原始和 LF 换行规范化哈希，复制 Git blob 时应保留这一口径。
+
+源码包排除 .git、产品二进制、PYC、像素/图片、运行实配、账号/玩家库、私钥口令、原始日志。配置/数据应区分静态代码输入和本机实配，不能无差别复制 configs、deployment 或 data 全目录。internal/inspectionreport/receiver_root.pem 是公开 CERTIFICATE，client.go 通过 go:embed 嵌入；如要保留该编译单元，应允许此公开证书，不能按 .pem 扩展名等同于私钥删除。
+
+排除二进制和图片的文本源码包并非完整构建输入集：Go embed 的 resources.zip、previous-*.bin、内嵌图像，以及 WPF 的 PNG/icon 都仍是外部依赖。旧 Client.exe/QQTSection、三份基础 PYC、Python2.3 运行库、美术/安装资源及原构建 driver 也不随文本源码提供。当前部分外部工具已不存在。不能声称仅解压文本包即可直接全仓构建或逐字节重建实装。
+
+当前客户端根 VERSION 仍为 1.4.1.0，这是继承的源码版本文件；显示/安装版本为 1.411 / 1.4.1.1。不能为了名称统一改写历史版本文件或把未发生的编译记成通过。
+
+可复核命令（只读）：
+git -C <客户端源码树> show 242e4f08:VERSION
+git -C <客户端源码树> show 2d6a0a82:VERSION
+git -C <客户端源码树> show e9a0e7eb:VERSION
+git -C <客户端源码树> rev-parse 48bfff21^
+git -C <客户端源码树> diff --name-status --no-renames 242e4f08 020a9e35
+git -C <客户端源码树> ls-tree -r 020a9e35 release

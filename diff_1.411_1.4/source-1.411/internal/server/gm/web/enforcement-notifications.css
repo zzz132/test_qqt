@@ -1,0 +1,11 @@
+.enforcement-panel[hidden] { display: none; }
+.enforcement-panel { border-left: 3px solid var(--warning); }
+.enforcement-panel .panel-header { gap: 1rem; flex-wrap: wrap; }
+.enforcement-panel button { min-height: 44px; }
+.enforcement-panel button:focus-visible,
+.enforcement-panel summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.enforcement-events { padding-left: 1.5rem; max-height: 34rem; overflow-y: auto; }
+.enforcement-events li { margin-top: 1rem; padding: .5rem .5rem 1rem; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.enforcement-events p { margin-top: .4rem; }
+.enforcement-events summary { padding: .65rem 0; min-height: 44px; cursor: pointer; color: var(--accent); }
+.enforcement-events pre { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: .5rem; font-size: .875rem; }

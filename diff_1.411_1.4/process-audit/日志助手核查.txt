@@ -1,0 +1,36 @@
+2026-11-27 log report 生命周期静态核查
+
+范围与证据
+只读审计当前源码 source-1.411（以下相对路径均基于此完整根目录）。已读根AGENTS、开发恢复README、指定qqt-evidence-engineering skill及publish-client/AGENTS。只写本回执；未编译、未运行测试或客户端、未安装、未终止/写入进程、未读取真实账号或日志原文。另仅查看正式安装目录相关文件名/大小/时间：runtime/bin/qqt-player-log-export.exe 为3585536字节，时间2026-11-25 23:21:10；该bin和client-patched顶层未见qqt-crash-watch或LogReport独立可执行文件。未核验安装二进制与本源码的逐文件构建同一性，以下行为是源码证据，不能宣称已定位实际卡顿。
+在当前源码和工作区受限源码文件搜索中未找到qqt-crash-watch、LogReport、log-report字面实现，不能据此排除旧版本或外部同名进程。用户口述“log report”首先应与现场PID/实际路径对应。
+
+一、qqt-player-log-export.exe 是事件型常驻诊断助手
+1. 谁启动：cmd/qqt-launch/main.go:198-209 在winlaunch.OnProcessCreated调用StartAutomaticWatch。internal/tooling/winlaunch/launch_windows.go:694,713-715表明游戏CreateProcess仍处于挂起阶段。internal/playerdiagnostics/start_watch_windows.go:25-27 允许未嵌入身份的开发/旧构建跳过；正式身份由release构建脚本scripts/build-release.ps1:1124-1126及后续打包接入。
+2. 启动开销：start_watch_windows.go:52-87 校验安装目录助手的完整SHA256、启动隐藏助手并等待ready事件，ready等待最多2000ms（此超时不涵盖此前文件哈希和CreateProcess）。失败只记录诊断不可用，不阻止正常启动。此处是启动阶段开销，不能直接解释进入游戏后的持续卡顿。
+3. 身份与重复实例：watch_windows.go:52-85 核对安装路径、PID创建FILETIME，以Local\QQTangLogWatch-PID-Created命名mutex；同一个游戏进程的第二个Watcher立即无报告退出。不同游戏PID允许各自助手。Watch返回后mutex关闭；导出完成弹窗阶段不再受该mutex保护。
+4. 常驻方式：watch_windows.go:104-110 只订阅指定PID的DIALOGSTART/SHOW/NAMECHANGE；118-127 用WaitForMultipleObjects等待游戏进程退出或stop事件；167-170 由GetMessage阻塞等待。没有持续磁盘读取、周期进程枚举或周期ReadProcessMemory。
+5. 正常退出：watch_windows.go:191-207 读游戏退出码，普通退出直接return；fatal状态（高两位11，或0x40000015）导出一次后return。Watch所有返回路径defer卸钩、SetEvent(stop)、等待waiter释放并关闭句柄；等待发生在助手自身，不是游戏退出调用链。
+6. 重要区别：cmd/qqt-player-log-export/main_windows.go:133-141 对普通退出/重复实例无UI退出；但异常导出成功后，automatic同样会调用MessageBoxW（48-51）。用户未关闭完成弹窗时该exe可在游戏退出后继续存在；Watch已返回并卸钩，不再反复采集。仅凭它“还在”不能证明其占CPU或造成卡顿。
+
+二、仍值得实测的潜在开销，不是根因结论
+A. 事件触发的窗口扫描：watch_windows.go:156-159 启动时检查一次；174-190 每次收到上述事件，在150ms一次性定时合并后调用CrashDialogs。没有筛选事件中的hwnd/object/child；持续NAMECHANGE/SHOW可让扫描反复发生，不能把“没有固定轮询”误读为“没有反复工作”。150ms是合并时窗，不是实际频率保证。
+crash_dialog_windows.go:81-119通过EnumWindows遍历桌面顶层窗口，再仅对选定PID的子控件取文本。上限：4096个顶层窗口、每窗口96个子控件、8份报告、约3秒deadline；每控件读取长度和文本各用SendMessageTimeoutW最多150ms（68、74行）。deadline在回调入口检查，单个正在进行的SendMessage可略超预算。只读Static和只读多行Edit，不读可编辑登录框。这个调用会向目标控件发WM_GETTEXT/WM_GETTEXTLENGTH；在大量事件或UI线程异常时，可能增加窗口消息工作及助手CPU，需要现场CPU/事件频度佐证。
+B. 触发报告后的磁盘开销：export.go:175-220 对runtime/client-patched顶层exe/dll/pyd及固定启动组件逐文件完整SHA256；最多128个文件、单个<=128MiB，合计没有更小字节/时长预算。不是空闲常驻时执行。export.go:261-320 仅枚举5个安装目录、不递归；日志7天内、输出最多48份、每份尾部512KiB、压缩文本总量16MiB。注意48限制按实际写入计数；不含崩溃关键词的候选也会先读尾部再排除，目录候选数量没有48的读取上限。
+export.go:390 一次进程快照；observe_windows.go:254-344按PID/安装路径限定、最多8游戏、512模块、读游戏内存总预算1MiB。WindowsErrors在observe_windows.go:364-423只于导出时查最近48小时应用错误事件，最多扫128项、最多取20项。ZIP完成有Sync（export.go:447）。若自动报告在游戏尚运行时触发，可短时争用磁盘/CPU；需核对报告生成时刻与卡顿时刻是否重合，不读报告内容也可只看文件元数据。
+C. 已发现异常弹窗才导出，CrashDialogs匹配EXCEPTION_、“出错地址”+“出错类型”或unhandled exception（crash_dialog_windows.go:99-103）。源码没有看到常规每帧记录或每秒重打包。
+
+三、launcher inspection report 是另一条短任务
+internal/launcherapp/inspection_report.go:33-64 失败时同步写小事件，之后调度独立隐藏core；84-96 成功启动后若有待传队列也调度。
+inspection_report_windows.go:16-37 启动qqt-launcher-core.exe -action flush-inspection-reports，父进程不Wait而Release；cmd/qqt-launcher-ctl/main.go:113-120 执行后return。无常驻循环。
+internal/inspectionreport/client.go:25-27,139-211：请求2秒、flush上下文8秒、最多4条、失败即break；flush.lock互斥，锁争用20ms一次、300ms截至，非永久轮询。上下文不代表整个进程硬8秒退出，因为文件操作/建客户端在其前后且不全部支持取消。
+store.go:16-35：待传32条（每条<=8KiB）、同类10分钟去重、7天过期；163-183：store锁以10ms尝试、500ms截至。同步记录可能因锁争用短延迟，但没有证据可证明它正在用户卡顿时运行；不是qqt-player-log-export的日志ZIP收集。
+
+最低风险下一步
+1. 先把“log report”的PID、完整exe路径、命令行中的动作名、父PID、创建时间对齐；仅保留必要技术字段，不采账号/日志原文。安装助手存在不等于现场就是它，当前源码也不等于当前运行镜像。
+2. 对已确认的诊断PID和Client.exe做短时双点CPU/IO计数（例如间隔10秒，卡顿前后各一段），记录是否同时出现导出完成弹窗、桌面ZIP/.partial新建（只读元数据）。空闲0增量说明常驻本身证据不足；事件期CPU增长且无ZIP则优先查窗口事件扫描；ZIP生成期大量读盘则优先查模块哈希/候选日志读取。
+3. 若确认事件扫描开销，再提出限制无关hwnd/object/child、只扫描事件窗口、加入最小扫描间隔/总时长预算的候选；须保留原有异常命中、PID创建身份互斥和普通退出静默。当前不建议仅按进程名批量结束助手或删除诊断功能。
+4. 若确认报告生成导致卡顿，优先收紧模块哈希总字节/时长预算和实际读日志候选数，再验证报告仍足以诊断；如只有“游戏已退出但助手留着”，先确认是否等待完成弹窗，此处可考虑自动模式使用非阻塞通知，但应另行实现验证，不能直接当成卡顿修复。
+
+实际交付：静态审计及本回执完成；无代码改动，编译/测试/安装/游戏联调均未运行。卡顿根因待现场性能与进程身份关联证据。
+
+

@@ -1,0 +1,474 @@
+{
+  "schema": "qqt-local-1.411-source-inputs-v1",
+  "client_base_commit": "7ff78902afea5a55774909795ebfc50db3c6fe63",
+  "items": [
+    {
+      "path": "cmd/qqt-launcher-wpf/Client/MainWindow.xaml",
+      "sha256_raw": "13c7237dcc78c83d8e15f5921b1cae532548b006d3514d7c72334db55e724cc6",
+      "bytes": 5939,
+      "sha256_lf": "898d89e8205c9ce93292873057874d77d888e59f6c25662d5c33e6267d4633bb",
+      "origin_logical_path": "full/launcher-src/cmd/qqt-launcher-wpf/Client/MainWindow.xaml",
+      "role": "installed_WPF_source_override_outside_C",
+      "git_blob_sha1": "dba8dc2aaf50a9e388dfd1e9e5a2d90fe925a839"
+    },
+    {
+      "path": "cmd/qqt-launcher-wpf/Client/MainWindow.xaml.cs",
+      "sha256_raw": "49eb967fd3fa6de71dc50a468240ca00da54294e9b9fb2ef5ca6bf1a3102454a",
+      "bytes": 9771,
+      "sha256_lf": "07811724e68e48df88011525029f8655a6910959ac15a602216e15b9bb01b83f",
+      "origin_logical_path": "full/launcher-src/cmd/qqt-launcher-wpf/Client/MainWindow.xaml.cs",
+      "role": "installed_WPF_source_override_outside_C",
+      "git_blob_sha1": "77edc345b69b8417507de19b9c6093e810e81e7d"
+    },
+    {
+      "path": "cmd/qqt-launcher-wpf/Client/Properties/AssemblyInfo.cs",
+      "sha256_raw": "c263dc459dd151505a560134b5a19a5666ca7190e3dc7afd04a5036f88f65700",
+      "bytes": 659,
+      "sha256_lf": "86be5558d905158191ec0308a1e76b4ebda91fbfe3a994ea92d43934c448e525",
+      "origin_logical_path": "full/launcher-src/cmd/qqt-launcher-wpf/Client/Properties/AssemblyInfo.cs",
+      "role": "installed_WPF_source_override_outside_C",
+      "git_blob_sha1": "9c24f86cbb6cc5ff9e51e1d986599d6bba8d0e78"
+    },
+    {
+      "path": "cmd/qqt-launcher-wpf/Client/QQTang.ClientLauncher.csproj",
+      "sha256_raw": "3efb55a680b971cfcd78252bb3250b20d475a1e33d5d3ea7d7459b5c14588fe0",
+      "bytes": 3629,
+      "sha256_lf": "2278c5e6feb9027c0d7b977a17ff83bb263e199e5feaef117fd525fcb8897237",
+      "origin_logical_path": "full/launcher-src/cmd/qqt-launcher-wpf/Client/QQTang.ClientLauncher.csproj",
+      "role": "installed_WPF_source_override_outside_C",
+      "git_blob_sha1": "f7b538c2da2c95138fab815cb7defe73e75fc0e0"
+    },
+    {
+      "path": "cmd/qqt-login-immediate/authenticated_order.go",
+      "sha256_raw": "bfb789afe44b3396ff1592bfab62e23dc6e4c4fae8225622eb7e240a9dc15628",
+      "bytes": 3089,
+      "sha256_lf": "bfb789afe44b3396ff1592bfab62e23dc6e4c4fae8225622eb7e240a9dc15628",
+      "origin_logical_path": "disconnect-client/src/cmd/qqt-login-immediate/authenticated_order.go",
+      "role": "installed_runtime_or_patch_source",
+      "git_blob_sha1": "7d27a69fcfa8fb5323497f5ac35162b980697a66"
+    },
+    {
+      "path": "cmd/qqt-login-immediate/disconnect_decision.go",
+      "sha256_raw": "9382d6968c4ffa1a5a216406a0453bcec0ffedc5c46ab905aeb40504d5a78bf9",
+      "bytes": 1396,
+      "sha256_lf": "9382d6968c4ffa1a5a216406a0453bcec0ffedc5c46ab905aeb40504d5a78bf9",
+      "origin_logical_path": "disconnect-client/src/cmd/qqt-login-immediate/disconnect_decision.go",
+      "role": "installed_runtime_or_patch_source",
+      "git_blob_sha1": "f6be139b400707f8e8b229e958416dfce0d33d38"
+    },
+    {
+      "path": "cmd/qqt-login-immediate/disconnect_decision_test.go",
+      "sha256_raw": "4b134ac8b4d0c3185a12869a681be7ae594250cc691d515a51a5722bc29e6331",
+      "bytes": 1727,
+      "sha256_lf": "4b134ac8b4d0c3185a12869a681be7ae594250cc691d515a51a5722bc29e6331",
+      "origin_logical_path": "disconnect-client/src/cmd/qqt-login-immediate/disconnect_decision_test.go",
+      "role": "regression_source_not_test_artifact",
+      "git_blob_sha1": "0932a70a8629ea1b5b83770d42621e46737810d4"
+    },
+    {
+      "path": "cmd/qqt-login-immediate/disconnect_monitor_windows.go",
+      "sha256_raw": "edf760250efa9df90f0bd9220c5c476ae0b4fe5e58f73ff812b12b3a8251cfce",
+      "bytes": 11754,
+      "sha256_lf": "edf760250efa9df90f0bd9220c5c476ae0b4fe5e58f73ff812b12b3a8251cfce",
+      "origin_logical_path": "disconnect-client/src/cmd/qqt-login-immediate/disconnect_monitor_windows.go",
+      "role": "installed_runtime_or_patch_source",
+      "git_blob_sha1": "be5a7ee5b44874caedb218b9061d53bbdbfbc3ad"
+    },
+    {
+      "path": "cmd/qqt-login-immediate/disconnect_monitor_windows_test.go",
+      "sha256_raw": "7e26104ef9b7663c8360f123d7245f377a217a03ee418809c06cf91d76c53957",
+      "bytes": 3471,
+      "sha256_lf": "7e26104ef9b7663c8360f123d7245f377a217a03ee418809c06cf91d76c53957",
+      "origin_logical_path": "disconnect-client/src/cmd/qqt-login-immediate/disconnect_monitor_windows_test.go",
+      "role": "regression_source_not_test_artifact",
+      "git_blob_sha1": "f876490772b5d8f861abef205fda58bae64036f3"
+    },
+    {
+      "path": "cmd/qqt-login-immediate/main.go",
+      "sha256_raw": "59918626410c03dd9b9def2072fbca9b9731a41588e446c6b32ba9f81a619c6d",
+      "bytes": 25855,
+      "sha256_lf": "59918626410c03dd9b9def2072fbca9b9731a41588e446c6b32ba9f81a619c6d",
+      "origin_logical_path": "disconnect-client/src/cmd/qqt-login-immediate/main.go",
+      "role": "installed_runtime_or_patch_source",
+      "git_blob_sha1": "6a82d15bbbf14c15785597c84c1cb2a11b48699e"
+    },
+    {
+      "path": "cmd/qqt-st-layout/main.go",
+      "sha256_raw": "e7303b60d43880fbb0998af73e6a8806f2b0e0e500a51538660fa89dd6eaf300",
+      "bytes": 299,
+      "sha256_lf": "e7303b60d43880fbb0998af73e6a8806f2b0e0e500a51538660fa89dd6eaf300",
+      "origin_logical_path": "disconnect-client/src/cmd/qqt-st-layout/main.go",
+      "role": "installed_Client_exe_patch_generator",
+      "git_blob_sha1": "ba23cb39fe6266ca6c2f8347100c80362b31826f"
+    },
+    {
+      "path": "internal/clientmodulepolicy/catalog-20261018.json",
+      "sha256_raw": "062cc3a29a661a2a6c8ec9ae7b04e65eee661c137600e5ac84b40aa991f38907",
+      "bytes": 8667,
+      "sha256_lf": "062cc3a29a661a2a6c8ec9ae7b04e65eee661c137600e5ac84b40aa991f38907",
+      "origin_logical_path": "release-pair/catalog.json",
+      "role": "effective_installed_controller_catalog",
+      "git_blob_sha1": "f6e88cd2823a8765f6aa3481a98838e267afcc5f"
+    },
+    {
+      "path": "internal/disconnectconfirm/protocol.go",
+      "sha256_raw": "ac5ad402d3a300122746295fc065237ff7ffde83f20e2c8074aecd034590d11b",
+      "bytes": 4522,
+      "sha256_lf": "ac5ad402d3a300122746295fc065237ff7ffde83f20e2c8074aecd034590d11b",
+      "origin_logical_path": "disconnect-client/src/internal/disconnectconfirm/protocol.go",
+      "role": "installed_runtime_or_patch_source",
+      "git_blob_sha1": "4f5c66455b43bc0f83ee82c25b436fcc44e80694"
+    },
+    {
+      "path": "internal/disconnectconfirm/protocol_test.go",
+      "sha256_raw": "d3f13ffa3f4b8d66c6f940fe2df9b4b1d23d3d5146b8da9d2ee6e3bc361b631d",
+      "bytes": 1548,
+      "sha256_lf": "d3f13ffa3f4b8d66c6f940fe2df9b4b1d23d3d5146b8da9d2ee6e3bc361b631d",
+      "origin_logical_path": "disconnect-client/src/internal/disconnectconfirm/protocol_test.go",
+      "role": "regression_source_not_test_artifact",
+      "git_blob_sha1": "15e9cb389344cd417ef26939367c3cf13a80cc25"
+    },
+    {
+      "path": "internal/tooling/clientpatch/st_login_error.go",
+      "sha256_raw": "b591b334e7339c9e0aa62adba3fca38a356faeee71a948ae355631e71530dc12",
+      "bytes": 5043,
+      "sha256_lf": "b591b334e7339c9e0aa62adba3fca38a356faeee71a948ae355631e71530dc12",
+      "origin_logical_path": "disconnect-client/src/internal/tooling/clientpatch/st_login_error.go",
+      "role": "installed_runtime_or_patch_source",
+      "git_blob_sha1": "0463418f77d06bc752cdfbdae091c59e4f80dd02"
+    },
+    {
+      "path": "internal/tooling/clientpatch/st_login_error_test.go",
+      "sha256_raw": "4835d0f508968817516446b5308745bd0269722b56f8036d2fc624898ec35f46",
+      "bytes": 1192,
+      "sha256_lf": "4835d0f508968817516446b5308745bd0269722b56f8036d2fc624898ec35f46",
+      "origin_logical_path": "disconnect-client/src/internal/tooling/clientpatch/st_login_error_test.go",
+      "role": "regression_source_not_test_artifact",
+      "git_blob_sha1": "8ddd5a239c46bf6527720c87020aeab140dcf751"
+    },
+    {
+      "path": "internal/tooling/winlaunch/shop_session_windows.go",
+      "sha256_raw": "44729d255cb7a2cbf2482f724839651852a060cba1d2c2c15a23c36d0b23179d",
+      "bytes": 7251,
+      "sha256_lf": "44729d255cb7a2cbf2482f724839651852a060cba1d2c2c15a23c36d0b23179d",
+      "origin_logical_path": "disconnect-client/src/internal/tooling/winlaunch/shop_session_windows.go",
+      "role": "installed_runtime_or_patch_source",
+      "git_blob_sha1": "1025bc1101dd4ef015c9661649536b07f6020b6c"
+    },
+    {
+      "path": "native/qqt-features-adapted/features.cpp",
+      "sha256_raw": "98fe5c92098513f6416e4a33593903168fac5f8186db872362d3d8e253e99fa6",
+      "bytes": 384008,
+      "sha256_lf": "8c4c9b2c65e20df063ed6548f6b5f96b4afbd65912404c6f05508f71c893523d",
+      "origin_logical_path": "disconnect-client/src/native/qqt-features-adapted/features.cpp",
+      "role": "installed_runtime_or_patch_source",
+      "git_blob_sha1": "d505e4061b556dab13ef5b6c4972a5680d1c542a"
+    },
+    {
+      "path": "native/qqt-features/adventure_notices.h",
+      "sha256_raw": "129ef11dbc2d13fec800ec321cc6bc22eb81d77e7714cb3a0b6954c86393d2ce",
+      "bytes": 13974,
+      "sha256_lf": "8c02797338167a3b028773230cdf42c9f095dc433730b531948f7aad04ae639b",
+      "origin_logical_path": "disconnect-client/src/native/qqt-features/adventure_notices.h",
+      "role": "installed_runtime_or_patch_source",
+      "git_blob_sha1": "976a0fd5ed60d8df2b2ca2b30769035181158f4a"
+    },
+    {
+      "path": "native/qqt-features/disconnect_confirmation.h",
+      "sha256_raw": "bad8974c53cac7ac83d677ae18a0371311411f4d251540c50f1e864da8738860",
+      "bytes": 4304,
+      "sha256_lf": "2a1a0c1dee04bc7c8e601413983b7eaa5bbd5bf60ad808afcd50cbda01ebaca8",
+      "origin_logical_path": "disconnect-client/src/native/qqt-features/disconnect_confirmation.h",
+      "role": "installed_runtime_or_patch_source",
+      "git_blob_sha1": "ab06b345d367b1cffc1e396622a44a40c1790edc"
+    },
+    {
+      "path": "native/qqt-features/display_build.h",
+      "sha256_raw": "6b708c684ad25411b6b9aa6d09f1364440fe82021e59007b1f6a58cc45f2a746",
+      "bytes": 787,
+      "sha256_lf": "acb6ab0fa160750014085c0275a3368e83dc4f9254a1e99f64362d350ea8a4b0",
+      "origin_logical_path": "disconnect-client/src/native/qqt-features/display_build.h",
+      "role": "installed_runtime_or_patch_source",
+      "git_blob_sha1": "87044b039081b6e2efa81717eb538041f3690629"
+    },
+    {
+      "path": "native/qqt-features/feature_commands.h",
+      "sha256_raw": "781272b37bdff93d20f51428b71f861aa0c8580ec68472ae39575a1067396fdf",
+      "bytes": 9369,
+      "sha256_lf": "d21d631ab47483d92e48c6042935808704789050cf30125cf7c6bea9050e394c",
+      "origin_logical_path": "disconnect-client/src/native/qqt-features/feature_commands.h",
+      "role": "installed_runtime_or_patch_source",
+      "git_blob_sha1": "c9e5ce4aecf6c218db338746db3be6803a094149"
+    },
+    {
+      "path": "native/qqt-features/features.cpp",
+      "sha256_raw": "62a16f1efe5dfe8febc32f7bc22a8bd81d1460701a42665635f1923dbe84257f",
+      "bytes": 85259,
+      "sha256_lf": "8e12dae38e44678f5eb4740354f833e5ed0d0905651601e13503ed419875e94f",
+      "origin_logical_path": "disconnect-client/src/native/qqt-features/features.cpp",
+      "role": "maintained_legacy_variant_not_current_pyd_compile_unit",
+      "git_blob_sha1": "69cde9d92e190bbfeab1abb80753e3fc9041e9bb"
+    },
+    {
+      "path": "release/1.411-client/disconnect-client/compile-ui23.cpp",
+      "sha256_raw": "cf7a2f4a0d198daf7f084dbaec5eff5651a29bb74c9f44928c0dd72d349c5aa5",
+      "bytes": 1950,
+      "sha256_lf": "8901f8142abb5977c5eff04b936b2e3fb88a0f57786d99af50bbaecef706b7e2",
+      "origin_logical_path": "disconnect-client/compile-ui23.cpp",
+      "role": "actual_installed_output_generator_or_pairing_recipe",
+      "git_blob_sha1": "8c28750280124b9c44c53c1d0ed8bab04f028fb5"
+    },
+    {
+      "path": "release/1.411-client/disconnect-client/patch-section.py",
+      "sha256_raw": "5371ed89abbb15192cfa2d8deee1ac3a296c2cf117fb2e5538f1f81e598c0b94",
+      "bytes": 3432,
+      "sha256_lf": "134008369267b1956b2d1774151bad5464459b107b678619d596e9e60a294a9d",
+      "origin_logical_path": "disconnect-client/patch-section.py",
+      "role": "actual_installed_output_generator_or_pairing_recipe",
+      "git_blob_sha1": "30d730e6beafb5feb88421d9d3eb1ef5826209ee"
+    },
+    {
+      "path": "release/1.411-client/disconnect-client/ui-lobby-delta.py",
+      "sha256_raw": "06d4ee12fefb093f806febbcf4f7d335b3302a50accdceeb84a9d89f44133204",
+      "bytes": 469,
+      "sha256_lf": "06d4ee12fefb093f806febbcf4f7d335b3302a50accdceeb84a9d89f44133204",
+      "origin_logical_path": "disconnect-client/ui-lobby-delta.py",
+      "role": "actual_installed_output_generator_or_pairing_recipe",
+      "git_blob_sha1": "afa2e3470bbcadeab3a770052ce640e461574791"
+    },
+    {
+      "path": "release/1.411-client/disconnect-client/ui-main-delta.py",
+      "sha256_raw": "80086af0d1e699e4cb1c4fa2eb4bbb4ca730a11b31bdaa1b9a2e1066ec273ed0",
+      "bytes": 1066,
+      "sha256_lf": "80086af0d1e699e4cb1c4fa2eb4bbb4ca730a11b31bdaa1b9a2e1066ec273ed0",
+      "origin_logical_path": "disconnect-client/ui-main-delta.py",
+      "role": "actual_installed_output_generator_or_pairing_recipe",
+      "git_blob_sha1": "978087ec8f470692f23b771748b77286872d0739"
+    },
+    {
+      "path": "release/1.411-client/disconnect-client/ui-section-delta.py",
+      "sha256_raw": "909a6dd64ed4e4f727578b0e82376f6a1fe9fd06acd83afc1451651c1e062496",
+      "bytes": 1419,
+      "sha256_lf": "909a6dd64ed4e4f727578b0e82376f6a1fe9fd06acd83afc1451651c1e062496",
+      "origin_logical_path": "disconnect-client/ui-section-delta.py",
+      "role": "actual_installed_output_generator_or_pairing_recipe",
+      "git_blob_sha1": "e034b73d1b80f87284db0f56661db5a5133ad138"
+    },
+    {
+      "path": "release/1.411-client/emergency-ui-release/build.py",
+      "sha256_raw": "97693309939bf33ffbe985fa09f3cd84ee6fa3b92d217270e38778f7d681439a",
+      "bytes": 1832,
+      "sha256_lf": "97693309939bf33ffbe985fa09f3cd84ee6fa3b92d217270e38778f7d681439a",
+      "origin_logical_path": "emergency-ui-release/build.py",
+      "role": "actual_installed_output_generator_or_pairing_recipe",
+      "git_blob_sha1": "67ce5ab0eacd608461488e2aa72b833cd6ea2cea"
+    },
+    {
+      "path": "release/1.411-client/emergency-ui-release/build_ui23.py",
+      "sha256_raw": "9a712a37e4c019cda7ace2e09f0b67485e9830d7c7c01167550838ddf9bd8543",
+      "bytes": 3339,
+      "sha256_lf": "9a712a37e4c019cda7ace2e09f0b67485e9830d7c7c01167550838ddf9bd8543",
+      "origin_logical_path": "emergency-ui-release/build_ui23.py",
+      "role": "actual_installed_output_generator_or_pairing_recipe",
+      "git_blob_sha1": "0187975729a50f4c7840cd77fa57cb9ca38bc5d5"
+    },
+    {
+      "path": "release/1.411-client/full/build_launcher_baseline.py",
+      "sha256_raw": "842ed7d400cfd79328511c464313b5a0a10b15577b61db68b3171bbec7c2c659",
+      "bytes": 1187,
+      "sha256_lf": "02d97c7075df6cb25c86d482e009c58e4e4a0c2a7e55116ae5eaee2f28632169",
+      "origin_logical_path": "full/build_launcher_baseline.py",
+      "role": "actual_installed_output_generator_or_pairing_recipe",
+      "git_blob_sha1": "76a4facd4f4d1699af1475e103527471f9d76b4b"
+    },
+    {
+      "path": "release/1.411-client/full/finalize_art_blocks.py",
+      "sha256_raw": "5d5e1e061d502288a31e956b6d924a4fac9db96870bb18278297835925d39237",
+      "bytes": 2111,
+      "sha256_lf": "aa500507b5cd8bfbf79fec90374e19f2585d3bae0756573ebf267b85124d7141",
+      "origin_logical_path": "full/finalize_art_blocks.py",
+      "role": "R2_delivery_build_source_not_game_runtime",
+      "git_blob_sha1": "846b84729e321dd7046d89c0f0f89ab4bf001e0c"
+    },
+    {
+      "path": "release/1.411-client/full/freeze-r2.py",
+      "sha256_raw": "2b5b77fb95d75478a9a02534fa29b7f26a974187715f3180eaf0aab7a1a95bc4",
+      "bytes": 2675,
+      "sha256_lf": "2b5b77fb95d75478a9a02534fa29b7f26a974187715f3180eaf0aab7a1a95bc4",
+      "origin_logical_path": "full/freeze-r2.py",
+      "role": "R2_delivery_build_source_not_game_runtime",
+      "git_blob_sha1": "d09036ba2547fca17d244cfbb751e0b797d051ca"
+    },
+    {
+      "path": "release/1.411-client/full/launcher-build-1.411-args.json",
+      "sha256_raw": "b8f8f79b47e07a1a2087653dd44597fe0aefb3b5d0bbe0ff966c38c4e20a706b",
+      "bytes": 445,
+      "sha256_lf": "7660a6cf1aa2e242c70d6244c980922f1fdf2ed5429c36019491db3e8853a82a",
+      "origin_logical_path": "full/launcher-build-1.411-args.json",
+      "role": "actual_release_recipe_or_pairing_data",
+      "git_blob_sha1": "a4ddd31be79877580b42983294f4790876ba1b9b"
+    },
+    {
+      "path": "release/1.411-client/full/launcher-build-baseline-args.json",
+      "sha256_raw": "df2213e9da776ba9207e7b74534b78fc4de02e6f1ca0be64182c1299cbcd4b37",
+      "bytes": 448,
+      "sha256_lf": "58891b936afde6dacb49fa0d68ace83928a12b34c4a4e7b70192afc4737db4da",
+      "origin_logical_path": "full/launcher-build-baseline-args.json",
+      "role": "actual_release_recipe_or_pairing_data",
+      "git_blob_sha1": "8a62d1c1389aa6c21eb351d8f3fc6789977cc133"
+    },
+    {
+      "path": "release/1.411-client/full/prepare_art_helper.py",
+      "sha256_raw": "6cdd92813129b4b4bd2b4a2a3e08afefba4a2953bfb70a1c076fd729e72170be",
+      "bytes": 4995,
+      "sha256_lf": "c9c17a19dd3c3c5b1bca60d0bff23023b725d6e7e77cdb7467431d07aca806dc",
+      "origin_logical_path": "full/prepare_art_helper.py",
+      "role": "R2_delivery_build_source_not_game_runtime",
+      "git_blob_sha1": "2edd74051fd149c15bc6b839852f8c5c829b1df8"
+    },
+    {
+      "path": "release/1.411-client/full/prepare_compact_template.py",
+      "sha256_raw": "30b978a09a67f0115d2b9070b4f142a993c8ea6df086fd27fd948484ecf3de12",
+      "bytes": 2566,
+      "sha256_lf": "44b118dd7574045055eb1673c735de699a3a2fc8f37f2b70e1ce48306bf8f5a7",
+      "origin_logical_path": "full/prepare_compact_template.py",
+      "role": "R2_delivery_build_source_not_game_runtime",
+      "git_blob_sha1": "a56b24cf2683485ba85f5347f439c19e259ec574"
+    },
+    {
+      "path": "release/1.411-client/full/prepare_native_plan.py",
+      "sha256_raw": "e121d269f6100e6ed2d31a99809878b1d709a3ab5304755609cb55a73056055c",
+      "bytes": 2749,
+      "sha256_lf": "070b92f8a0b92631ed9b2fa237746b584f45c6ec21428364407ee6b4a46eb015",
+      "origin_logical_path": "full/prepare_native_plan.py",
+      "role": "R2_delivery_build_source_not_game_runtime",
+      "git_blob_sha1": "abab6a06629f13395152ad789aacebf71cec7d83"
+    },
+    {
+      "path": "release/1.411-client/full/prepare_optimized.py",
+      "sha256_raw": "1c097858b95ec6eebd7845839a7380e3c520ca1743d953f965a7f6aed1d3971f",
+      "bytes": 3160,
+      "sha256_lf": "852792c9b49c494fa0d684af65a07a2c03207324a010c5e3313e9b6ee287bc7e",
+      "origin_logical_path": "full/prepare_optimized.py",
+      "role": "R2_delivery_build_source_not_game_runtime",
+      "git_blob_sha1": "0109a5981ce8cd758b22b4f5fc2cafa76793e60f"
+    },
+    {
+      "path": "release/1.411-client/full/refresh_manifest.py",
+      "sha256_raw": "bbfc37ecf59ba7e119a9e1b9f201c307945a294c0b07f6e2bdfd80be260bc4b3",
+      "bytes": 1489,
+      "sha256_lf": "6e521cdda6efde9d5ff47c079d013df82193f89cea684df7ec915f6a5fd6c8fd",
+      "origin_logical_path": "full/refresh_manifest.py",
+      "role": "R2_delivery_build_source_not_game_runtime",
+      "git_blob_sha1": "6cd47434414458f25f6f8533be8e7ff0c5c4b0da"
+    },
+    {
+      "path": "release/1.411-client/full/release_1_411.py",
+      "sha256_raw": "251130b222a0f32de4b6ce5eaca41ebe17cc8354e273f17d26b0d96614ae9c42",
+      "bytes": 3002,
+      "sha256_lf": "edda7937bef9b2e8b90f075b3ee11d5a4b199fa3ff0fe2cd129c3267aa701bab",
+      "origin_logical_path": "full/release_1_411.py",
+      "role": "actual_installed_output_generator_or_pairing_recipe",
+      "git_blob_sha1": "14e392299a18273093554b7e698062b071b95cd8"
+    },
+    {
+      "path": "release/1.411-client/full/snapshot.py",
+      "sha256_raw": "9550a2acdfb396e2425c3396e8a483cea6031984661dbe27d9b56a8fab273005",
+      "bytes": 3364,
+      "sha256_lf": "06fdf60b571da3cb8eab898512d1deeae99ede414fd4e967b841d8f503bef4f8",
+      "origin_logical_path": "full/snapshot.py",
+      "role": "R2_delivery_build_source_not_game_runtime",
+      "git_blob_sha1": "7946ba8981098a83b9fc723d1e4a1e80077a8480"
+    },
+    {
+      "path": "release/1.411-client/full/templates/inno/scripts/QQTang-1.411-Test45-Optimized.iss",
+      "sha256_raw": "46d71c96f3b1b68fbe7bb91d2d3b71154f5e791db91469477830e81c852be2dd",
+      "bytes": 10558,
+      "sha256_lf": "b68e837abdf67f64da8f2f9543bc32f99a6fc24b650addf7aedf0b7e75ee6908",
+      "origin_logical_path": "full/templates/inno/scripts/QQTang-1.411-Test45-Optimized.iss",
+      "role": "R2_delivery_build_source_not_game_runtime",
+      "git_blob_sha1": "2938d871d61653ca06b83f71d892bdcd1929febd"
+    },
+    {
+      "path": "release/1.411-client/full/templates/inno/scripts/release-version.iss",
+      "sha256_raw": "9861953f99720c8750fc822d68fe3fcb92e45e1e7dbc48bda9b588ae3e267f73",
+      "bytes": 397,
+      "sha256_lf": "8285bef110df6aeaa711094d8f5eec353c03595f740b365e53b35daf014ab765",
+      "origin_logical_path": "full/templates/inno/scripts/release-version.iss",
+      "role": "R2_delivery_build_source_not_game_runtime",
+      "git_blob_sha1": "879b959ecae7f26e135368deb734cb9cd5658b95"
+    },
+    {
+      "path": "release/1.411-client/quick/Quick.cs",
+      "sha256_raw": "ca5c9727b4cdefa4a8034156ee16e528303392da2616fc135fb1e8802413d0ae",
+      "bytes": 20662,
+      "sha256_lf": "ca5c9727b4cdefa4a8034156ee16e528303392da2616fc135fb1e8802413d0ae",
+      "origin_logical_path": "quick/Quick.cs",
+      "role": "R2_delivery_build_source_not_game_runtime",
+      "git_blob_sha1": "ea4ba60bd03525fa9bab6fc70f0541595ca072e9"
+    },
+    {
+      "path": "release/1.411-client/quick/build.py",
+      "sha256_raw": "0920c824b425bd446a9458f81695bb05abbe5c54a09d0e92d1a5668d3e024834",
+      "bytes": 9850,
+      "sha256_lf": "0920c824b425bd446a9458f81695bb05abbe5c54a09d0e92d1a5668d3e024834",
+      "origin_logical_path": "quick/build.py",
+      "role": "R2_delivery_build_source_not_game_runtime",
+      "git_blob_sha1": "189dfbd1be5527f305f0ec37a3e61eebe9d44a8d"
+    },
+    {
+      "path": "release/1.411-client/quick/quick.iss",
+      "sha256_raw": "a652580db95ebade7d93d0a134e8b525580024b47a58be28ec5fedb931a5f36d",
+      "bytes": 3477,
+      "sha256_lf": "a652580db95ebade7d93d0a134e8b525580024b47a58be28ec5fedb931a5f36d",
+      "origin_logical_path": "quick/quick.iss",
+      "role": "R2_delivery_build_source_not_game_runtime",
+      "git_blob_sha1": "0e1bbe97f021d560e749236012cc452b34605232"
+    },
+    {
+      "path": "release/1.411-client/release-pair/catalog.json",
+      "sha256_raw": "062cc3a29a661a2a6c8ec9ae7b04e65eee661c137600e5ac84b40aa991f38907",
+      "bytes": 8667,
+      "sha256_lf": "062cc3a29a661a2a6c8ec9ae7b04e65eee661c137600e5ac84b40aa991f38907",
+      "origin_logical_path": "release-pair/catalog.json",
+      "role": "actual_release_recipe_or_pairing_data",
+      "git_blob_sha1": "f6e88cd2823a8765f6aa3481a98838e267afcc5f"
+    },
+    {
+      "path": "release/1.411-client/release-pair/overlay.json",
+      "sha256_raw": "d154bea1afa836fc1189ae5da6cd28bc8bdb107207c6b57960ac0ae347315a45",
+      "bytes": 237,
+      "sha256_lf": "d154bea1afa836fc1189ae5da6cd28bc8bdb107207c6b57960ac0ae347315a45",
+      "origin_logical_path": "release-pair/overlay.json",
+      "role": "actual_release_recipe_or_pairing_data",
+      "git_blob_sha1": "63e9a8b611991d445708a80d84291f73b4b8f191"
+    },
+    {
+      "path": "release/1.411-client/release_pair.py",
+      "sha256_raw": "697dd2183dc8cf6e78ec3b2f6eaf560f69fbf3a2b582f82df24f2923db1001de",
+      "bytes": 5310,
+      "sha256_lf": "697dd2183dc8cf6e78ec3b2f6eaf560f69fbf3a2b582f82df24f2923db1001de",
+      "origin_logical_path": "release_pair.py",
+      "role": "actual_installed_output_generator_or_pairing_recipe",
+      "git_blob_sha1": "44314ed9f72c9d4b35ff2697b65e9a0d5ca05874"
+    },
+    {
+      "path": "scripts/feature-ui/adventure_tier_fragment.py",
+      "sha256_raw": "4871b0c70bf109ead9db768ed6a7b1ee4e9f8dce25b52ed5b523f1e9b76c3898",
+      "bytes": 16513,
+      "sha256_lf": "899bc9fbcc097e407936975ea04053d8b95d7ebb8d828b73229817a2eb0aebf3",
+      "origin_logical_path": "disconnect-client/src/scripts/feature-ui/adventure_tier_fragment.py",
+      "role": "maintenance_source_R2_pyc_uses_external_generator",
+      "git_blob_sha1": "d6ea7adea894e3724b87b4c02b9083d85c4363bd"
+    },
+    {
+      "path": "scripts/feature-ui/uiSelSect.py",
+      "sha256_raw": "0f96597a059638c141b713960328500e575ca288f9b48ac638b7ab1a0814afb1",
+      "bytes": 2218,
+      "sha256_lf": "50859bbbfb2e632b0f8769e0c52064e3dea20a786d061498d68a60d4a60628e2",
+      "origin_logical_path": "disconnect-client/src/scripts/feature-ui/uiSelSect.py",
+      "role": "maintenance_source_R2_pyc_uses_external_generator",
+      "git_blob_sha1": "6e925ace63561700b8bdd69dc91fee1846f77105"
+    }
+  ]
+}

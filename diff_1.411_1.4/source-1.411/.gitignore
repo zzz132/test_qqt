@@ -1,0 +1,99 @@
+/client/original/*
+!/client/original/README.md
+# Generated build caches and runtimes stay local. The TP-free client input is
+# versioned below because release builds cannot download it automatically.
+/build-assets/*
+!/build-assets/installer/
+!/build-assets/installer/**
+/build/
+/release/
+/outputs/
+/runtime/
+/.cache/
+/.agents/skills/qqt-release/scripts/.cache/
+/.agents/skills/qqt-release/scripts/test-work/
+/.agents/skills/qqt-release/scripts/derivation-test-work/
+*.exe
+*.dll
+*.zip
+*.bak
+*.db
+*.db-*
+*.sqlite*
+*.log
+*.jsonl
+*.dmp
+*.pcap*
+*.pem
+*.key
+.env
+.env.*
+gm-auth.json
+__pycache__/
+*.py[cod]
+.idea/
+.worktree/
+/cmd/qqt-launcher-wpf/**/bin/
+/cmd/qqt-launcher-wpf/**/obj/
+/tools/**/bin/
+/tools/**/obj/
+!/build-assets/client-no-tp/
+!/build-assets/client-no-tp/Client.exe
+!/build-assets/client-no-tp/Client.tp-free.json
+!/build-assets/original-client/
+!/build-assets/original-client/QQTang5.2_Beta1Build1.EXE
+!/build-assets/original-client/manifest.json
+!/build-assets/pytools/
+!/build-assets/pytools/**
+# The parent tree is intentionally unignored for build tooling, but Python
+# bytecode caches must remain local.
+/build-assets/pytools/**/__pycache__/
+
+# Pinned release inputs are shared with the source checkout. Keep other local
+# caches, runtime outputs, and the preserved *.shared-link junctions ignored.
+!/build-assets/resource-cache/
+/build-assets/resource-cache/**
+!/build-assets/resource-cache/**/
+!/build-assets/resource-cache/item-zips/**/*.zip
+!/build-assets/resource-cache/item-zips/authored.go
+!/build-assets/resource-cache/pet-model-zips/**/*.zip
+!/build-assets/resource-cache/original-pets/**/*.zip
+!/build-assets/resource-cache/original-pets/**/*.json
+!/build-assets/resource-cache/original-pets/*.go
+!/build-assets/resource-cache/original-pets/*.json
+!/build-assets/resource-cache/original-pets/*.txt
+!/build-assets/onnxruntime/
+/build-assets/onnxruntime/**
+!/build-assets/onnxruntime/**/
+!/build-assets/onnxruntime/LICENSE
+!/build-assets/onnxruntime/windows-amd64/onnxruntime.dll
+!/build-assets/onnxruntime/windows-amd64/onnxruntime_providers_shared.dll
+!/build-assets/onnxruntime/linux-amd64/libonnxruntime.so.1.29.0
+!/build-assets/onnxruntime/linux-amd64/libonnxruntime_providers_shared.so
+!/build-assets/onnxruntime/linux-arm64/libonnxruntime.so.1.29.0
+!/build-assets/onnxruntime/linux-arm64/libonnxruntime_providers_shared.so
+!/build-assets/hd-inputs/
+/build-assets/hd-inputs/**
+!/build-assets/hd-inputs/**/
+!/build-assets/hd-inputs/GFX.dll
+!/build-assets/hd-inputs/object/ui/**/*.img
+!/build-assets/hd-inputs/res/qqt-hd/index.bin
+!/build-assets/hd-inputs/res/qqt-hd/pixels/*.bin
+
+# Reviewed font and complete portable Inno Setup bundle (including its DLLs).
+!/build-assets/fonts/
+!/build-assets/fonts/*.TTF
+!/build-assets/inno-setup/
+!/build-assets/inno-setup/**
+/build-assets/inno-setup/**/Output/
+
+# Local account snapshots must never be committed or packaged.
+/local-data-backups/
+
+# Local development output, model configuration and private practice captures.
+/out/
+/.pi/
+/practice-saves/
+*.pqcp
+*.qpr
+.local-test-build

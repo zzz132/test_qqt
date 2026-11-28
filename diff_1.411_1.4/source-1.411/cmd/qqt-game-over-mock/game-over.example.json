@@ -1,0 +1,17 @@
+{
+  "Time": 60000,
+  "Results": [
+    {
+      "PlayerID": 1,
+      "Result": 2,
+      "Remark": 0,
+      "Point": 0,
+      "Fields": [
+        {"Count": 1, "Score": 100},
+        {"Count": 0, "Score": 0},
+        {"Count": 0, "Score": 0}
+      ]
+    }
+  ],
+  "GameMode": 2
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "review": "综合返修第6项：两款可购买、可装备、7天到期的周背景；加成只作用于竞技积分与探险勇气，与装备合计封顶20%，不叠加经验。",
+  "rental_days": 7,
+  "items": [
+    {
+      "item_id": 32810,
+      "commodity_id": 32810,
+      "category": "bg",
+      "resource_id": 7,
+      "name": "云海幻境背景",
+      "description": "云海之上，霞光流转。装备后所获积分增加15%，所获勇气增加15%。租期7天，到期后加成与显示自动失效，可续期。",
+      "commodity_name": "云海幻境背景[7天",
+      "sugar_price": 100000,
+      "points_percent": 15,
+      "courage_percent": 15,
+      "source_item_id": 7,
+      "source_name": "云海风景",
+      "source_art": "object/bg/bg7_stand.img",
+      "source_art_sha256": "09c8a8bfe353d981c00351dc0af9bcf21c4bb78bce297effe3b3357c8f1b5d2a",
+      "source_icon": "res/uiRes/icon/bg/bg7.img",
+      "source_icon_sha256": "c0bb97c9ec58818803e7e5780c37571dfb5905844de428448f97eeb7c9f959c0"
+    },
+    {
+      "item_id": 32811,
+      "commodity_id": 32811,
+      "category": "bg",
+      "resource_id": 9,
+      "name": "未来纪元背景",
+      "description": "未来都市的霓虹与轨道。装备后所获积分增加20%，所获勇气增加20%。租期7天，到期后加成与显示自动失效，可续期。",
+      "commodity_name": "未来纪元背景[7天",
+      "sugar_price": 280000,
+      "points_percent": 20,
+      "courage_percent": 20,
+      "source_item_id": 9,
+      "source_name": "未来科技",
+      "source_art": "object/bg/bg9_stand.img",
+      "source_art_sha256": "123c781a0c048e33b04ae41e62a72817ad3819062a37011eb43fbb52fd63c13e",
+      "source_icon": "res/uiRes/icon/bg/bg9.img",
+      "source_icon_sha256": "10bdec9582f6ffbf84ee6254c29b148892b22472959809e51d07d607ad84ebb3"
+    }
+  ]
+}

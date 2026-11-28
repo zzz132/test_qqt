@@ -1,0 +1,1440 @@
+package probe
+
+import (
+	"encoding/binary"
+	"fmt"
+	"qqtang/internal/game/contests"
+	"time"
+
+	"qqtang/internal/clientdata/sceneelement"
+	"qqtang/internal/game/match"
+	roomstate "qqtang/internal/game/room"
+	"qqtang/internal/protocol/game"
+)
+
+type roomFastUDPRecipient struct {
+	PlayerID uint16
+	UIN      uint32
+	Route    game.LegacyUDPEndpoint
+	Endpoint roomPeerUDPEndpoint
+}
+
+// handleRoomFastPacket converts the authenticated TCP 0x0065 upload into the
+// QQTPPP Type-2 datagrams consumed by each peer's mode-1 socket. Waiting-room
+// packets contain ROOM_MSG_DATA; active matches contain QQT_DATA_PACKAGE.
+// The uploader envelope itself is never a valid TCP downlink.
+func (server *Server) handleRoomFastPacket(session *connectionSession, connectionID string, packet []byte) bool {
+	type fastResult struct {
+		keepConnection bool
+		afterUnlock    func()
+	}
+	dispatch := func() (fastResult, error) {
+		session.mu.Lock()
+		defer session.mu.Unlock()
+		keepConnection, afterUnlock := server.handleRoomFastPacketLocked(session, connectionID, packet)
+		return fastResult{keepConnection: keepConnection, afterUnlock: afterUnlock}, nil
+	}
+	roomID := sessionRoomActorID(session)
+	var result fastResult
+	var err error
+	if roomID != 0 {
+		result, err = callRoomActor(server, roomID, "room-fast-direct", dispatch)
+	} else {
+		result, err = dispatch()
+	}
+	if err != nil {
+		server.log(logEvent{Level: "error", Event: "room_actor_command_failed", ConnectionID: connectionID, RoomID: fmt.Sprint(roomID), Result: "room_fast_direct", ErrorContext: err.Error()})
+		return false
+	}
+	keepConnection, afterUnlock := result.keepConnection, result.afterUnlock
+	if afterUnlock != nil {
+		afterUnlock()
+	}
+	return keepConnection
+}
+
+// handleRoomFastPacketLocked performs the request-serialized half of room-fast
+// handling. The caller owns session.mu and is already executing on the room
+// actor. The public wrapper above establishes both boundaries for direct
+// integration tests and non-socket callers.
+func (server *Server) handleRoomFastPacketLocked(session *connectionSession, connectionID string, packet []byte) (bool, func()) {
+	// TCP may have queued this frame before shutdown or district takeover.
+	// liveUIN is retained until departure finishes, so it alone cannot grant
+	// authority to a revoked producer. Recheck on the room actor, before any
+	// parsing, accounting, settlement or peer delivery.
+	if session == nil || session.moderationKicked.Load() || session.transportClosed.Load() {
+		return false, nil
+	}
+	inspection, err := game.InspectRoomFastPacket(packet)
+	if err != nil {
+		server.logQQT4MatchInputRejection(&server.matchInputRejections,
+			&qqt4MatchInputRejection{kind: qqt2FastEnvelopeInput, cause: err}, logEvent{
+				Level: "warn", Event: "room_fast_packet_rejected", ConnectionID: connectionID,
+				MessageLength: len(packet), Result: "invalid_envelope", ErrorContext: err.Error(),
+			})
+		return true, nil
+	}
+	if session == nil || session.UIN == 0 || session.liveUIN.Load() != session.UIN {
+		err = fmt.Errorf("room fast packet requires an authenticated primary session")
+	} else if inspection.EnvelopeUIN != session.UIN {
+		err = fmt.Errorf("room fast envelope UIN %d != authenticated UIN %d", inspection.EnvelopeUIN, session.UIN)
+	}
+	var (
+		snapshot          roomstate.Snapshot
+		member            roomstate.Member
+		competitiveBattle *match.CompetitiveBattle
+		adventureBattle   *match.AdventureBattle
+		fastSettlement    *competitiveRoomSettlementCommit
+	)
+	if err == nil {
+		var state *roomstate.State
+		state, err = server.sessionRoom(session)
+		if err == nil {
+			snapshot = state.Snapshot()
+			switch inspection.PayloadKind {
+			case game.RoomFastPayloadWaitingRoom:
+				if snapshot.Phase != roomstate.PhasePreparing {
+					err = fmt.Errorf("room %d phase %d does not accept waiting-room events", snapshot.RoomID, snapshot.Phase)
+				}
+			case game.RoomFastPayloadGameplay:
+				if snapshot.Phase != roomstate.PhaseInMatch || snapshot.ActiveGameID == 0 || session.CurrentGameID != snapshot.ActiveGameID {
+					err = fmt.Errorf("room %d game %d is not the sender's active match", snapshot.RoomID, snapshot.ActiveGameID)
+				}
+				if _, pending := server.matchStarts.Load(snapshot.ActiveGameID); pending {
+					err = fmt.Errorf("match is waiting for scene confirmations")
+				}
+			default:
+				err = fmt.Errorf("room fast payload kind %d is unsupported", inspection.PayloadKind)
+			}
+		}
+	}
+	if err == nil {
+		for _, candidate := range snapshot.Members {
+			if candidate.PlayerID == session.Profile.PlayerID {
+				member = candidate
+				break
+			}
+		}
+		if member.PlayerID == 0 {
+			err = fmt.Errorf("player %d is absent from room %d", session.Profile.PlayerID, snapshot.RoomID)
+		} else if inspection.PayloadKind == game.RoomFastPayloadWaitingRoom {
+			err = validateRoomFastEvents(inspection.Events, member.SeatID)
+		} else {
+			competitiveBattle, _ = server.competitiveBattle(session.CurrentGameID)
+			adventureBattle, _ = server.adventureBattle(session.CurrentGameID)
+			err = validateManagedPetPickupPackages(server.activityRound(session.CurrentGameID), inspection.GameplayPackages)
+			if err == nil {
+				err = server.validateNativeBombDispatchPackages(inspection.GameplayPackages, member.PlayerID, competitiveBattle)
+			}
+			if err == nil {
+				err = server.validateNativeMachinePackages(inspection.GameplayPackages, member.PlayerID, competitiveBattle)
+			}
+			if err == nil {
+				err = server.validateGameplayFastPackagesForMatch(inspection.GameplayPackages, member.PlayerID, session.gameplayGameID(), competitiveBattle, adventureBattle)
+			}
+			onPickup := func(playerID uint16, itemID uint32) {
+				server.announceNativePetPickup(session.gameplayGameID(), snapshot.RoomID, playerID, itemID)
+			}
+			if err == nil && adventureBattle != nil {
+				server.observeSecurityPackages(session, snapshot.RoomID, session.gameplayGameID(), inspection.GameplayPackages)
+				if !adventureBattle.AdventureDamageFinishing() {
+					err = consumeAdventureItemPickupFastPackages(inspection.GameplayPackages, member.PlayerID, adventureBattle, server.config.AdventureRewards.ItemPickupScore, onPickup)
+				}
+			}
+			if err == nil && competitiveBattle != nil {
+				server.observeSecurityPackages(session, snapshot.RoomID, session.gameplayGameID(), inspection.GameplayPackages)
+				inspection.GameplayPackages, err = normalizeCompetitiveNativeRequestFastPackages(inspection.GameplayPackages, competitiveBattle)
+			}
+			if err == nil && competitiveBattle != nil {
+				inspection.GameplayPackages, fastSettlement, err = normalizeCompetitiveDurabilityFastPackages(inspection.GameplayPackages, competitiveBattle, server.config.EnableGameplayCompatibilityMode)
+			}
+			if err == nil && competitiveBattle != nil && fastSettlement == nil {
+				inspection.GameplayPackages, fastSettlement, err = normalizeCompetitiveObjectiveFastPackages(inspection.GameplayPackages, competitiveBattle, server.config.EnableGameplayCompatibilityMode)
+			}
+			if err == nil && competitiveBattle != nil && fastSettlement == nil {
+				inspection.GameplayPackages, fastSettlement, err = normalizeCompetitiveTreasureFastPackages(inspection.GameplayPackages, competitiveBattle)
+			}
+			if err == nil && competitiveBattle != nil && fastSettlement == nil {
+				inspection.GameplayPackages, fastSettlement, err = normalizeCompetitiveTankFastPackages(server, inspection.GameplayPackages, competitiveBattle)
+			}
+			if err == nil && competitiveBattle != nil && fastSettlement == nil {
+				inspection.GameplayPackages, err = normalizeCompetitiveNativeRelayFastPackages(inspection.GameplayPackages, competitiveBattle, onPickup, server.config.EnableGameplayCompatibilityMode)
+			}
+			if err == nil && competitiveBattle != nil && fastSettlement == nil {
+				fastSettlement, err = consumeCompetitiveFastPackages(inspection.GameplayPackages, competitiveBattle, server.config.EnableGameplayCompatibilityMode)
+			}
+		}
+	}
+	if err != nil {
+		sample := logEvent{
+			Level: "warn", Event: "room_fast_packet_rejected", ConnectionID: connectionID,
+			AccountID: fmt.Sprint(session.UIN), RoomID: fmt.Sprint(session.RoomID),
+			MessageLength: len(packet), Result: "unauthorized_event", ErrorContext: err.Error(),
+		}
+		if inspection.PayloadKind == game.RoomFastPayloadGameplay {
+			err = &qqt4MatchInputRejection{kind: qqt2FastGameplayInput, cause: err}
+		} else if inspection.PayloadKind == game.RoomFastPayloadWaitingRoom {
+			err = &qqt4MatchInputRejection{kind: qqt4WaitingRoomInput, cause: err}
+		}
+		if !server.logQQT4MatchInputRejection(&server.matchInputRejections, err, sample) {
+			server.log(sample)
+		}
+		return true, server.competitiveFastSettlementAfterUnlock(session, connectionID, snapshot.RoomID, fastSettlement)
+	}
+	if inspection.PayloadKind == game.RoomFastPayloadGameplay {
+		server.recordNativeAcceptedWire(snapshot.RoomID, session.gameplayGameID(), contests.NativeDataAcceptedWire{UIN: session.UIN, PlayerID: member.PlayerID, Transport: "tcp", WireBoundary: "authenticated_tcp_frame", Wire: packet})
+		server.observeActivityPackages(server.activityRound(session.CurrentGameID), member.PlayerID, session.gameplayGameID(), inspection.GameplayPackages)
+		server.observeAdventureDamagePackages(session, inspection.GameplayPackages)
+		petrificationAfter := server.preparePetrificationPackages(snapshot.RoomID, session.CurrentGameID, member.PlayerID, inspection.GameplayPackages, "room_fast_tcp")
+		// QQTPPP has already sent this same CSendPackageInRoom batch over its
+		// Type-2 peer UDP socket. 0x0065 is the authenticated server mirror used
+		// for validation, accounting and settlement; converting it into either a
+		// second Type-2 downlink or standalone 0x0084 messages changes the native
+		// channel/order contract and makes non-idempotent scene rules diverge.
+		// Keep the original byte-identical Type-2 batch as the sole scene path.
+		messageCount := 0
+		for _, gameplay := range inspection.GameplayPackages {
+			messageCount += len(gameplay.Messages)
+		}
+		server.log(logEvent{
+			Level: "debug", Event: "room_fast_gameplay_accounted", ConnectionID: connectionID,
+			AccountID: fmt.Sprint(session.UIN), RoomID: fmt.Sprint(snapshot.RoomID),
+			MessageLength: len(packet), Result: fmt.Sprintf("packages_%d_messages_%d", len(inspection.GameplayPackages), messageCount),
+		})
+		return true, appendPostResponse(petrificationAfter, server.competitiveFastSettlementAfterUnlock(session, connectionID, snapshot.RoomID, fastSettlement))
+	}
+
+	wantedRecipients := make(map[uint16]struct{}, len(inspection.RecipientPlayerIDs))
+	activePlayerIDs := make(map[uint16]struct{})
+	nativeRequestOnly := competitiveBattle != nil && containsOnlyCompetitiveNativeRequests(inspection.GameplayPackages)
+	if inspection.PayloadKind == game.RoomFastPayloadGameplay {
+		// The room state is the authoritative active-match membership. Do not
+		// walk and lock peer connection sessions here: every TCP dispatcher
+		// already owns its sender's session lock, so two simultaneous fast
+		// packets otherwise acquire A->B and B->A and freeze the whole room.
+		// Between-stage eliminations and explicit departures update this same
+		// snapshot before later fast packets are authorized.
+		for _, active := range snapshot.Members {
+			if active.PlayerID != 0 {
+				activePlayerIDs[active.PlayerID] = struct{}{}
+			}
+		}
+	}
+	for _, playerID := range inspection.RecipientPlayerIDs {
+		if nativeRequestOnly && playerID != competitiveBattle.ArbitratorPlayerID() {
+			continue
+		}
+		if playerID == member.PlayerID {
+			err = fmt.Errorf("room fast packet cannot target its sender player %d", playerID)
+			break
+		}
+		found := false
+		for _, candidate := range snapshot.Members {
+			if candidate.PlayerID == playerID {
+				found = true
+				break
+			}
+		}
+		if inspection.PayloadKind == game.RoomFastPayloadGameplay {
+			_, found = activePlayerIDs[playerID]
+		}
+		if !found && inspection.PayloadKind != game.RoomFastPayloadGameplay {
+			err = fmt.Errorf("room fast recipient player %d is absent from room %d", playerID, snapshot.RoomID)
+			break
+		}
+		if !found {
+			// The original client may already have queued a batch when a target
+			// leaves or is settled out between adventure stages. Skip that stale
+			// identity while retaining every current peer in the same upload.
+			continue
+		}
+		wantedRecipients[playerID] = struct{}{}
+	}
+	if err != nil {
+		server.log(logEvent{
+			Level: "warn", Event: "room_fast_packet_rejected", ConnectionID: connectionID,
+			AccountID: fmt.Sprint(session.UIN), RoomID: fmt.Sprint(session.RoomID),
+			MessageLength: len(packet), Result: "invalid_recipients", ErrorContext: err.Error(),
+		})
+		return true, nil
+	}
+
+	recipientPlayerIDs := make([]uint16, 0, len(wantedRecipients))
+	for _, playerID := range inspection.RecipientPlayerIDs {
+		if _, current := wantedRecipients[playerID]; current {
+			recipientPlayerIDs = append(recipientPlayerIDs, playerID)
+		}
+	}
+	if len(recipientPlayerIDs) == 0 {
+		server.log(logEvent{Level: "info", Event: "room_fast_udp_pending", ConnectionID: connectionID, AccountID: fmt.Sprint(session.UIN), RoomID: fmt.Sprint(snapshot.RoomID), Result: "no_current_recipient"})
+		return true, server.competitiveFastSettlementAfterUnlock(session, connectionID, snapshot.RoomID, fastSettlement)
+	}
+	recipients, err := server.resolveRoomFastUDPRecipients(snapshot.RoomID, session.UIN, recipientPlayerIDs, wantedRecipients)
+	if err != nil {
+		server.log(logEvent{
+			Level: "info", Event: "room_fast_udp_pending", ConnectionID: connectionID,
+			AccountID: fmt.Sprint(session.UIN), RoomID: fmt.Sprint(snapshot.RoomID),
+			MessageLength: len(packet), Result: "mode_1_presence_unavailable", ErrorContext: err.Error(),
+		})
+		return true, server.competitiveFastSettlementAfterUnlock(session, connectionID, snapshot.RoomID, fastSettlement)
+	}
+	payloads := make([][]byte, 0, len(inspection.Events)+len(inspection.GameplayPackages))
+	if inspection.PayloadKind == game.RoomFastPayloadGameplay {
+		for _, gameplay := range inspection.GameplayPackages {
+			payload, marshalErr := gameplay.MarshalNetworkBinary()
+			if marshalErr != nil {
+				err = marshalErr
+				break
+			}
+			payloads = append(payloads, payload)
+		}
+	} else {
+		for _, event := range inspection.Events {
+			payload, marshalErr := event.MarshalRoomMessageData()
+			if marshalErr != nil {
+				err = marshalErr
+				break
+			}
+			payloads = append(payloads, payload)
+		}
+	}
+	if err != nil {
+		server.log(logEvent{Level: "warn", Event: "room_fast_packet_rejected", ConnectionID: connectionID, AccountID: fmt.Sprint(session.UIN), RoomID: fmt.Sprint(snapshot.RoomID), Result: "invalid_payload", ErrorContext: err.Error()})
+		return true, nil
+	}
+	delivered, sendErr := server.sendRoomFastUDPPayloads(session, snapshot.RoomID, payloads, recipients)
+	if sendErr != nil {
+		server.log(logEvent{
+			Level: "warn", Event: "room_fast_udp_delivery_failed", ConnectionID: connectionID,
+			AccountID: fmt.Sprint(session.UIN), RoomID: fmt.Sprint(snapshot.RoomID),
+			MessageLength: len(packet), Result: fmt.Sprintf("events_%d_datagrams_%d", len(inspection.Events), delivered),
+			ErrorContext: sendErr.Error(),
+		})
+		return true, server.competitiveFastSettlementAfterUnlock(session, connectionID, snapshot.RoomID, fastSettlement)
+	}
+	server.log(logEvent{
+		Level: "debug", Event: "room_fast_udp_relay", ConnectionID: connectionID,
+		AccountID: fmt.Sprint(session.UIN), RoomID: fmt.Sprint(snapshot.RoomID),
+		MessageLength: len(packet), Result: fmt.Sprintf("kind_%d_payloads_%d_peers_%d_datagrams_%d", inspection.PayloadKind, len(payloads), len(recipients), delivered),
+	})
+	return true, server.competitiveFastSettlementAfterUnlock(session, connectionID, snapshot.RoomID, fastSettlement)
+}
+
+func isCompetitiveNativeRequest(schema uint32) bool {
+	return schema == game.RequestGetItem || schema == game.RequestGetBun || schema == game.RequestPutBun
+}
+
+func containsOnlyCompetitiveNativeRequests(packages []game.GameplayDataPackage) bool {
+	found := false
+	for _, packet := range packages {
+		for _, message := range packet.Messages {
+			if !isCompetitiveNativeRequest(message.DataID) {
+				return false
+			}
+			found = true
+		}
+	}
+	return found
+}
+
+// normalizeCompetitiveNativeRequestFastPackages preserves the original
+// single-arbitrator topology. A request produced by that same local rule owner
+// is consumed locally and peers must see only its later NOTIFY. Requests from
+// other participants remain for delivery exclusively to the arbitrator.
+func normalizeCompetitiveNativeRequestFastPackages(packages []game.GameplayDataPackage, battle *match.CompetitiveBattle) ([]game.GameplayDataPackage, error) {
+	if battle == nil {
+		return packages, nil
+	}
+	filtered := make([]game.GameplayDataPackage, 0, len(packages))
+	for _, packet := range packages {
+		if len(packet.MessageIndexes) != len(packet.Messages) {
+			return nil, fmt.Errorf("native-request fast package index count %d != message count %d", len(packet.MessageIndexes), len(packet.Messages))
+		}
+		localRuleOwner := packet.PlayerID == battle.ArbitratorPlayerID() || battle.HasBossEntity(packet.PlayerID) || battle.HasNativeNPCEntity(packet.PlayerID)
+		clone := packet
+		clone.MessageIndexes = make([]uint32, 0, len(packet.MessageIndexes))
+		clone.Messages = make([]game.BattleMessageData, 0, len(packet.Messages))
+		for index, message := range packet.Messages {
+			if localRuleOwner && isCompetitiveNativeRequest(message.DataID) {
+				continue
+			}
+			message.Data = append([]byte(nil), message.Data...)
+			clone.MessageIndexes = append(clone.MessageIndexes, packet.MessageIndexes[index])
+			clone.Messages = append(clone.Messages, message)
+		}
+		if len(clone.Messages) != 0 {
+			filtered = append(filtered, clone)
+		}
+	}
+	return filtered, nil
+}
+
+// normalizeCompetitiveDurabilityFastPackages applies the same rule-7/8
+// boundary as the reliable path before bytes are re-encoded for peers. The
+// client reports 0x0FA7 after every non-avatar harm, but only applies it
+// locally when its four-drop durability reached zero. Premature reports must
+// therefore be removed from the outgoing package, not merely ignored by the
+// server-side settlement state.
+func normalizeCompetitiveDurabilityFastPackages(packages []game.GameplayDataPackage, battle *match.CompetitiveBattle, compatibilityMode ...bool) ([]game.GameplayDataPackage, *competitiveRoomSettlementCommit, error) {
+	if battle == nil || !battle.UsesNativeDurability() {
+		return packages, nil, nil
+	}
+	filtered := make([]game.GameplayDataPackage, 0, len(packages))
+	var settlement *competitiveRoomSettlementCommit
+	for _, packet := range packages {
+		if len(packet.MessageIndexes) != len(packet.Messages) {
+			return nil, nil, fmt.Errorf("native-durability fast package index count %d != message count %d", len(packet.MessageIndexes), len(packet.Messages))
+		}
+		clone := packet
+		clone.MessageIndexes = make([]uint32, 0, len(packet.MessageIndexes))
+		clone.Messages = make([]game.BattleMessageData, 0, len(packet.Messages))
+		for index, message := range packet.Messages {
+			keep := true
+			if message.DataID <= 0xffff {
+				event := game.GameEvent{Schema: uint16(message.DataID), Body: message.Data}
+				switch event.Schema {
+				case game.PlayerBeHarmed:
+					harmed, err := game.ParseEntityHarmedEvent(event)
+					if err != nil {
+						return nil, nil, err
+					}
+					if battle.HasParticipant(harmed.ObjectID) {
+						_, fresh, err := battle.RecordNativeHarm(harmed.ObjectID, harmed.Time, harmed.PosX, harmed.PosY, harmed.IsAvatar, harmed.LossHP)
+						if err != nil {
+							return nil, nil, err
+						}
+						keep = fresh
+					}
+				case game.NotifyPlayerDieEvent:
+					death, err := game.ParsePlayerDeathEvent(event)
+					if err != nil {
+						return nil, nil, err
+					}
+					if battle.HasParticipant(death.PlayerID) {
+						if (len(compatibilityMode) == 0 || !compatibilityMode[0]) && !battle.AuthorizesNativeDurabilityDeathReporter(packet.PlayerID, death.PlayerID) {
+							return nil, nil, fmt.Errorf("native-durability fast death source %d cannot report player %d", packet.PlayerID, death.PlayerID)
+						}
+						resolution, authoritative, err := battle.RecordNativeDurabilityDeath(death.PlayerID, death.ClientTime, death.PosX, death.PosY)
+						if err != nil {
+							return nil, nil, err
+						}
+						keep = authoritative
+						if resolution.NewlyConcluded && settlement == nil {
+							settlement = &competitiveRoomSettlementCommit{GameOver: competitiveGameOverData(death.ClientTime, resolution), Battle: battle}
+						}
+					}
+				}
+			}
+			if keep {
+				message.Data = append([]byte(nil), message.Data...)
+				clone.MessageIndexes = append(clone.MessageIndexes, packet.MessageIndexes[index])
+				clone.Messages = append(clone.Messages, message)
+			}
+		}
+		if len(clone.Messages) != 0 {
+			filtered = append(filtered, clone)
+		}
+	}
+	return filtered, settlement, nil
+}
+
+// normalizeCompetitiveObjectiveFastPackages applies the same elected-
+// arbitrator and exactly-once boundary as the reliable 0x0FB7/0x0FB9 path.
+// Rule 3 (buns) and rule 6 (sculpture) share this native packet family; exact
+// retries are removed before peer relay so clients cannot apply one pickup or
+// deposit twice. Sculpture explosions share this traversal: a fourth deposit
+// protects the completed base from later explosions in the same native batch.
+func normalizeCompetitiveObjectiveFastPackages(packages []game.GameplayDataPackage, battle *match.CompetitiveBattle, compatibilityMode ...bool) ([]game.GameplayDataPackage, *competitiveRoomSettlementCommit, error) {
+	if battle == nil || (!battle.UsesBunObjective() && !battle.UsesSculptureObjective()) {
+		return packages, nil, nil
+	}
+	filtered := make([]game.GameplayDataPackage, 0, len(packages))
+	var settlement *competitiveRoomSettlementCommit
+	for _, packet := range packages {
+		if len(packet.MessageIndexes) != len(packet.Messages) {
+			return nil, nil, fmt.Errorf("objective fast package index count %d != message count %d", len(packet.MessageIndexes), len(packet.Messages))
+		}
+		clone := packet
+		clone.MessageIndexes = make([]uint32, 0, len(packet.MessageIndexes))
+		clone.Messages = make([]game.BattleMessageData, 0, len(packet.Messages))
+		for index, message := range packet.Messages {
+			keep := true
+			if battle.UsesSculptureObjective() && message.DataID == game.NotifyBombExplode {
+				explosion, err := game.ParseBombExplodeEvent(game.GameEvent{Schema: game.NotifyBombExplode, Body: message.Data})
+				if err != nil {
+					return nil, nil, err
+				}
+				if _, _, err = recordCompetitiveSculptureExplosion(battle, packet.PlayerID, explosion); err != nil {
+					return nil, nil, err
+				}
+				// Preserve explosion relay bytes, including retries. The existing
+				// battle key deduplicates accounting and native peers own replay.
+			}
+			if message.DataID == game.NotifyPlayerGetBun || message.DataID == game.NotifyPlayerPutBun {
+				if (len(compatibilityMode) == 0 || !compatibilityMode[0]) && packet.PlayerID != battle.ArbitratorPlayerID() {
+					return nil, nil, fmt.Errorf("objective fast-notify source %d is not arbitrator %d", packet.PlayerID, battle.ArbitratorPlayerID())
+				}
+				event := game.GameEvent{Schema: uint16(message.DataID), Body: message.Data}
+				action, err := game.ParseBunActionEvent(event)
+				if err != nil {
+					return nil, nil, err
+				}
+				var resolution match.CompetitiveResolution
+				var fresh bool
+				if battle.UsesBunObjective() {
+					resolution, fresh, err = battle.RecordBunAction(
+						event.Schema == game.NotifyPlayerGetBun, action.PlayerID, action.ClientTime,
+						action.PosX, action.PosY, action.BunID, action.BunTeamID,
+					)
+				} else {
+					resolution, fresh, err = battle.RecordSculptureAction(
+						event.Schema == game.NotifyPlayerGetBun, action.PlayerID, action.ClientTime,
+						action.PosX, action.PosY, action.BunID, action.BunTeamID,
+					)
+				}
+				if err != nil {
+					return nil, nil, err
+				}
+				keep = fresh
+				if resolution.NewlyConcluded && settlement == nil {
+					settlement = &competitiveRoomSettlementCommit{
+						GameOver: competitiveGameOverData(action.ClientTime, resolution), Battle: battle,
+					}
+				}
+			}
+			if keep {
+				message.Data = append([]byte(nil), message.Data...)
+				clone.MessageIndexes = append(clone.MessageIndexes, packet.MessageIndexes[index])
+				clone.Messages = append(clone.Messages, message)
+			}
+		}
+		if len(clone.Messages) != 0 {
+			filtered = append(filtered, clone)
+		}
+	}
+	return filtered, settlement, nil
+}
+
+// normalizeCompetitiveTreasureFastPackages reconciles the original client's
+// mixed UDP/TCP delivery for rule 5. Gem pickup notifications may be fast-only,
+// so they must participate in score accounting here. Death-drop notifications
+// are emitted on both transports; the reliable copy is retained as the single
+// peer scene mutation to avoid creating duplicate gem objects.
+func normalizeCompetitiveTreasureFastPackages(packages []game.GameplayDataPackage, battle *match.CompetitiveBattle) ([]game.GameplayDataPackage, *competitiveRoomSettlementCommit, error) {
+	if battle == nil || !battle.UsesTreasureObjective() {
+		return packages, nil, nil
+	}
+	filtered := make([]game.GameplayDataPackage, 0, len(packages))
+	var settlement *competitiveRoomSettlementCommit
+	for _, packet := range packages {
+		if len(packet.MessageIndexes) != len(packet.Messages) {
+			return nil, nil, fmt.Errorf("treasure fast package index count %d != message count %d", len(packet.MessageIndexes), len(packet.Messages))
+		}
+		clone := packet
+		clone.MessageIndexes = make([]uint32, 0, len(packet.MessageIndexes))
+		clone.Messages = make([]game.BattleMessageData, 0, len(packet.Messages))
+		for index, message := range packet.Messages {
+			keep := true
+			switch message.DataID {
+			case game.NotifyPlayerGetItem:
+				event := game.GameEvent{Schema: game.NotifyPlayerGetItem, Body: message.Data}
+				item, err := game.ParsePlayerItemEvent(event)
+				if err != nil {
+					return nil, nil, err
+				}
+				if match.IsTreasureGem(item.ItemID) && battle.HasParticipant(item.PlayerID) {
+					resolution, fresh, recordErr := battle.RecordTreasurePickup(item.PlayerID, item.ClientTime, item.ItemID, item.PosX, item.PosY)
+					if recordErr != nil {
+						return nil, nil, recordErr
+					}
+					keep = fresh
+					if resolution.NewlyConcluded && settlement == nil {
+						settlement = &competitiveRoomSettlementCommit{
+							GameOver: competitiveGameOverData(item.ClientTime, resolution), Battle: battle,
+						}
+					}
+				}
+			}
+			if keep {
+				message.Data = append([]byte(nil), message.Data...)
+				clone.MessageIndexes = append(clone.MessageIndexes, packet.MessageIndexes[index])
+				clone.Messages = append(clone.Messages, message)
+			}
+		}
+		if len(clone.Messages) != 0 {
+			filtered = append(filtered, clone)
+		}
+	}
+	return filtered, settlement, nil
+}
+
+// normalizeCompetitiveTankFastPackages applies the rule-13 base HP reports the
+// native client emits over the room-fast channel. The reliable 0x15B3 path only
+// carries part of the scene damage, so without this mirror the server's
+// authoritative base HP never reaches zero: the client shows a destroyed base
+// while the server keeps the owning team viable and the round never concludes.
+// RecordTankBaseRelay keeps one application per report when the same body also
+// reaches the reliable transport.
+func normalizeCompetitiveTankFastPackages(server *Server, packages []game.GameplayDataPackage, battle *match.CompetitiveBattle) ([]game.GameplayDataPackage, *competitiveRoomSettlementCommit, error) {
+	if battle == nil || !battle.UsesTankBaseObjective() {
+		return packages, nil, nil
+	}
+	if _, concluded := battle.ConcludedResolution(); concluded {
+		// The chosen outcome is immutable; transport retries during delivery
+		// retain their ACK/relay contract without another lifecycle mutation.
+		return packages, nil, nil
+	}
+	filtered := make([]game.GameplayDataPackage, 0, len(packages))
+	var settlement *competitiveRoomSettlementCommit
+	// A later rejected record cannot undo an already chosen outcome. Return
+	// that settlement with the error so the caller still completes the room.
+	for _, packet := range packages {
+		if len(packet.MessageIndexes) != len(packet.Messages) {
+			return nil, settlement, fmt.Errorf("tank fast package index count %d != message count %d", len(packet.MessageIndexes), len(packet.Messages))
+		}
+		clone := packet
+		clone.MessageIndexes = make([]uint32, 0, len(packet.MessageIndexes))
+		clone.Messages = make([]game.BattleMessageData, 0, len(packet.Messages))
+		for index, message := range packet.Messages {
+			keep := true
+			if message.DataID == uint32(game.RequestTankBaseHP) {
+				event := game.GameEvent{Schema: game.RequestTankBaseHP, Body: message.Data}
+				change, parseErr := game.ParseTankBaseHPChangeEvent(event)
+				// A damaged base must never reject the surrounding batch: an
+				// unexpected body leaves the scene relay untouched instead.
+				if parseErr == nil && change.TeamID <= 0xff && battle.HasParticipant(change.PlayerID) {
+					applied := battle.RecordTankBaseRelay(event.Schema, message.Data, time.Now())
+					server.log(logEvent{
+						Level: "info", Event: "tank_base_report_fast",
+						Result: fmt.Sprintf("player_%d_team_%d_change_%d_applied_%t_body_%x", change.PlayerID, change.TeamID, change.ChangeHP, applied, message.Data),
+					})
+					if applied {
+						result, err := battle.RecordTankBaseHPChange(change.PlayerID, byte(change.TeamID), change.ChangeHP)
+						if err != nil {
+							return nil, settlement, err
+						}
+						if result.Resolution.NewlyConcluded && settlement == nil {
+							settlement = &competitiveRoomSettlementCommit{
+								GameOver: competitiveGameOverData(change.Time, result.Resolution), Battle: battle,
+							}
+						}
+					}
+				}
+			}
+			// Tank viability includes the last avatar as well as base HP. Native
+			// deaths/respawns can be fast-only; process them in the same wire order
+			// as base reports, before the generic scene deduplicator below.
+			if message.DataID == game.NotifyPlayerDieEvent || message.DataID == game.NotifyPlayerRelive {
+				var clock uint32
+				var resolution match.CompetitiveResolution
+				event := game.GameEvent{Schema: uint16(message.DataID), Body: message.Data}
+				if message.DataID == game.NotifyPlayerDieEvent {
+					death, err := game.ParsePlayerDeathEvent(event)
+					if err != nil {
+						return nil, settlement, err
+					}
+					if battle.HasParticipant(death.PlayerID) {
+						if !server.config.EnableGameplayCompatibilityMode && !battle.AuthorizesParticipantObservation(packet.PlayerID, death.PlayerID) {
+							return nil, settlement, fmt.Errorf("tank fast death source %d cannot report player %d", packet.PlayerID, death.PlayerID)
+						}
+						keep = battle.RecordNativeRelay(event.Schema, event.Body)
+						if keep {
+							resolution, err = battle.RecordDeath(death.PlayerID)
+							if err != nil {
+								return nil, settlement, err
+							}
+						}
+					}
+					clock = death.ClientTime
+				} else {
+					relive, err := game.ParsePlayerReliveEvent(event)
+					if err != nil {
+						return nil, settlement, err
+					}
+					if (!server.config.EnableGameplayCompatibilityMode && !battle.IsArbitrator(packet.PlayerID)) || !battle.HasParticipant(relive.PlayerID) {
+						return nil, settlement, fmt.Errorf("tank fast relive source %d cannot restore player %d", packet.PlayerID, relive.PlayerID)
+					}
+					keep = battle.RecordNativeRelay(event.Schema, event.Body)
+					if keep {
+						if err = battle.RecordRespawn(relive.PlayerID); err != nil {
+							return nil, settlement, err
+						}
+					}
+				}
+				if resolution.NewlyConcluded && settlement == nil {
+					settlement = &competitiveRoomSettlementCommit{GameOver: competitiveGameOverData(clock, resolution), Battle: battle}
+				}
+			}
+			if !keep {
+				continue
+			}
+			message.Data = append([]byte(nil), message.Data...)
+			clone.MessageIndexes = append(clone.MessageIndexes, packet.MessageIndexes[index])
+			clone.Messages = append(clone.Messages, message)
+		}
+		if len(clone.Messages) != 0 {
+			filtered = append(filtered, clone)
+		}
+	}
+	return filtered, settlement, nil
+}
+
+// normalizeCompetitiveNativeRelayFastPackages coalesces native scene
+// notifications that the original client can send over both room-fast UDP and
+// reliable TCP. The first transport is relayed; a later exact copy is still
+// ACKed/accounted by its own path but never applied to peers twice. Fast-only
+// pickups must also be accounted here because the 0x0065 mirror is not sent
+// through the reliable game-event dispatcher.
+func normalizeCompetitiveNativeRelayFastPackages(packages []game.GameplayDataPackage, battle *match.CompetitiveBattle, onPickup func(uint16, uint32), compatibilityMode ...bool) ([]game.GameplayDataPackage, error) {
+	if battle == nil {
+		return packages, nil
+	}
+	filtered := make([]game.GameplayDataPackage, 0, len(packages))
+	for _, packet := range packages {
+		if len(packet.MessageIndexes) != len(packet.Messages) {
+			return nil, fmt.Errorf("native-relay fast package index count %d != message count %d", len(packet.MessageIndexes), len(packet.Messages))
+		}
+		clone := packet
+		clone.MessageIndexes = make([]uint32, 0, len(packet.MessageIndexes))
+		clone.Messages = make([]game.BattleMessageData, 0, len(packet.Messages))
+		for index, message := range packet.Messages {
+			keep := true
+			if message.DataID == game.NotifyPlayerGetItem {
+				var err error
+				keep, err = recordCompetitiveNativePickupFast(message.Data, battle, onPickup)
+				if err != nil {
+					return nil, err
+				}
+			}
+			if message.DataID == game.NotifyNPCDropItem {
+				drop, err := game.ParseNPCDropItemEvent(game.GameEvent{Schema: game.NotifyNPCDropItem, Body: message.Data})
+				if err != nil {
+					return nil, err
+				}
+				if battle.HasBossEntity(drop.ObjectID) && !battle.AllowsBossSceneDrop(drop.ObjectID) {
+					keep = false
+				}
+			}
+			// Observe the native event's confirmed life without applying a fast
+			// human death before another connection's authoritative kill report.
+			// A later reliable copy can then avoid reopening an already old life.
+			if message.DataID == game.NotifyPlayerDieEvent && battle.UsesTimedPlayerAudit() {
+				death, err := game.ParsePlayerDeathEvent(game.GameEvent{Schema: game.NotifyPlayerDieEvent, Body: message.Data})
+				if err != nil {
+					return nil, err
+				}
+				battle.ObserveTimedPlayerDeath(packet.PlayerID, death.PlayerID, message.Data, len(compatibilityMode) > 0 && compatibilityMode[0])
+			}
+			// Rule 13 already consumed/deduplicated deaths in wire order alongside
+			// base HP. Recording the same death here would suppress its first relay.
+			tankPlayerDeath := message.DataID == game.NotifyPlayerDieEvent && battle.UsesTankBaseObjective() &&
+				len(message.Data) >= 2 && battle.HasParticipant(binary.BigEndian.Uint16(message.Data[:2]))
+			if message.DataID == game.NotifyPlayerGetItem || (message.DataID == game.NotifyPlayerDieEvent && !tankPlayerDeath) || message.DataID == game.NotifyPlayerKilled {
+				keep = keep && battle.RecordNativeRelay(uint16(message.DataID), message.Data)
+			}
+			if keep {
+				message.Data = append([]byte(nil), message.Data...)
+				clone.MessageIndexes = append(clone.MessageIndexes, packet.MessageIndexes[index])
+				clone.Messages = append(clone.Messages, message)
+			}
+		}
+		if len(clone.Messages) != 0 {
+			filtered = append(filtered, clone)
+		}
+	}
+	return filtered, nil
+}
+
+// recordCompetitiveNativePickupFast mirrors the reliable NotifyPlayerGetItem
+// accounting path. Requests only authorize native routing and are therefore
+// intentionally not handled here. Native actors collect transformation items
+// for themselves; only participant pickups can affect settlement.
+func recordCompetitiveNativePickupFast(body []byte, battle *match.CompetitiveBattle, onPickup func(uint16, uint32)) (bool, error) {
+	event := game.GameEvent{Schema: game.NotifyPlayerGetItem, Body: body}
+	item, err := game.ParsePlayerItemEvent(event)
+	if err != nil {
+		return false, err
+	}
+	if battle.PickupCaps(item.PlayerID).Blocks(item.ItemID) {
+		return false, nil
+	}
+	if battle.HasBossEntity(item.PlayerID) || battle.HasNativeNPCEntity(item.PlayerID) {
+		return true, nil
+	}
+	if reward, proven := sceneelement.NativeReward(sceneelement.ID(item.ItemID)); proven && reward.Kind != sceneelement.RewardTreasureScore {
+		recorded, recordErr := battle.RecordNativeSceneReward(item.PlayerID, item.ClientTime, item.ItemID, item.PosX, item.PosY)
+		if recordErr != nil {
+			return false, recordErr
+		}
+		if battle.HasBossVictorySceneCleanup() && !recorded {
+			return false, nil
+		}
+		return true, nil
+	}
+	if sceneelement.IsPermanentInventoryPickup(item.ItemID) {
+		recorded, recordErr := battle.RecordBossPermanentItemPickup(item.PlayerID, item.ClientTime, item.ItemID, item.PosX, item.PosY)
+		if recordErr != nil {
+			return false, recordErr
+		}
+		if recorded && onPickup != nil {
+			onPickup(item.PlayerID, item.ItemID)
+		}
+		if battle.HasBossVictorySceneCleanup() && !recorded {
+			return false, nil
+		}
+		return true, nil
+	}
+	return battle.RecordBossVictoryScenePickup(item.PlayerID, item.ClientTime, item.ItemID, item.PosX, item.PosY)
+}
+
+func (server *Server) competitiveFastSettlementAfterUnlock(session *connectionSession, connectionID string, roomID uint16, settlement *competitiveRoomSettlementCommit) func() {
+	if settlement == nil || settlement.Battle == nil || roomID == 0 {
+		return nil
+	}
+	commit := *settlement
+	gameID := commit.Battle.GameID()
+	// The producer still owns its session mutex here. Re-enter the original
+	// room actor only after the caller releases that mutex. A retained callback
+	// belongs to this battle, never the producer's subsequent room or round.
+	return func() {
+		err := runRoomActor(server, roomID, "competitive-fast-completion", func() error {
+			registered, lookupErr := server.competitiveBattle(gameID)
+			if lookupErr != nil || registered != commit.Battle {
+				return nil
+			}
+			members := server.liveRoomMatchSessions(roomID, gameID)
+			if len(members) == 0 {
+				return nil
+			}
+			return server.completeRoomResultOnRoomActor(roomID, gameID, &commit, nil, "qqt_competitive_game_over_fast_cooperative_loss", false)
+		})
+		if err != nil {
+			server.log(logEvent{Level: "error", Event: "competitive_fast_completion_failed", ConnectionID: connectionID, RoomID: fmt.Sprint(roomID), Result: fmt.Sprintf("game_%d", gameID), ErrorContext: err.Error()})
+		}
+	}
+}
+
+func (server *Server) resolveRoomFastUDPRecipients(roomID uint16, senderUIN uint32, playerIDs []uint16, wanted map[uint16]struct{}) ([]roomFastUDPRecipient, error) {
+	uinByPlayer := make(map[uint16]uint32, len(wanted))
+	server.liveMu.RLock()
+	candidates := make([]*connectionSession, 0, len(server.liveSessions))
+	for _, live := range server.liveSessions {
+		uin := live.liveUIN.Load()
+		if uin == 0 || uin == senderUIN || live.liveRoomID.Load() != uint32(roomID) {
+			continue
+		}
+		candidates = append(candidates, live)
+	}
+	server.liveMu.RUnlock()
+	for _, live := range candidates {
+		uin := live.liveUIN.Load()
+		playerID := uint16(live.livePlayerID.Load())
+		matchesRoom := live.liveRoomID.Load() == uint32(roomID)
+		if uin == 0 || uin == senderUIN || !matchesRoom {
+			continue
+		}
+		if _, ok := wanted[playerID]; !ok {
+			continue
+		}
+		if prior := uinByPlayer[playerID]; prior != 0 && prior != uin {
+			return nil, fmt.Errorf("room fast player %d resolves to multiple UINs", playerID)
+		}
+		uinByPlayer[playerID] = uin
+	}
+	now := time.Now()
+	server.roomPeerUDPMu.Lock()
+	defer server.roomPeerUDPMu.Unlock()
+	server.pruneRoomPeerUDPEndpointsLocked(now)
+	recipients := make([]roomFastUDPRecipient, 0, len(playerIDs))
+	for _, playerID := range playerIDs {
+		uin := uinByPlayer[playerID]
+		if uin == 0 {
+			continue
+		}
+		presence, ok := server.roomPeerUDPPresence[uin]
+		if !ok || presence.PlayerID != playerID || presence.Connection == nil || presence.Address == nil {
+			continue
+		}
+		route, err := observedLegacyUDPEndpoint(presence.Address)
+		if err != nil {
+			continue
+		}
+		recipients = append(recipients, roomFastUDPRecipient{
+			PlayerID: playerID,
+			UIN:      uin,
+			Route:    route,
+			Endpoint: presence,
+		})
+	}
+	if len(recipients) == 0 {
+		return nil, fmt.Errorf("room fast packet has no current target with mode-1 presence")
+	}
+	return recipients, nil
+}
+
+func (server *Server) sendRoomFastUDPPayloads(session *connectionSession, roomID uint16, payloads [][]byte, recipients []roomFastUDPRecipient) (int, error) {
+	if session == nil {
+		return 0, fmt.Errorf("room fast sender session is absent")
+	}
+	if len(payloads) == 0 {
+		return 0, nil
+	}
+	senderMutex := server.roomPeerUDPSenderMutex(session.UIN)
+	senderMutex.Lock()
+	defer senderMutex.Unlock()
+	// Revocation can happen while this already-validated waiting-room frame
+	// waits behind another producer. Do not consume a sequence or send it
+	// after that wait if the TCP owner has since been closed or replaced.
+	if session.moderationKicked.Load() || session.transportClosed.Load() {
+		return 0, fmt.Errorf("room fast sender transport was revoked")
+	}
+	firstPacketNumber, err := server.reserveRoomFastUDPPacketNumbersLocked(session.UIN, len(payloads))
+	if err != nil {
+		return 0, err
+	}
+	return server.sendRoomFastUDPPayloadsFromIdentity(
+		session.Profile.PlayerID, session.UIN, firstPacketNumber, roomID, payloads, recipients,
+	)
+}
+
+// sendRoomFastUDPPayloadsFromIdentity is the transport-complete Type-2 relay
+// used by both real sessions and server-owned virtual players. A virtual
+// player has no TCP session or client-side Type-1 presence, but it is still a
+// distinct room peer: using the room owner's identity here makes QQTPPP treat
+// its movement as a local echo and silently discard it.
+func (server *Server) sendRoomFastUDPPayloadsFromIdentity(sourcePlayerID uint16, sourceUIN, firstPacketNumber uint32, roomID uint16, payloads [][]byte, recipients []roomFastUDPRecipient) (int, error) {
+	if sourcePlayerID == 0 || sourceUIN == 0 || firstPacketNumber == 0 {
+		return 0, fmt.Errorf("room fast source identity is incomplete")
+	}
+	routes := make([]game.LegacyUDPMulticastTarget, len(recipients))
+	for index, recipient := range recipients {
+		routes[index] = game.LegacyUDPMulticastTarget{PlayerID: recipient.PlayerID, UIN: recipient.UIN}
+	}
+	delivered := 0
+	for index, payload := range payloads {
+		packetNumber := firstPacketNumber + uint32(index)
+		packet := game.LegacyUDPControlPacket{
+			Header: game.LegacyUDPControlHeader{
+				PacketNumber: packetNumber,
+				PlayerID:     sourcePlayerID,
+				UIN:          sourceUIN,
+				Type:         game.LegacyUDPMulticastType,
+			},
+			Multicast: &game.LegacyUDPMulticastPayload{Targets: routes, Data: payload},
+		}
+		data, err := packet.Encode()
+		if err != nil {
+			return delivered, err
+		}
+		for _, recipient := range recipients {
+			if _, err = recipient.Endpoint.Connection.WriteToUDP(data, recipient.Endpoint.Address); err != nil {
+				return delivered, fmt.Errorf("write player %d UIN %d mode-1 endpoint %s: %w", recipient.PlayerID, recipient.UIN, recipient.Endpoint.Address, err)
+			}
+			delivered++
+			server.capturePacket("room-fast-udp", "server_to_client", "udp",
+				recipient.Endpoint.Local, recipient.Endpoint.Address.String(), data)
+		}
+	}
+	return delivered, nil
+}
+
+// sendVirtualRoomFastUDPPayloadsFromIdentity serializes sequence allocation
+// and socket writes for one virtual sender. QQTPPP's Type-2 sequence is a
+// transport ordering contract, not just a unique ID: if packet N+1 is written
+// first, packet N is stale when it arrives and is discarded by the client.
+func (server *Server) sendVirtualRoomFastUDPPayloadsFromIdentity(sourcePlayerID uint16, sourceUIN uint32, roomID uint16, payloads [][]byte, recipients []roomFastUDPRecipient) (int, error) {
+	if len(payloads) == 0 {
+		return 0, nil
+	}
+	senderMutex := server.roomPeerUDPSenderMutex(sourceUIN)
+	senderMutex.Lock()
+	defer senderMutex.Unlock()
+
+	firstPacketNumber := server.reserveVirtualRoomPeerPacketNumbers(sourceUIN, len(payloads))
+	return server.sendRoomFastUDPPayloadsFromIdentity(
+		sourcePlayerID, sourceUIN, firstPacketNumber, roomID, payloads, recipients,
+	)
+}
+
+func validateGameplayFastPackages(packages []game.GameplayDataPackage, playerID uint16, gameID uint32) error {
+	return validateGameplayFastPackagesWithBattle(packages, playerID, gameID, nil)
+}
+
+func validateGameplayFastPackagesWithBattle(packages []game.GameplayDataPackage, playerID uint16, gameID uint32, battle *match.CompetitiveBattle) error {
+	return validateGameplayFastPackagesForMatch(packages, playerID, gameID, battle, nil)
+}
+
+func validateGameplayFastPackagesForMatch(packages []game.GameplayDataPackage, playerID uint16, gameID uint32, battle *match.CompetitiveBattle, adventure *match.AdventureBattle) error {
+	if len(packages) == 0 || playerID == 0 || gameID == 0 {
+		return fmt.Errorf("gameplay fast package identity is incomplete")
+	}
+	for index, packet := range packages {
+		if packet.GameID != gameID {
+			return fmt.Errorf("gameplay package %d game %d != active game %d", index, packet.GameID, gameID)
+		}
+		if err := validateNativeEventActors(packet, playerID, battle, adventure); err != nil {
+			return fmt.Errorf("gameplay package %d: %w", index, err)
+		}
+		if packet.PlayerID == playerID {
+			continue
+		}
+		if battle != nil && battle.AuthorizesBossProxy(playerID, packet.PlayerID) {
+			if err := validateBossFastMessages(packet, playerID, battle); err != nil {
+				return fmt.Errorf("gameplay package %d Boss %d: %w", index, packet.PlayerID, err)
+			}
+			continue
+		}
+		if battle != nil && battle.AuthorizesNativeNPCProxy(playerID, packet.PlayerID) {
+			if err := validateNativeNPCFastMessages(packet, battle); err != nil {
+				return fmt.Errorf("gameplay package %d native NPC %d: %w", index, packet.PlayerID, err)
+			}
+			continue
+		}
+		// Adventure scene NPC object IDs are allocated by the native client and
+		// are not present in CREATE_PVENPC_BOSS (that table contains NPC base
+		// types and counts). This check covers Type-2 admission before relay as
+		// well as validation/accounting of the reliable 0x0065 copy. Accept a
+		// participant or native object package only from the currently
+		// elected adventure arbitrator. Human player IDs are battle-registered;
+		// native runtime objects use the recovered 30000+ namespace.
+		if adventure != nil && adventure.IsArbitrator(playerID) &&
+			(adventure.HasParticipant(packet.PlayerID) || packet.PlayerID >= 30000) {
+			continue
+		}
+		return fmt.Errorf("gameplay package %d player %d != authenticated player %d or an authorized native entity proxy", index, packet.PlayerID, playerID)
+	}
+	return nil
+}
+
+// Shared by fast accounting and raw Type-2 relay before scene delivery.
+func validateNativeAvatarRecoveryMessages(packet game.GameplayDataPackage, authenticatedPlayerID uint16, battle *match.CompetitiveBattle) error {
+	for index, message := range packet.Messages {
+		if message.DataID != game.NotifyRecoverAvatar {
+			continue
+		}
+		recovery, err := game.ParseAvatarRecoveryEvent(game.GameEvent{Schema: game.NotifyRecoverAvatar, Body: message.Data})
+		if err != nil {
+			return fmt.Errorf("message %d: %w", index, err)
+		}
+		// Competitive transformation items and named Bosses share the same
+		// native rule scanner. Adventure currently has no registered Boss
+		// projection here, so its existing authenticated fast boundary remains.
+		if battle == nil {
+			continue
+		}
+		if !battle.IsArbitrator(authenticatedPlayerID) {
+			return fmt.Errorf("avatar-recovery sender %d is not the match arbitrator", authenticatedPlayerID)
+		}
+		if !battle.HasParticipant(recovery.PlayerID) &&
+			!battle.AuthorizesBossProxy(authenticatedPlayerID, recovery.PlayerID) &&
+			!battle.AuthorizesNativeNPCProxy(authenticatedPlayerID, recovery.PlayerID) {
+			return fmt.Errorf("avatar-recovery target %d is neither a participant nor an active native entity", recovery.PlayerID)
+		}
+	}
+	return nil
+}
+
+// validateNativeNPCFastMessages covers only the AIType=2 entities installed
+// by the native rule-8 CREATE_NPC_BOSS producer. Several messages describe a
+// target (participant or the NPC itself) rather than the package author, so
+// requiring every first field to equal packet.PlayerID would reject genuine
+// NPC damage. The outer guard still requires the elected arbitrator and an
+// exact, living registry entry.
+func validateNativeNPCFastMessages(packet game.GameplayDataPackage, battle *match.CompetitiveBattle) error {
+	knownTarget := func(objectID uint16) bool {
+		return battle.HasParticipant(objectID) || objectID == packet.PlayerID
+	}
+	for index, message := range packet.Messages {
+		if message.DataID > 0xFFFF {
+			return fmt.Errorf("message %d schema 0x%08X exceeds the native event range", index, message.DataID)
+		}
+		event := game.GameEvent{Schema: uint16(message.DataID), Body: message.Data}
+		switch event.Schema {
+		case game.PlayerMoveSchema:
+			movement, err := game.ParsePlayerMove(event.Body)
+			if err != nil {
+				return err
+			}
+			if movement.PlayerID != packet.PlayerID {
+				return fmt.Errorf("message %d movement player %d != native NPC %d", index, movement.PlayerID, packet.PlayerID)
+			}
+			for entryIndex, entry := range movement.Entries {
+				if entry.PlayerID != packet.PlayerID {
+					return fmt.Errorf("message %d movement entry %d player %d != native NPC %d", index, entryIndex, entry.PlayerID, packet.PlayerID)
+				}
+			}
+		case game.PlayerUseBomb:
+			useBomb, err := game.ParsePlayerUseBombEvent(event)
+			if err != nil {
+				return err
+			}
+			if useBomb.PlayerID != packet.PlayerID {
+				return fmt.Errorf("message %d bomb user %d != native NPC %d", index, useBomb.PlayerID, packet.PlayerID)
+			}
+		case game.NotifyBombExplode:
+			explosion, err := game.ParseBombExplodeEvent(event)
+			if err != nil {
+				return err
+			}
+			if explosion.PlayerID != packet.PlayerID {
+				return fmt.Errorf("message %d explosion player %d != native NPC %d", index, explosion.PlayerID, packet.PlayerID)
+			}
+		case game.PlayerThrowBomb:
+			throw, err := game.ParseKickBombAction(event)
+			if err != nil {
+				return err
+			}
+			if throw.PlayerID != packet.PlayerID {
+				return fmt.Errorf("message %d throw player %d != native NPC %d", index, throw.PlayerID, packet.PlayerID)
+			}
+		case game.RequestMoveBomb, game.NotifyPlayerMoveBomb:
+			if len(event.Body) != 20 {
+				return fmt.Errorf("message %d move-bomb body length %d, want 20", index, len(event.Body))
+			}
+			if sourceID := binary.BigEndian.Uint16(event.Body[:2]); sourceID != packet.PlayerID {
+				return fmt.Errorf("message %d move-bomb player %d != native NPC %d", index, sourceID, packet.PlayerID)
+			}
+		case game.RequestKillPlayer:
+			interaction, err := game.ParsePlayerInteractionEvent(event)
+			if err != nil {
+				return err
+			}
+			if interaction.PlayerID != packet.PlayerID || !battle.HasParticipant(interaction.DestinationPlayerID) {
+				return fmt.Errorf("message %d native NPC kill source/target %d/%d is invalid", index, interaction.PlayerID, interaction.DestinationPlayerID)
+			}
+		case game.NotifyPlayerKilled:
+			killed, err := game.ParsePlayerKilledEvent(event)
+			if err != nil {
+				return err
+			}
+			if killed.PlayerID != packet.PlayerID || !battle.HasParticipant(killed.DestinationPlayerID) {
+				return fmt.Errorf("message %d native NPC killed source/target %d/%d is invalid", index, killed.PlayerID, killed.DestinationPlayerID)
+			}
+		case game.PlayerBeExploded:
+			exploded, err := game.ParsePlayerExplodedEvent(event)
+			if err != nil {
+				return err
+			}
+			if !knownTarget(exploded.PlayerID) {
+				return fmt.Errorf("message %d exploded target %d is unknown", index, exploded.PlayerID)
+			}
+		case game.PlayerBeHarmed:
+			harmed, err := game.ParseEntityHarmedEvent(event)
+			if err != nil {
+				return err
+			}
+			if !knownTarget(harmed.ObjectID) || harmed.LossHP != 0 {
+				return fmt.Errorf("message %d native-durability harm target/loss %d/%d is invalid", index, harmed.ObjectID, harmed.LossHP)
+			}
+		case game.NotifyPlayerDieEvent:
+			death, err := game.ParsePlayerDeathEvent(event)
+			if err != nil {
+				return err
+			}
+			if !knownTarget(death.PlayerID) {
+				return fmt.Errorf("message %d death target %d is unknown", index, death.PlayerID)
+			}
+		case game.NotifyMapElementExploded:
+			exploded, err := game.ParseMapElementsExplodedEvent(event)
+			if err != nil {
+				return err
+			}
+			if exploded.PlayerID != packet.PlayerID {
+				return fmt.Errorf("message %d map-element owner %d != native NPC %d", index, exploded.PlayerID, packet.PlayerID)
+			}
+		case game.NotifyPlayerKnocked:
+			knocked, err := game.ParsePlayerKnockedEvent(event)
+			if err != nil {
+				return err
+			}
+			if !knownTarget(knocked.PlayerID) {
+				return fmt.Errorf("message %d knocked target %d is unknown", index, knocked.PlayerID)
+			}
+		case game.RequestGetItem, game.NotifyPlayerGetItem:
+			item, err := game.ParsePlayerItemEvent(event)
+			if err != nil {
+				return err
+			}
+			if item.PlayerID != packet.PlayerID {
+				return fmt.Errorf("message %d item player %d != native NPC %d", index, item.PlayerID, packet.PlayerID)
+			}
+		case game.NotifyNPCDropItem:
+			drop, err := game.ParseNPCDropItemEvent(event)
+			if err != nil {
+				return err
+			}
+			if drop.ObjectID != packet.PlayerID {
+				return fmt.Errorf("message %d drop object %d != native NPC %d", index, drop.ObjectID, packet.PlayerID)
+			}
+		case game.NotifyNPCTalk:
+			talk, err := game.ParseNPCTalkEvent(event)
+			if err != nil {
+				return err
+			}
+			if talk.ObjectID != packet.PlayerID {
+				return fmt.Errorf("message %d talk object %d != native NPC %d", index, talk.ObjectID, packet.PlayerID)
+			}
+		case game.NotifyRecoverAvatar:
+			recovery, err := game.ParseAvatarRecoveryEvent(event)
+			if err != nil {
+				return err
+			}
+			if recovery.PlayerID != packet.PlayerID {
+				return fmt.Errorf("message %d recovery target %d != native NPC %d", index, recovery.PlayerID, packet.PlayerID)
+			}
+		default:
+			return fmt.Errorf("message %d schema 0x%04X is not authorized for a native rule NPC", index, event.Schema)
+		}
+	}
+	return nil
+}
+
+// validateBossFastMessages is intentionally narrower than the general battle
+// schema table. It permits only messages the native arbitrator is proven to
+// generate for a registered Boss and verifies the embedded object identity.
+// Scene transitions, GAME_OVER, room departure and arbitrary player events
+// can therefore never be smuggled through the NPC exception.
+func validateBossFastMessages(packet game.GameplayDataPackage, arbitratorID uint16, battle *match.CompetitiveBattle) error {
+	for index, message := range packet.Messages {
+		if message.DataID > 0xFFFF {
+			return fmt.Errorf("message %d schema 0x%08X exceeds the native event range", index, message.DataID)
+		}
+		event := game.GameEvent{Schema: uint16(message.DataID), Body: message.Data}
+		var sourceID uint16
+		switch event.Schema {
+		case game.PlayerMoveSchema:
+			movement, err := game.ParsePlayerMove(event.Body)
+			if err != nil {
+				return err
+			}
+			sourceID = movement.PlayerID
+			for entryIndex, entry := range movement.Entries {
+				if entry.PlayerID != packet.PlayerID {
+					return fmt.Errorf("message %d movement entry %d player %d != Boss package player %d", index, entryIndex, entry.PlayerID, packet.PlayerID)
+				}
+			}
+		case game.PlayerUseBomb:
+			useBomb, err := game.ParsePlayerUseBombEvent(event)
+			if err != nil {
+				return err
+			}
+			sourceID = useBomb.PlayerID
+		case game.NotifyBombExplode:
+			explosion, err := game.ParseBombExplodeEvent(event)
+			if err != nil {
+				return err
+			}
+			sourceID = explosion.PlayerID
+		case game.PlayerThrowBomb:
+			throw, err := game.ParseKickBombAction(event)
+			if err != nil {
+				return err
+			}
+			sourceID = throw.PlayerID
+		case game.RequestKillPlayer:
+			interaction, err := game.ParsePlayerInteractionEvent(event)
+			if err != nil {
+				return err
+			}
+			sourceID = interaction.PlayerID
+		case game.NotifyPlayerKilled:
+			killed, err := game.ParsePlayerKilledEvent(event)
+			if err != nil {
+				return err
+			}
+			sourceID = killed.PlayerID
+		case game.PlayerBeExploded:
+			exploded, err := game.ParsePlayerExplodedEvent(event)
+			if err != nil {
+				return err
+			}
+			// A normal Boss takes the dedicated 0x10F4 HP route. The shared
+			// avatar-hit schema is valid for a Boss only while a picked-up
+			// transformation form is being consumed.
+			if !exploded.IsAvatar {
+				return fmt.Errorf("message %d normal-form Boss %d used player-exploded", index, packet.PlayerID)
+			}
+			sourceID = exploded.PlayerID
+		case game.RequestGetItem, game.NotifyPlayerGetItem:
+			item, err := game.ParsePlayerItemEvent(event)
+			if err != nil {
+				return err
+			}
+			if item.ItemID >= 1 && item.ItemID <= 3 {
+				return fmt.Errorf("message %d Boss %d cannot collect incremental attribute item %d", index, packet.PlayerID, item.ItemID)
+			}
+			sourceID = item.PlayerID
+		case game.RequestMoveBomb, game.NotifyPlayerMoveBomb:
+			if len(event.Body) != 20 {
+				return fmt.Errorf("move-bomb schema 0x%04X body length %d, want 20", event.Schema, len(event.Body))
+			}
+			sourceID = binary.BigEndian.Uint16(event.Body[:2])
+		case game.RequestMoveMapElement, game.NotifyMapElementMoved:
+			if battle.MapID() != 311 || battle.BossID() != "jie_prince" {
+				return fmt.Errorf("message %d map-element movement is restricted to the desert Jie Prince", index)
+			}
+			if event.Schema == game.RequestMoveMapElement {
+				move, err := game.ParseMoveMapElementRequest(event)
+				if err != nil {
+					return err
+				}
+				sourceID = move.PlayerID
+			} else {
+				move, err := game.ParseMapElementMovedEvent(event)
+				if err != nil {
+					return err
+				}
+				sourceID = move.PlayerID
+			}
+		case game.NotifyPlayerDieEvent:
+			death, err := game.ParsePlayerDeathEvent(event)
+			if err != nil {
+				return err
+			}
+			sourceID = death.PlayerID
+		case game.NotifyNPCDropItem:
+			drop, err := game.ParseNPCDropItemEvent(event)
+			if err != nil {
+				return err
+			}
+			sourceID = drop.ObjectID
+		case game.NotifyNPCUseSkill:
+			skill, err := game.ParseNPCUseSkillEvent(event)
+			if err != nil {
+				return err
+			}
+			// QQT_DATA_PACKAGE.PlayerID identifies the native object that
+			// authored the package.  The misleading PlayerID field inside
+			// NOTIFY_NPCUSE_SKILL is target-dependent: the shipped Boss
+			// controller writes a participant ID there for targeted skills and
+			// the Boss ID for self/area skills.  Treating that field as the
+			// author rejected valid attacks (for example Boss 30001 targeting
+			// player 1 or 2) and left the Boss with movement-only behaviour.
+			if !battle.AuthorizesBossSkill(arbitratorID, packet.PlayerID, skill.SkillID) {
+				return fmt.Errorf("message %d Boss %d skill %d was not advertised by BOSS_INFO", index, packet.PlayerID, skill.SkillID)
+			}
+			if !battle.HasParticipant(skill.ObjectID) && !battle.HasBossEntity(skill.ObjectID) {
+				return fmt.Errorf("message %d Boss %d skill %d targets unknown object %d", index, packet.PlayerID, skill.SkillID, skill.ObjectID)
+			}
+			sourceID = packet.PlayerID
+		case game.NotifyNPCTalk:
+			talk, err := game.ParseNPCTalkEvent(event)
+			if err != nil {
+				return err
+			}
+			sourceID = talk.ObjectID
+		case game.PlayerBeHarmed:
+			harmed, err := game.ParseEntityHarmedEvent(event)
+			if err != nil {
+				return err
+			}
+			// Captures contain both the historical 500 scalar and zero-valued
+			// hit markers for named Bosses. Registered object ownership is the
+			// stable boundary; this relay does not calculate Boss HP itself.
+			sourceID = harmed.ObjectID
+		case game.NotifyRecoverAvatar:
+			recovery, err := game.ParseAvatarRecoveryEvent(event)
+			if err != nil {
+				return err
+			}
+			sourceID = recovery.PlayerID
+		default:
+			return fmt.Errorf("message %d schema 0x%04X is not authorized for a Boss proxy", index, event.Schema)
+		}
+		if sourceID != packet.PlayerID {
+			return fmt.Errorf("message %d source %d != Boss package player %d", index, sourceID, packet.PlayerID)
+		}
+	}
+	return nil
+}
+
+func consumeCompetitiveFastPackages(packages []game.GameplayDataPackage, battle *match.CompetitiveBattle, compatibilityMode ...bool) (*competitiveRoomSettlementCommit, error) {
+	if battle == nil {
+		return nil, nil
+	}
+	var settlement *competitiveRoomSettlementCommit
+	for _, packet := range packages {
+		for _, message := range packet.Messages {
+			if message.DataID > 0xFFFF {
+				continue
+			}
+			event := game.GameEvent{Schema: uint16(message.DataID), Body: message.Data}
+			switch event.Schema {
+			case game.PlayerBeExploded:
+				exploded, err := game.ParsePlayerExplodedEvent(event)
+				if err != nil {
+					return nil, err
+				}
+				if !exploded.IsAvatar && battle.HasParticipant(exploded.PlayerID) && ((len(compatibilityMode) > 0 && compatibilityMode[0]) || battle.AuthorizesParticipantObservation(packet.PlayerID, exploded.PlayerID)) {
+					if err = battle.RecordNativeTrapped(exploded.PlayerID, exploded.ClientTime); err != nil {
+						return nil, err
+					}
+				}
+			case game.NotifyPlayerKilled:
+				if !battle.HasBossEntity(packet.PlayerID) {
+					continue
+				}
+				killed, err := game.ParsePlayerKilledEvent(event)
+				if err != nil {
+					return nil, err
+				}
+				itemIDs := make([]uint32, 0, len(killed.Items))
+				for _, item := range killed.Items {
+					itemIDs = append(itemIDs, item.ItemID)
+				}
+				if err = battle.RecordTreasureScatter(killed.DestinationPlayerID, itemIDs); err != nil {
+					return nil, err
+				}
+				resolution, err := battle.RecordBossKill(killed.PlayerID, killed.DestinationPlayerID)
+				if err != nil {
+					return nil, err
+				}
+				if resolution.NewlyConcluded && settlement == nil {
+					gameOver := competitiveGameOverData(killed.ClientTime, resolution)
+					settlement = &competitiveRoomSettlementCommit{GameOver: gameOver, Battle: battle}
+				}
+			case game.NotifyPlayerDieEvent:
+				death, err := game.ParsePlayerDeathEvent(event)
+				if err != nil {
+					return nil, err
+				}
+				if death.PlayerID == packet.PlayerID && battle.HasNativeNPCEntity(death.PlayerID) {
+					if _, err = battle.RecordNativeNPCDeath(death.PlayerID); err != nil {
+						return nil, err
+					}
+				}
+			}
+		}
+	}
+	return settlement, nil
+}
+
+func validateRoomFastEvents(events []game.RoomFastEvent, seatID byte) error {
+	if seatID == 0 || seatID > roomstate.RoomSeatCount {
+		return fmt.Errorf("room seat ID %d is invalid", seatID)
+	}
+	wireSeat := seatID - 1
+	for index, event := range events {
+		switch event.DataID {
+		case game.RoomPlayerMoveInfoEvent:
+			move, err := game.DecodeRoomPlayerMoveInfo(event.Data)
+			if err != nil {
+				return fmt.Errorf("room fast event %d: %w", index, err)
+			}
+			if move.SeatIndex != wireSeat {
+				return fmt.Errorf("room fast move seat %d != authenticated seat %d", move.SeatIndex, wireSeat)
+			}
+		case game.RoomPlayerPutBombEvent:
+			bomb, err := game.DecodeRoomPlayerPutBomb(event.Data)
+			if err != nil {
+				return fmt.Errorf("room fast event %d: %w", index, err)
+			}
+			if bomb.SeatIndex != wireSeat {
+				return fmt.Errorf("room fast bomb seat %d != authenticated seat %d", bomb.SeatIndex, wireSeat)
+			}
+		default:
+			return fmt.Errorf("room fast event %d data ID 0x%04X is unsupported", index, uint16(event.DataID))
+		}
+	}
+	return nil
+}

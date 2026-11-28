@@ -1,0 +1,1861 @@
+[
+  {
+    "item_id": 3658,
+    "category": "ear",
+    "resource_id": 41,
+    "name": "超级飞艇",
+    "description": "酷炫的超级飞艇，载您进行星级旅行！",
+    "legacy_text": [
+      {
+        "name": "超级飞艇[勇气",
+        "description": "酷炫的超级飞艇，载您进行星级旅行！[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 3913,
+    "category": "bomb",
+    "resource_id": 260,
+    "name": "五叶草糖泡",
+    "description": "第一片叶子代表财富，第二片叶子代表爱情，第三片叶子代表健康，第四片叶子代表幸运，第五片叶子呢？那是心灵相通的许愿。",
+    "legacy_text": [
+      {
+        "name": "五叶草糖泡[积分",
+        "description": "第一片叶子代表财富，第二片叶子代表爱情，第三片叶子代表健康，第四片叶子代表幸运，第五片叶子呢？那是心灵相通的许愿。[携带此道具，所获积分增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 3931,
+    "category": "thadorn",
+    "resource_id": 92,
+    "name": "太阳之光",
+    "description": "我是你的太阳，带给你温暖和阳光，你是我的天使，让每天都令人向往。",
+    "legacy_text": [
+      {
+        "name": "太阳之光[积分",
+        "description": "我是你的太阳，带给你温暖和阳光，你是我的天使，让每天都令人向往。[携带此道具，所获积分增加1%。"
+      }
+    ]
+  },
+  {
+    "item_id": 3932,
+    "category": "thadorn",
+    "resource_id": 93,
+    "name": "月亮之光",
+    "description": "我是你的月亮，带给你温馨与柔美，你是我的依赖，让每天都满载希望。",
+    "legacy_text": [
+      {
+        "name": "月亮之光[积分",
+        "description": "我是你的月亮，带给你温馨与柔美，你是我的依赖，让每天都满载希望。[携带此道具，所获积分增加1%。"
+      }
+    ]
+  },
+  {
+    "item_id": 3937,
+    "category": "cladorn",
+    "resource_id": 446,
+    "name": "神雕侠侣袍-男",
+    "description": "英俊不失谈吐，气派融合技术，如此神仙眷侣，是否能名震Q堂呢？",
+    "legacy_text": [
+      {
+        "name": "神雕侠侣袍-男[勇气",
+        "description": "英俊不失谈吐，气派融合技术，如此神仙眷侣，是否能名震Q堂呢？[携带此道具，所获勇气增加1%。"
+      }
+    ]
+  },
+  {
+    "item_id": 3938,
+    "category": "cladorn",
+    "resource_id": 447,
+    "name": "神雕侠侣袍-女",
+    "description": "娇美几度红颜，只羡鸳鸯不羡仙，爱在今朝，神游Q堂。",
+    "legacy_text": [
+      {
+        "name": "神雕侠侣袍-女[勇气",
+        "description": "娇美几度红颜，只羡鸳鸯不羡仙，爱在今朝，神游Q堂。[携带此道具，所获勇气增加1%。"
+      }
+    ]
+  },
+  {
+    "item_id": 3939,
+    "category": "npack",
+    "resource_id": 253,
+    "name": "人间大炮",
+    "description": "继超级机器人之后的又一巨无霸，人间大炮以爱心的力量驱动，威力大小取决你的爱心，代表正义，重正Q堂。",
+    "legacy_text": [
+      {
+        "name": "人间大炮[勇气",
+        "description": "继超级机器人之后的又一巨无霸，人间大炮以爱心的力量驱动，威力大小取决你的爱心，代表正义，重正Q堂。[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 3943,
+    "category": "cladorn",
+    "resource_id": 448,
+    "name": "战神甲胄",
+    "description": "身着战甲，手持战戟，纵横Q堂，谁人敢战？",
+    "legacy_text": [
+      {
+        "name": "战神甲胄[勇气",
+        "description": "身着战甲，手持战戟，纵横Q堂，谁人敢战？[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 3947,
+    "category": "cap",
+    "resource_id": 508,
+    "name": "阿拉丁帽",
+    "description": "它以神奇的情节成为一千零一夜中最璀璨的明珠，灯神的出现能给带来你好运。",
+    "legacy_text": [
+      {
+        "name": "阿拉丁帽[积分",
+        "description": "它以神奇的情节成为一千零一夜中最璀璨的明珠，灯神的出现能给带来你好运。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 3961,
+    "category": "cladorn",
+    "resource_id": 452,
+    "name": "阿拉丁衣",
+    "description": "灯神的法衣，具有天生的灵力，你要收好，千万不能落入坏人手里！",
+    "legacy_text": [
+      {
+        "name": "阿拉丁衣[勇气",
+        "description": "灯神的法衣，具有天生的灵力，你要收好，千万不能落入坏人手里！[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 3992,
+    "category": "bomb",
+    "resource_id": 284,
+    "name": "中国糖泡",
+    "description": "庆祝建国59周年！",
+    "legacy_text": [
+      {
+        "name": "中国糖泡[积分/勇气",
+        "description": "庆祝建国59周年！[携带此道具，所获积分增加1%，所获勇气增加1%。"
+      }
+    ]
+  },
+  {
+    "item_id": 3993,
+    "category": "fpack",
+    "resource_id": 147,
+    "name": "战神羽翼",
+    "description": "轻展双翼，滑翔于天际，战神羽翼让您天下独尊。",
+    "legacy_text": [
+      {
+        "name": "战神羽翼[积分",
+        "description": "轻展双翼，滑翔于天际，战神羽翼让您天下独尊。[携带此道具，所获积分增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 3995,
+    "category": "bomb",
+    "resource_id": 271,
+    "name": "紫焰糖泡",
+    "description": "传说中的紫焰QQ糖，与紫凤凰翅膀是绝配！",
+    "legacy_text": [
+      {
+        "name": "紫焰糖泡[积分/勇气",
+        "description": "传说中的紫焰QQ糖，与紫凤凰翅膀是绝配！[携带此道具，所获积分增加5%，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 3996,
+    "category": "eye",
+    "resource_id": 29,
+    "name": "波塞冬之冠",
+    "description": "驾驭着七大海区的神，是天神宙斯的弟弟，但始终不甘臣服，拥有支配一切水域的权力。",
+    "legacy_text": [
+      {
+        "name": "波塞冬之冠[积分",
+        "description": "驾驭着七大海区的神，是天神宙斯的弟弟，但始终不甘臣服，拥有支配一切水域的权力。[携带此道具，所获积分增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 3997,
+    "category": "cladorn",
+    "resource_id": 456,
+    "name": "波塞冬之胄",
+    "description": "传说七将军的盔甲能与黄金圣衣媲美，而波塞冬的神胄自然更高一筹。",
+    "legacy_text": [
+      {
+        "name": "波塞冬之胄[勇气",
+        "description": "传说七将军的盔甲能与黄金圣衣媲美，而波塞冬的神胄自然更高一筹。[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4038,
+    "category": "cap",
+    "resource_id": 513,
+    "name": "魔王头盔",
+    "description": "他执掌着邪恶的一切力量，是魔界的霸主。",
+    "legacy_text": [
+      {
+        "name": "魔王头盔[积分",
+        "description": "他执掌着邪恶的一切力量，是魔界的霸主。[携带此道具，所获积分增加3%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4039,
+    "category": "cladorn",
+    "resource_id": 458,
+    "name": "魔王幻袍",
+    "description": "幻袍是历届魔君相传之物，带有超强的抗力。",
+    "legacy_text": [
+      {
+        "name": "魔王幻袍[勇气",
+        "description": "幻袍是历届魔君相传之物，带有超强的抗力。[携带此道具，所获勇气增加3%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4072,
+    "category": "cap",
+    "resource_id": 526,
+    "name": "纸袋",
+    "description": "用白描的手法勾勒你的表情，并非空洞与单调，有时，这能吸引更多的眼球。",
+    "legacy_text": [
+      {
+        "name": "纸袋[积分",
+        "description": "用白描的手法勾勒你的表情，并非空洞与单调，有时，这能吸引更多的眼球。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4077,
+    "category": "cladorn",
+    "resource_id": 469,
+    "name": "人鱼",
+    "description": "传说在海的夜畔有人鱼吹笛的悦音，现在用来装扮你，一定很吸引别人的眼球吧。",
+    "legacy_text": [
+      {
+        "name": "人鱼[勇气",
+        "description": "传说在海的夜畔有人鱼吹笛的悦音，现在用来装扮你，一定很吸引别人的眼球吧。[携带此道具，所获勇气增加3%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4085,
+    "category": "bomb",
+    "resource_id": 274,
+    "name": "鄙视糖泡",
+    "description": "用一个鄙视的Q糖砸给对手，能给对方造成心理压力，更能让你稳操胜券。",
+    "legacy_text": [
+      {
+        "name": "鄙视糖泡[积分/勇气",
+        "description": "用一个鄙视的Q糖砸给对手，能给对方造成心理压力，更能让你稳操胜券。[携带此道具，所获积分增加2%，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4095,
+    "category": "footprint",
+    "resource_id": 40,
+    "name": "地刺脚印",
+    "description": "“不信你敢跟上！”满是地刺的身后，远远甩离对手。",
+    "legacy_text": [
+      {
+        "name": "地刺脚印[勇气",
+        "description": "“不信你敢跟上！”满是地刺的身后，远远甩离对手。[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4096,
+    "category": "footprint",
+    "resource_id": 41,
+    "name": "贪吃蛇脚印",
+    "description": "贪吃蛇是手掌游戏的鼻祖，能把这元素带入Q堂，那是你的功劳。",
+    "legacy_text": [
+      {
+        "name": "贪吃蛇脚印[勇气",
+        "description": "贪吃蛇是手掌游戏的鼻祖，能把这元素带入Q堂，那是你的功劳。[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4097,
+    "category": "footprint",
+    "resource_id": 42,
+    "name": "菊花脚印",
+    "description": "“菊花残，满地伤，笑容已泛黄”熟悉的曲调重响Q堂。",
+    "legacy_text": [
+      {
+        "name": "菊花脚印[勇气",
+        "description": "“菊花残，满地伤，笑容已泛黄”熟悉的曲调重响Q堂。[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4100,
+    "category": "huanying",
+    "resource_id": 84,
+    "name": "蝙蝠幻影",
+    "description": "一种恐怖的气氛被渲染，一个惊悚的夜晚被打开，蝙蝠的压抑给对手恐惧。",
+    "legacy_text": [
+      {
+        "name": "蝙蝠幻影[积分",
+        "description": "一种恐怖的气氛被渲染，一个惊悚的夜晚被打开，蝙蝠的压抑给对手恐惧。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4103,
+    "category": "cap",
+    "resource_id": 517,
+    "name": "王中王头饰",
+    "description": "百兽之王的头饰，主要能吓退对方的宠物，占进先机，由王中王开始。",
+    "legacy_text": [
+      {
+        "name": "王中王头饰[积分",
+        "description": "百兽之王的头饰，主要能吓退对方的宠物，占进先机，由王中王开始。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4105,
+    "category": "cap",
+    "resource_id": 523,
+    "name": "超人内裤",
+    "description": "我和超人的区别就是他把内裤穿在了下面。。。",
+    "legacy_text": [
+      {
+        "name": "超人内裤[积分",
+        "description": "我和超人的区别就是他把内裤穿在了下面。。。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4108,
+    "category": "cladorn",
+    "resource_id": 461,
+    "name": "王中王身躯",
+    "description": "腰粗体胖，绝对的王相，这大虫往那一站，还不吓破对手的胆？",
+    "legacy_text": [
+      {
+        "name": "王中王身躯[勇气",
+        "description": "腰粗体胖，绝对的王相，这大虫往那一站，还不吓破对手的胆？[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4120,
+    "category": "bomb",
+    "resource_id": 275,
+    "name": "绿色星球",
+    "description": "若能用一片绿叶装饰地球，环保大使非你莫属。",
+    "legacy_text": [
+      {
+        "name": "绿色星球[积分/勇气",
+        "description": "若能用一片绿叶装饰地球，环保大使非你莫属。[携带此道具，所获积分增加2%，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4123,
+    "category": "cap",
+    "resource_id": 519,
+    "name": "可爱睡帽",
+    "description": "印着小兔子的睡帽，男生女生都能穿哦！",
+    "legacy_text": [
+      {
+        "name": "可爱睡帽[积分",
+        "description": "印着小兔子的睡帽，男生女生都能穿哦！[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4126,
+    "category": "cladorn",
+    "resource_id": 424,
+    "name": "人马",
+    "description": "如马儿一样狂奔在草原，这感觉不错哦！",
+    "legacy_text": [
+      {
+        "name": "人马[勇气",
+        "description": "如马儿一样狂奔在草原，这感觉不错哦！[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4127,
+    "category": "cladorn",
+    "resource_id": 463,
+    "name": "可爱睡袍",
+    "description": "画着圈圈的睡袍，男生女生都能穿哦！",
+    "legacy_text": [
+      {
+        "name": "可爱睡袍[勇气",
+        "description": "画着圈圈的睡袍，男生女生都能穿哦！[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4130,
+    "category": "cladorn",
+    "resource_id": 467,
+    "name": "哈迪斯之胄",
+    "description": "传说中统治冥界的君主，天神宙斯的胞弟。",
+    "legacy_text": [
+      {
+        "name": "哈迪斯之胄[勇气",
+        "description": "传说中统治冥界的君主，天神宙斯的胞弟。[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4136,
+    "category": "eye",
+    "resource_id": 32,
+    "name": "哈迪斯之冠",
+    "description": "传说中统治冥界的君主，天神宙斯的胞弟。",
+    "legacy_text": [
+      {
+        "name": "哈迪斯之冠[积分",
+        "description": "传说中统治冥界的君主，天神宙斯的胞弟。[携带此道具，所获积分增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4159,
+    "category": "mouth",
+    "resource_id": 185,
+    "name": "时尚奶嘴",
+    "description": "满堂尽带婴儿嘴，当奶嘴成为时尚，你会不会秀一把呢？",
+    "legacy_text": [
+      {
+        "name": "时尚奶嘴[积分",
+        "description": "满堂尽带婴儿嘴，当奶嘴成为时尚，你会不会秀一把呢？[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4167,
+    "category": "bomb",
+    "resource_id": 288,
+    "name": "小屁屁糖泡",
+    "description": "喂！是谁这么不文明，光屁股啊？罚款！原来是糖泡……",
+    "legacy_text": [
+      {
+        "name": "小屁屁糖泡[积分/勇气",
+        "description": "喂！是谁这么不文明，光屁股啊？罚款！原来是糖泡……[携带此道具，所获积分增加2%，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4168,
+    "category": "bomb",
+    "resource_id": 289,
+    "name": "嘻哈糖泡",
+    "description": "别看我整天嘻嘻哈哈的。快乐为本，这不是挺好嘛？",
+    "legacy_text": [
+      {
+        "name": "嘻哈糖泡[积分/勇气",
+        "description": "别看我整天嘻嘻哈哈的。快乐为本，这不是挺好嘛？[携带此道具，所获积分增加2%，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4174,
+    "category": "bomb",
+    "resource_id": 295,
+    "name": "蘑菇头糖泡",
+    "description": "可爱的小蘑菇不是山野中才能见到，Q糖的房间也能遍植蘑菇哦，留给敌人去采吧……",
+    "legacy_text": [
+      {
+        "name": "蘑菇头糖泡[积分/勇气",
+        "description": "可爱的小蘑菇不是山野中才能见到，Q糖的房间也能遍植蘑菇哦，留给敌人去采吧……[携带此道具，所获积分增加2%，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4175,
+    "category": "huanying",
+    "resource_id": 90,
+    "name": "幸运草幻影",
+    "description": "四叶草的真挚伴随你远行，Q堂的幸运为你囊括，祝福你！",
+    "legacy_text": [
+      {
+        "name": "幸运草幻影[积分",
+        "description": "四叶草的真挚伴随你远行，Q堂的幸运为你囊括，祝福你！[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4180,
+    "category": "cap",
+    "resource_id": 539,
+    "name": "神龙头盔",
+    "description": "神龙机甲的终极头盔，能发挥神龙号的最大力量。",
+    "legacy_text": [
+      {
+        "name": "神龙头盔[积分",
+        "description": "神龙机甲的终极头盔，能发挥神龙号的最大力量。[携带此道具，所获积分增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4181,
+    "category": "cladorn",
+    "resource_id": 485,
+    "name": "神龙铠甲",
+    "description": "神龙机甲的核心部分，整体性能是所有机甲中最强的，无与伦比。",
+    "legacy_text": [
+      {
+        "name": "神龙铠甲[勇气",
+        "description": "神龙机甲的核心部分，整体性能是所有机甲中最强的，无与伦比。[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4183,
+    "category": "cap",
+    "resource_id": 540,
+    "name": "赤炎头盔",
+    "description": "玄冰头盔升级版，由精钢在岩浆中锻造，抗燃烧能力极强。",
+    "legacy_text": [
+      {
+        "name": "赤炎头盔[积分",
+        "description": "玄冰头盔升级版，由精钢在岩浆中锻造，抗燃烧能力极强。[携带此道具，所获积分增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4184,
+    "category": "cap",
+    "resource_id": 541,
+    "name": "金羽头盔",
+    "description": "银羽头盔升级版，通体金色并赋予摧毁一切的力量。",
+    "legacy_text": [
+      {
+        "name": "金羽头盔[积分",
+        "description": "银羽头盔升级版，通体金色并赋予摧毁一切的力量。[携带此道具，所获积分增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4185,
+    "category": "cladorn",
+    "resource_id": 483,
+    "name": "金羽铠甲",
+    "description": "银羽铠甲升级版，通体金色并赋予摧毁一切的力量。",
+    "legacy_text": [
+      {
+        "name": "金羽铠甲[勇气",
+        "description": "银羽铠甲升级版，通体金色并赋予摧毁一切的力量。[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4186,
+    "category": "cladorn",
+    "resource_id": 484,
+    "name": "赤炎铠甲",
+    "description": "玄冰铠甲升级版，由精钢在岩浆中锻造，抗燃烧能力极强。",
+    "legacy_text": [
+      {
+        "name": "赤炎铠甲[勇气",
+        "description": "玄冰铠甲升级版，由精钢在岩浆中锻造，抗燃烧能力极强。[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4187,
+    "category": "ear",
+    "resource_id": 49,
+    "name": "机械足",
+    "description": "昆虫仿生学原理制造的机械足，四足并行可以赶上陆行虎蛛，人称陆地飞。",
+    "legacy_text": [
+      {
+        "name": "机械足[勇气",
+        "description": "昆虫仿生学原理制造的机械足，四足并行可以赶上陆行虎蛛，人称陆地飞。[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4191,
+    "category": "bomb",
+    "resource_id": 297,
+    "name": "4周年糖泡",
+    "description": "QQ堂永恒的纪念。",
+    "legacy_text": [
+      {
+        "name": "4周年糖泡[积分/勇气",
+        "description": "QQ堂永恒的纪念。[携带此道具，所获积分增加5%，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4196,
+    "category": "cap",
+    "resource_id": 529,
+    "name": "追猎者发型",
+    "description": "冰国军团的先锋会被授予军团追猎者的称号，他们有独特的装束，比如这发型。",
+    "legacy_text": [
+      {
+        "name": "追猎者发型[积分",
+        "description": "冰国军团的先锋会被授予军团追猎者的称号，他们有独特的装束，比如这发型。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4199,
+    "category": "cap",
+    "resource_id": 532,
+    "name": "紫金冠",
+    "description": "还记得美猴王的紫金冠吗？两缕锦毛冲天，气派非凡，若你戴上它，定能成为大众焦点。",
+    "legacy_text": [
+      {
+        "name": "紫金冠[积分",
+        "description": "还记得美猴王的紫金冠吗？两缕锦毛冲天，气派非凡，若你戴上它，定能成为大众焦点。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4204,
+    "category": "cap",
+    "resource_id": 538,
+    "name": "天使发卡",
+    "description": "上帝说：惟有天使最纯洁。除了让羽翼带你飞翔，别忘记戴上天使发卡。",
+    "legacy_text": [
+      {
+        "name": "天使发卡[积分",
+        "description": "上帝说：惟有天使最纯洁。除了让羽翼带你飞翔，别忘记戴上天使发卡。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4205,
+    "category": "eye",
+    "resource_id": 33,
+    "name": "恶魔犄角",
+    "description": "恶魔艾登坐骑的角，邪气很重，能增加回避能力和穿刺率，非忠实玩家不宜尝试。",
+    "legacy_text": [
+      {
+        "name": "恶魔犄角[积分",
+        "description": "恶魔艾登坐骑的角，邪气很重，能增加回避能力和穿刺率，非忠实玩家不宜尝试。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4214,
+    "category": "cladorn",
+    "resource_id": 478,
+    "name": "追猎者风衣",
+    "description": "冰国军团先锋的装束，背后有一行文字——“别着急，下个倒的就是你。”",
+    "legacy_text": [
+      {
+        "name": "追猎者风衣[勇气",
+        "description": "冰国军团先锋的装束，背后有一行文字——“别着急，下个倒的就是你。”[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4222,
+    "category": "footprint",
+    "resource_id": 52,
+    "name": "猫和老鼠脚印",
+    "description": "猫和老鼠的头像做脚印，这样的别出心裁，也只有你可拥有。",
+    "legacy_text": [
+      {
+        "name": "猫和老鼠脚印[勇气",
+        "description": "猫和老鼠的头像做脚印，这样的别出心裁，也只有你可拥有。[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4223,
+    "category": "footprint",
+    "resource_id": 53,
+    "name": "甜甜圈脚印",
+    "description": "甜麦圈做的脚印，是不是能拾起来吃呢？跟上，能捡多少是多少。",
+    "legacy_text": [
+      {
+        "name": "甜甜圈脚印[勇气",
+        "description": "甜麦圈做的脚印，是不是能拾起来吃呢？跟上，能捡多少是多少。[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4239,
+    "category": "cap",
+    "resource_id": 534,
+    "name": "大蝴蝶结",
+    "description": "在发系戴一朵硕大的蝴蝶结一定很惹眼吧？绝对物超所值，让你先声夺人。",
+    "legacy_text": [
+      {
+        "name": "大蝴蝶结[积分",
+        "description": "在发系戴一朵硕大的蝴蝶结一定很惹眼吧？绝对物超所值，让你先声夺人。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4249,
+    "category": "bomb",
+    "resource_id": 307,
+    "name": "游戏人生糖泡",
+    "description": "洗尽铅华，人生无限。多少次冲动因腾讯游戏而萌生，多少段回忆如糖果般甜美而值得回味。可修复道具，购买后一周内为其开通游戏人生内测资格。",
+    "legacy_text": [
+      {
+        "name": "游戏人生糖泡[积分/勇气",
+        "description": "洗尽铅华，人生无限。多少次冲动因腾讯游戏而萌生，多少段回忆如糖果般甜美而值得回味。可修复道具，购买后一周内为其开通游戏人生内测资格。[携带此道具，所获积分增加5%，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4254,
+    "category": "cladorn",
+    "resource_id": 489,
+    "name": "叶问武术袍",
+    "description": "一个时代的元素叫武术，一种岁月的见证叫功夫，一代宗师马褂让你缘系中华武术魂。",
+    "legacy_text": [
+      {
+        "name": "叶问武术袍[勇气",
+        "description": "一个时代的元素叫武术，一种岁月的见证叫功夫，一代宗师马褂让你缘系中华武术魂。[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4259,
+    "category": "bomb",
+    "resource_id": 299,
+    "name": "圣诞十字糖泡",
+    "description": "在圣诞夜飘起美丽的雪花，节日味道更浓了，如传说中的幻境，更有诗意融入这朵朵糖果中。",
+    "legacy_text": [
+      {
+        "name": "圣诞十字糖泡[积分/勇气",
+        "description": "在圣诞夜飘起美丽的雪花，节日味道更浓了，如传说中的幻境，更有诗意融入这朵朵糖果中。[携带此道具，所获积分增加5%，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4276,
+    "category": "ear",
+    "resource_id": 51,
+    "name": "圣诞雪橇车",
+    "description": "可爱的圣诞雪橇，可是圣诞老人的秘密宝贝哟。",
+    "legacy_text": [
+      {
+        "name": "圣诞雪橇车[勇气",
+        "description": "可爱的圣诞雪橇，可是圣诞老人的秘密宝贝哟。[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4277,
+    "category": "cap",
+    "resource_id": 544,
+    "name": "寒冰王发式",
+    "description": "他的眼神满怀对冰的眷顾，在神计时代后期，是他的存在才使冰封世界安宁。",
+    "legacy_text": [
+      {
+        "name": "寒冰王发式[积分",
+        "description": "他的眼神满怀对冰的眷顾，在神计时代后期，是他的存在才使冰封世界安宁。[携带此道具，所获积分增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4278,
+    "category": "mouth",
+    "resource_id": 60,
+    "name": "walkman一族",
+    "description": "把MP3戴在头顶，让音乐跟你走，无限欢乐无限乐享，尽在walkman一族。",
+    "legacy_text": [
+      {
+        "name": "walkman一族[积分",
+        "description": "把MP3戴在头顶，让音乐跟你走，无限欢乐无限乐享，尽在walkman一族。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4280,
+    "category": "cap",
+    "resource_id": 547,
+    "name": "冰丝发式",
+    "description": "精灵般的发线，透着神秘气息，冷艳之风叫人记忆犹新，如瀑布般的银丝是视觉和感觉的超脱。",
+    "legacy_text": [
+      {
+        "name": "冰丝发式[积分",
+        "description": "精灵般的发线，透着神秘气息，冷艳之风叫人记忆犹新，如瀑布般的银丝是视觉和感觉的超脱。[携带此道具，所获积分增加3%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4284,
+    "category": "cladorn",
+    "resource_id": 490,
+    "name": "可爱兔兔衣",
+    "description": "因为可爱而叫人难忘，因为爱心而充满感情，卡通的元素不只是带给你亲切，还有这样的游思可以牵引。",
+    "legacy_text": [
+      {
+        "name": "可爱兔兔衣[勇气",
+        "description": "因为可爱而叫人难忘，因为爱心而充满感情，卡通的元素不只是带给你亲切，还有这样的游思可以牵引。[携带此道具，所获勇气增加3%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4288,
+    "category": "ear",
+    "resource_id": 52,
+    "name": "离子炮坦克",
+    "description": "采用最新离子聚变技术的坦克车，适合短线程，能给敌人毁灭性的打击，同等条件下增加泡的威力。",
+    "legacy_text": [
+      {
+        "name": "离子炮坦克[勇气",
+        "description": "采用最新离子聚变技术的坦克车，适合短线程，能给敌人毁灭性的打击，同等条件下增加泡的威力。[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4289,
+    "category": "ear",
+    "resource_id": 53,
+    "name": "双管炮坦克",
+    "description": "史上最强的远距离征战坦克，适合洲际战争，射程可到375KM/R，弹道射程655KM，无人能敌。",
+    "legacy_text": [
+      {
+        "name": "双管炮坦克[勇气",
+        "description": "史上最强的远距离征战坦克，适合洲际战争，射程可到375KM/R，弹道射程655KM，无人能敌。[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4299,
+    "category": "bomb",
+    "resource_id": 302,
+    "name": "花环糖泡",
+    "description": "交织的花环不见得是鲜花编织，更觉得是红宝石打造，一种精细和品质让它宛如一件艺术品。",
+    "legacy_text": [
+      {
+        "name": "花环糖泡[积分/勇气",
+        "description": "交织的花环不见得是鲜花编织，更觉得是红宝石打造，一种精细和品质让它宛如一件艺术品。[携带此道具，所获积分增加2%，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4303,
+    "category": "bomb",
+    "resource_id": 306,
+    "name": "礼物糖泡",
+    "description": "用你的糖泡装点节日的缤纷，告诉大家新年快乐，希望彼此真挚，永乐Q堂。",
+    "legacy_text": [
+      {
+        "name": "礼物糖泡[积分/勇气",
+        "description": "用你的糖泡装点节日的缤纷，告诉大家新年快乐，希望彼此真挚，永乐Q堂。[携带此道具，所获积分增加2%，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4304,
+    "category": "huanying",
+    "resource_id": 95,
+    "name": "窗花幻影",
+    "description": "这是一种民间艺术，这是一种文化传承，那些贴窗花过年的习俗又在风靡，你愿意落伍吗？",
+    "legacy_text": [
+      {
+        "name": "窗花幻影[积分",
+        "description": "这是一种民间艺术，这是一种文化传承，那些贴窗花过年的习俗又在风靡，你愿意落伍吗？[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4306,
+    "category": "footprint",
+    "resource_id": 55,
+    "name": "里鬼脚印",
+    "description": "神秘符号代表一种必杀的精神，坚决干掉对手，我做我所想的！",
+    "legacy_text": [
+      {
+        "name": "里鬼脚印[勇气",
+        "description": "神秘符号代表一种必杀的精神，坚决干掉对手，我做我所想的！[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4307,
+    "category": "footprint",
+    "resource_id": 56,
+    "name": "龙族脚印",
+    "description": "一个龙族的图腾在糖果王国传开，有时多见于脚印，有种预感在大家心里蔓延，不祥不详。",
+    "legacy_text": [
+      {
+        "name": "龙族脚印[勇气",
+        "description": "一个龙族的图腾在糖果王国传开，有时多见于脚印，有种预感在大家心里蔓延，不祥不详。[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4308,
+    "category": "footprint",
+    "resource_id": 57,
+    "name": "骷髅脚印",
+    "description": "海盗猖獗的年代，并非正义的沉寂，希望人民的力量，叫这骷髅旗永远消失吧！",
+    "legacy_text": [
+      {
+        "name": "骷髅脚印[勇气",
+        "description": "海盗猖獗的年代，并非正义的沉寂，希望人民的力量，叫这骷髅旗永远消失吧！[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4319,
+    "category": "cladorn",
+    "resource_id": 499,
+    "name": "貂皮披风",
+    "description": "它不是Q堂最有故事的披风，但却是最昂贵的一件，让你的冬天有温度有风度。",
+    "legacy_text": [
+      {
+        "name": "貂皮披风[勇气",
+        "description": "它不是Q堂最有故事的披风，但却是最昂贵的一件，让你的冬天有温度有风度。[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4321,
+    "category": "ear",
+    "resource_id": 55,
+    "name": "星际飞艇",
+    "description": "如此硕大的装备不得不用强悍形容，也只有Q堂才能实现，一个巨大的战机是一份值得收藏的记忆。",
+    "legacy_text": [
+      {
+        "name": "星际飞艇[勇气",
+        "description": "如此硕大的装备不得不用强悍形容，也只有Q堂才能实现，一个巨大的战机是一份值得收藏的记忆。[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4323,
+    "category": "footprint",
+    "resource_id": 58,
+    "name": "大脚板",
+    "description": "”别误会，咱不说雪糕，这是一个彩色的脚印，象征着对探求的渴望…“，哎！别流口水呀你！",
+    "legacy_text": [
+      {
+        "name": "大脚板[勇气",
+        "description": "”别误会，咱不说雪糕，这是一个彩色的脚印，象征着对探求的渴望…“，哎！别流口水呀你！[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4338,
+    "category": "bomb",
+    "resource_id": 308,
+    "name": "中国结糖泡",
+    "description": "一根红绳，就这么三缠两绕；一种祝福，就这样编结而成。",
+    "legacy_text": [
+      {
+        "name": "中国结糖泡[积分/勇气",
+        "description": "一根红绳，就这么三缠两绕；一种祝福，就这样编结而成。[携带此道具，所获积分增加5%，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4339,
+    "category": "cap",
+    "resource_id": 555,
+    "name": "牛牛帽",
+    "description": "牛年来临，戴牛牛帽，还有谁能比你牛！",
+    "legacy_text": [
+      {
+        "name": "牛牛帽[积分",
+        "description": "牛年来临，戴牛牛帽，还有谁能比你牛！[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4340,
+    "category": "cladorn",
+    "resource_id": 502,
+    "name": "牛牛衣",
+    "description": "牛年来临，穿牛牛衣，还有谁能比你牛！",
+    "legacy_text": [
+      {
+        "name": "牛牛衣[勇气",
+        "description": "牛年来临，穿牛牛衣，还有谁能比你牛！[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4357,
+    "category": "bomb",
+    "resource_id": 309,
+    "name": "紫晶钻石糖泡",
+    "description": "用稀有的紫晶石做成的QQ堂，散发着独一无二的贵气。",
+    "legacy_text": [
+      {
+        "name": "紫晶钻石糖泡[积分/勇气",
+        "description": "用稀有的紫晶石做成的QQ堂，散发着独一无二的贵气。[携带此道具，所获积分增加5%，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4358,
+    "category": "bomb",
+    "resource_id": 310,
+    "name": "樱花糖泡",
+    "description": "樱花树下的约定，谱写着情侣间最甜蜜的记忆。",
+    "legacy_text": [
+      {
+        "name": "樱花糖泡[积分/勇气",
+        "description": "樱花树下的约定，谱写着情侣间最甜蜜的记忆。[携带此道具，所获积分增加5%，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4359,
+    "category": "bomb",
+    "resource_id": 311,
+    "name": "烛光糖泡",
+    "description": "点点烛光，点点温暖，保存着希望的种子。",
+    "legacy_text": [
+      {
+        "name": "烛光糖泡[积分/勇气",
+        "description": "点点烛光，点点温暖，保存着希望的种子。[携带此道具，所获积分增加3%，所获勇气增加3%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4372,
+    "category": "footprint",
+    "resource_id": 61,
+    "name": "草莓脚印",
+    "description": "酸酸甜甜的草莓，让人忍不住流下口水……",
+    "legacy_text": [
+      {
+        "name": "草莓脚印[勇气",
+        "description": "酸酸甜甜的草莓，让人忍不住流下口水……[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4404,
+    "category": "footprint",
+    "resource_id": 66,
+    "name": "元素脚印",
+    "description": "另类艺术家的又一力作，展示元素的魅力。",
+    "legacy_text": [
+      {
+        "name": "元素脚印[勇气",
+        "description": "另类艺术家的又一力作，展示元素的魅力。[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4414,
+    "category": "cap",
+    "resource_id": 568,
+    "name": "勇者之盔",
+    "description": "传说中解救梦幻岛的圣使勇者所戴头盔，也许没了当初的神秘，但很有收藏价值。",
+    "legacy_text": [
+      {
+        "name": "勇者之盔[积分",
+        "description": "传说中解救梦幻岛的圣使勇者所戴头盔，也许没了当初的神秘，但很有收藏价值。[携带此道具，所获积分增加4%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4415,
+    "category": "cap",
+    "resource_id": 569,
+    "name": "赤鸾羽冠",
+    "description": "南溟之深，栖有赤鸾。用赤鸾的羽毛编制成衣服或是帽子，能闪烁火光，十分珍贵.",
+    "legacy_text": [
+      {
+        "name": "赤鸾羽冠[积分",
+        "description": "南溟之深，栖有赤鸾。用赤鸾的羽毛编制成衣服或是帽子，能闪烁火光，十分珍贵.[携带此道具，所获积分增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4416,
+    "category": "cap",
+    "resource_id": 570,
+    "name": "衰神头部",
+    "description": "有种人很背，俗称衰神，一旦被他盯上，慢慢胶踩不停。装成衰神，诅咒你的敌人.",
+    "legacy_text": [
+      {
+        "name": "衰神头部[积分",
+        "description": "有种人很背，俗称衰神，一旦被他盯上，慢慢胶踩不停。装成衰神，诅咒你的敌人.[携带此道具，所获积分增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4425,
+    "category": "cladorn",
+    "resource_id": 514,
+    "name": "勇者之铠",
+    "description": "圣使勇者所穿的铠甲，存在着缘故的灵力，等待开启，先收着吧！",
+    "legacy_text": [
+      {
+        "name": "勇者之铠[勇气",
+        "description": "圣使勇者所穿的铠甲，存在着缘故的灵力，等待开启，先收着吧！[携带此道具，所获勇气增加4%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4428,
+    "category": "cladorn",
+    "resource_id": 517,
+    "name": "赤鸾袍",
+    "description": "赤鸾本与火凤同巢，自从火凤凰来了酷比大陆，赤鸾的羽毛编制成衣裳，能浴火重生。",
+    "legacy_text": [
+      {
+        "name": "赤鸾袍[勇气",
+        "description": "赤鸾本与火凤同巢，自从火凤凰来了酷比大陆，赤鸾的羽毛编制成衣裳，能浴火重生。[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4429,
+    "category": "cladorn",
+    "resource_id": 518,
+    "name": "衰神袍",
+    "description": "衰神袍的魔力在于穿的人无事，与它擦肩而过的人会倒霉的，你想试试吗？",
+    "legacy_text": [
+      {
+        "name": "衰神袍[勇气",
+        "description": "衰神袍的魔力在于穿的人无事，与它擦肩而过的人会倒霉的，你想试试吗？[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4448,
+    "category": "bomb",
+    "resource_id": 320,
+    "name": "一箭穿心",
+    "description": "甜美的爱情遭遇天使的祝福，那种一箭穿心的滋味也就懂爱的人才能享受。",
+    "legacy_text": [
+      {
+        "name": "一箭穿心[积分/勇气",
+        "description": "甜美的爱情遭遇天使的祝福，那种一箭穿心的滋味也就懂爱的人才能享受。[携带此道具，所获积分增加3%，所获勇气增加3%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4449,
+    "category": "bomb",
+    "resource_id": 321,
+    "name": "恋爱超人",
+    "description": "遇到心爱的人却不敢表白，是什么在牵绊你的幸福未来？把爱说出来，恋爱超人将勇气传输于你。",
+    "legacy_text": [
+      {
+        "name": "恋爱超人[积分/勇气",
+        "description": "遇到心爱的人却不敢表白，是什么在牵绊你的幸福未来？把爱说出来，恋爱超人将勇气传输于你。[携带此道具，所获积分增加3%，所获勇气增加3%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4453,
+    "category": "footprint",
+    "resource_id": 69,
+    "name": "雪绒花",
+    "description": "冰雪消融的春，我们将与那洁白暂别一年，舍不得的话就留下它，添作你的脚印很不错哦！",
+    "legacy_text": [
+      {
+        "name": "雪绒花[勇气",
+        "description": "冰雪消融的春，我们将与那洁白暂别一年，舍不得的话就留下它，添作你的脚印很不错哦！[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4481,
+    "category": "bomb",
+    "resource_id": 326,
+    "name": "灵体结晶糖泡",
+    "description": "每个生命体在熄灭的那一刻都有一股灵魂结晶，把所谓的灵魂包裹，形成灵体结晶，厉害非凡。",
+    "legacy_text": [
+      {
+        "name": "灵体结晶糖泡[积分/勇气",
+        "description": "每个生命体在熄灭的那一刻都有一股灵魂结晶，把所谓的灵魂包裹，形成灵体结晶，厉害非凡。[携带此道具，所获积分增加2%，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4484,
+    "category": "huanying",
+    "resource_id": 100,
+    "name": "比基尼幻影",
+    "description": "只要对手很色，只要对手是沙滩美女，一定会被你迷惑。用这样的绝招，是不是很爽呢？",
+    "legacy_text": [
+      {
+        "name": "比基尼幻影[积分",
+        "description": "只要对手很色，只要对手是沙滩美女，一定会被你迷惑。用这样的绝招，是不是很爽呢？[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4488,
+    "category": "cap",
+    "resource_id": 594,
+    "name": "西部牛仔",
+    "description": "帅气的牛仔帽，带你驰骋美国西部草原",
+    "legacy_text": [
+      {
+        "name": "西部牛仔[积分",
+        "description": "帅气的牛仔帽，带你驰骋美国西部草原[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4492,
+    "category": "cap",
+    "resource_id": 598,
+    "name": "超级赛亚人发",
+    "description": "蕴含摧毁宇宙的强大力量，是能者的象征。",
+    "legacy_text": [
+      {
+        "name": "超级赛亚人发[积分",
+        "description": "蕴含摧毁宇宙的强大力量，是能者的象征。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4493,
+    "category": "cap",
+    "resource_id": 599,
+    "name": "那美克星人帽",
+    "description": "那美克星人的头部装饰道具，具有不可预测的能力。",
+    "legacy_text": [
+      {
+        "name": "那美克星人帽[积分",
+        "description": "那美克星人的头部装饰道具，具有不可预测的能力。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4494,
+    "category": "cap",
+    "resource_id": 600,
+    "name": "可爱兔兔头",
+    "description": "粉色小兔子，是可爱女生必备的装备。",
+    "legacy_text": [
+      {
+        "name": "可爱兔兔头[积分",
+        "description": "粉色小兔子，是可爱女生必备的装备。[携带此道具，所获积分增加3%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4515,
+    "category": "bomb",
+    "resource_id": 329,
+    "name": "星星闪闪",
+    "description": "一闪一闪小星星，点点星光耀天明",
+    "legacy_text": [
+      {
+        "name": "星星闪闪[积分/勇气",
+        "description": "一闪一闪小星星，点点星光耀天明[携带此道具，所获积分增加2%，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4517,
+    "category": "bomb",
+    "resource_id": 331,
+    "name": "龙珠雷达",
+    "description": "具高效搜寻功能，能感应到7颗龙珠的所在地之神奇糖泡。",
+    "legacy_text": [
+      {
+        "name": "龙珠雷达[积分/勇气",
+        "description": "具高效搜寻功能，能感应到7颗龙珠的所在地之神奇糖泡。[携带此道具，所获积分增加2%，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4519,
+    "category": "bomb",
+    "resource_id": 333,
+    "name": "狂欢夜糖泡",
+    "description": "外面是透明水晶，里面包裹着熊熊烈焰，集冰火于一身。",
+    "legacy_text": [
+      {
+        "name": "狂欢夜糖泡[积分/勇气",
+        "description": "外面是透明水晶，里面包裹着熊熊烈焰，集冰火于一身。[携带此道具，所获积分增加5%，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4520,
+    "category": "bomb",
+    "resource_id": 334,
+    "name": "摸死你糖泡",
+    "description": "警告：你是炸弹，我也摸！",
+    "legacy_text": [
+      {
+        "name": "摸死你糖泡[积分/勇气",
+        "description": "警告：你是炸弹，我也摸！[携带此道具，所获积分增加5%，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4521,
+    "category": "bomb",
+    "resource_id": 335,
+    "name": "别摸我糖泡",
+    "description": "警告：我是炸弹，别摸我！",
+    "legacy_text": [
+      {
+        "name": "别摸我糖泡[积分/勇气",
+        "description": "警告：我是炸弹，别摸我！[携带此道具，所获积分增加5%，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4523,
+    "category": "huanying",
+    "resource_id": 105,
+    "name": "春之女神幻影",
+    "description": "春之女神降临大地，带来万物苏醒的生机。",
+    "legacy_text": [
+      {
+        "name": "春之女神幻影[积分",
+        "description": "春之女神降临大地，带来万物苏醒的生机。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4535,
+    "category": "ear",
+    "resource_id": 57,
+    "name": "超能量电光",
+    "description": "气沉丹田，凝聚而散发的摩擦电光，能在极短时间内奠定胜利战果",
+    "legacy_text": [
+      {
+        "name": "超能量电光[勇气",
+        "description": "气沉丹田，凝聚而散发的摩擦电光，能在极短时间内奠定胜利战果[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4536,
+    "category": "ear",
+    "resource_id": 58,
+    "name": "踩圈圈",
+    "description": "星级杂技团不外传的秘技，效果悦目非常。",
+    "legacy_text": [
+      {
+        "name": "踩圈圈[勇气",
+        "description": "星级杂技团不外传的秘技，效果悦目非常。[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4538,
+    "category": "cladorn",
+    "resource_id": 526,
+    "name": "超级赛亚人衣",
+    "description": "龙珠中悟空所穿的战衣，据说能极大地提高战斗力。",
+    "legacy_text": [
+      {
+        "name": "超级赛亚人衣[勇气",
+        "description": "龙珠中悟空所穿的战衣，据说能极大地提高战斗力。[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4539,
+    "category": "cladorn",
+    "resource_id": 527,
+    "name": "那美克星人衣",
+    "description": "那美克星人的身体装饰道具，具有不可预测的能力。",
+    "legacy_text": [
+      {
+        "name": "那美克星人衣[勇气",
+        "description": "那美克星人的身体装饰道具，具有不可预测的能力。[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4548,
+    "category": "footprint",
+    "resource_id": 75,
+    "name": "螃蟹脚印",
+    "description": "红色蟹精灵，横行我最“醒”！",
+    "legacy_text": [
+      {
+        "name": "螃蟹脚印[勇气",
+        "description": "红色蟹精灵，横行我最“醒”！[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4549,
+    "category": "footprint",
+    "resource_id": 76,
+    "name": "小猪头脚印",
+    "description": "粉红小猪真可爱，喜怒哀乐一起来。",
+    "legacy_text": [
+      {
+        "name": "小猪头脚印[勇气",
+        "description": "粉红小猪真可爱，喜怒哀乐一起来。[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4552,
+    "category": "cap",
+    "resource_id": 609,
+    "name": "邪灵盔",
+    "description": "是邪恶的化身，但同时拥有深不可测的强大力量。",
+    "legacy_text": [
+      {
+        "name": "邪灵盔[积分",
+        "description": "是邪恶的化身，但同时拥有深不可测的强大力量。[携带此道具，所获积分增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4554,
+    "category": "cap",
+    "resource_id": 611,
+    "name": "爱的头纱",
+    "description": "用天山雪蚕丝编织而成的头纱，象征纯洁无暇，是结婚必备用品之一。",
+    "legacy_text": [
+      {
+        "name": "爱的头纱[积分",
+        "description": "用天山雪蚕丝编织而成的头纱，象征纯洁无暇，是结婚必备用品之一。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4557,
+    "category": "ear",
+    "resource_id": 64,
+    "name": "我要发达",
+    "description": "以未来当个有钱人为努力奋斗的目标，冲啊，杀啊！",
+    "legacy_text": [
+      {
+        "name": "我要发达[勇气",
+        "description": "以未来当个有钱人为努力奋斗的目标，冲啊，杀啊！[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4562,
+    "category": "ear",
+    "resource_id": 60,
+    "name": "光芒万丈",
+    "description": "层层升起的光环，具有刀枪不入的神奇效果。",
+    "legacy_text": [
+      {
+        "name": "光芒万丈[勇气",
+        "description": "层层升起的光环，具有刀枪不入的神奇效果。[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4563,
+    "category": "ear",
+    "resource_id": 61,
+    "name": "胡萝卜战车",
+    "description": "哇塞~好大的胡萝卜耶~",
+    "legacy_text": [
+      {
+        "name": "胡萝卜战车[勇气",
+        "description": "哇塞~好大的胡萝卜耶~[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4564,
+    "category": "ear",
+    "resource_id": 62,
+    "name": "邪灵之龙",
+    "description": "是邪恶的化身，但同时拥有深不可测的强大力量。",
+    "legacy_text": [
+      {
+        "name": "邪灵之龙[勇气",
+        "description": "是邪恶的化身，但同时拥有深不可测的强大力量。[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4576,
+    "category": "bomb",
+    "resource_id": 341,
+    "name": "魔法糖泡",
+    "description": "通过魔法印制造出来的QQ糖，带有非一般的魔力。",
+    "legacy_text": [
+      {
+        "name": "魔法糖泡[积分/勇气",
+        "description": "通过魔法印制造出来的QQ糖，带有非一般的魔力。[携带此道具，所获积分增加5%，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4577,
+    "category": "footprint",
+    "resource_id": 77,
+    "name": "星月脚印",
+    "description": "如星伴月，如影随形，是不老爱情传说的象征。",
+    "legacy_text": [
+      {
+        "name": "星月脚印[勇气",
+        "description": "如星伴月，如影随形，是不老爱情传说的象征。[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4585,
+    "category": "cap",
+    "resource_id": 606,
+    "name": "翼神龙盔",
+    "description": "三幻神之一的翼神龙，拥有不死之身。",
+    "legacy_text": [
+      {
+        "name": "翼神龙盔[积分",
+        "description": "三幻神之一的翼神龙，拥有不死之身。[携带此道具，所获积分增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4592,
+    "category": "cladorn",
+    "resource_id": 533,
+    "name": "巨神兵铠",
+    "description": "三幻神之一的巨神兵，拥有极强的摧毁能力。",
+    "legacy_text": [
+      {
+        "name": "巨神兵铠[勇气",
+        "description": "三幻神之一的巨神兵，拥有极强的摧毁能力。[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4600,
+    "category": "bomb",
+    "resource_id": 345,
+    "name": "骷髅糖泡",
+    "description": "用骷髅为原材料制成的恐怖QQ糖，是惊吓道具之一。",
+    "legacy_text": [
+      {
+        "name": "骷髅糖泡[积分/勇气",
+        "description": "用骷髅为原材料制成的恐怖QQ糖，是惊吓道具之一。[携带此道具，所获积分增加3%，所获勇气增加3%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4602,
+    "category": "huanying",
+    "resource_id": 107,
+    "name": "羽叶幻影",
+    "description": "柔软的羽毛，带你进入梦幻的境界。",
+    "legacy_text": [
+      {
+        "name": "羽叶幻影[积分",
+        "description": "柔软的羽毛，带你进入梦幻的境界。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4624,
+    "category": "bomb",
+    "resource_id": 349,
+    "name": "河神糖泡",
+    "description": "传说中居住在河流中的神仙，可以保佑风调雨顺。",
+    "legacy_text": [
+      {
+        "name": "河神糖泡[积分/勇气",
+        "description": "传说中居住在河流中的神仙，可以保佑风调雨顺。[携带此道具，所获积分增加3%，所获勇气增加3%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4629,
+    "category": "cap",
+    "resource_id": 613,
+    "name": "小丑帽",
+    "description": "搞怪的帽子里收藏了无数小魔术秘笈，戴上就可以传送欢乐。",
+    "legacy_text": [
+      {
+        "name": "小丑帽[积分",
+        "description": "搞怪的帽子里收藏了无数小魔术秘笈，戴上就可以传送欢乐。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4631,
+    "category": "cap",
+    "resource_id": 615,
+    "name": "TT帽",
+    "description": "搞怪道具之一，但TT不是套套的意思哦",
+    "legacy_text": [
+      {
+        "name": "TT帽[积分",
+        "description": "搞怪道具之一，但TT不是套套的意思哦[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4635,
+    "category": "cap",
+    "resource_id": 621,
+    "name": "包子头套",
+    "description": "哇，哪里来的香喷喷的包子？我不客气了~~~",
+    "legacy_text": [
+      {
+        "name": "包子头套[积分",
+        "description": "哇，哪里来的香喷喷的包子？我不客气了~~~[携带此道具，所获积分增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4652,
+    "category": "bomb",
+    "resource_id": 346,
+    "name": "五彩水晶",
+    "description": "五色交搭，汇集璀璨光芒，化身成为纯美的水晶QQ糖",
+    "legacy_text": [
+      {
+        "name": "五彩水晶[积分/勇气",
+        "description": "五色交搭，汇集璀璨光芒，化身成为纯美的水晶QQ糖[携带此道具，所获积分增加5%，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4655,
+    "category": "bomb",
+    "resource_id": 351,
+    "name": "鼹鼠QQ糖",
+    "description": "长年居住在地底下，喜欢在泥土中寻找食物，是挖掘健将之一",
+    "legacy_text": [
+      {
+        "name": "鼹鼠QQ糖[积分/勇气",
+        "description": "长年居住在地底下，喜欢在泥土中寻找食物，是挖掘健将之一[携带此道具，所获积分增加3%，所获勇气增加3%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4668,
+    "category": "ear",
+    "resource_id": 67,
+    "name": "变形金刚",
+    "description": "席卷全球的机械风暴，上个世纪传承的经典，为60亿人熟知，带着这样的装束，你想低调也难。",
+    "legacy_text": [
+      {
+        "name": "变形金刚[勇气",
+        "description": "席卷全球的机械风暴，上个世纪传承的经典，为60亿人熟知，带着这样的装束，你想低调也难。[携带此道具，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4698,
+    "category": "cladorn",
+    "resource_id": 553,
+    "name": "粉蝶华服",
+    "description": "精灵把祝福给了粉红色的蝴蝶，将它的翅膀异化妖娆，让获得它的人可以永着美丽。",
+    "legacy_text": [
+      {
+        "name": "粉蝶华服[勇气",
+        "description": "精灵把祝福给了粉红色的蝴蝶，将它的翅膀异化妖娆，让获得它的人可以永着美丽。[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4716,
+    "category": "bomb",
+    "resource_id": 358,
+    "name": "水晶蔷薇糖泡",
+    "description": "一朵绽放的蔷薇被定格，成就留住美丽的梦，转瞬间，将时光停点，让你我共拾美好。",
+    "legacy_text": [
+      {
+        "name": "水晶蔷薇糖泡[积分/勇气",
+        "description": "一朵绽放的蔷薇被定格，成就留住美丽的梦，转瞬间，将时光停点，让你我共拾美好。[携带此道具，所获积分增加5%，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4718,
+    "category": "bomb",
+    "resource_id": 360,
+    "name": "快乐女生",
+    "description": "快女粉丝的必备品，不用多说，绝对流行，绝对珍藏版！",
+    "legacy_text": [
+      {
+        "name": "快乐女生[积分/勇气",
+        "description": "快女粉丝的必备品，不用多说，绝对流行，绝对珍藏版！[携带此道具，所获积分增加5%，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4722,
+    "category": "footprint",
+    "resource_id": 81,
+    "name": "蓝宝石流淌",
+    "description": "来自宝石的流光，是梦想的流淌，在故事里徜徉，是梦的彼乡。",
+    "legacy_text": [
+      {
+        "name": "蓝宝石流淌[勇气",
+        "description": "来自宝石的流光，是梦想的流淌，在故事里徜徉，是梦的彼乡。[携带此道具，所获勇气增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 4724,
+    "category": "huanying",
+    "resource_id": 111,
+    "name": "真心绝对",
+    "description": "宝石打造的心，总那般牢固，跟随你的身后，让你把爱情稳稳抓住。",
+    "legacy_text": [
+      {
+        "name": "真心绝对[积分",
+        "description": "宝石打造的心，总那般牢固，跟随你的身后，让你把爱情稳稳抓住。[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 9021,
+    "category": "card",
+    "resource_id": 9021,
+    "name": "水晶戒指",
+    "description": "纯净的水晶代表我们的初恋。",
+    "legacy_text": [
+      {
+        "name": "水晶戒指",
+        "description": "纯净的水晶代表我们的初恋。亲密度加成1。"
+      }
+    ]
+  },
+  {
+    "item_id": 9022,
+    "category": "card",
+    "resource_id": 9022,
+    "name": "宝石戒指",
+    "description": "红色的宝石代表我们的热恋。",
+    "legacy_text": [
+      {
+        "name": "宝石戒指",
+        "description": "红色的宝石代表我们的热恋。亲密度加成2。"
+      }
+    ]
+  },
+  {
+    "item_id": 9023,
+    "category": "card",
+    "resource_id": 9023,
+    "name": "铂金戒指",
+    "description": "珍贵的铂金见证我们的爱情。",
+    "legacy_text": [
+      {
+        "name": "铂金戒指",
+        "description": "珍贵的铂金见证我们的爱情。亲密度加成3。"
+      }
+    ]
+  },
+  {
+    "item_id": 9024,
+    "category": "card",
+    "resource_id": 9024,
+    "name": "钻石戒指",
+    "description": "钻石恒久远，一颗永流传。",
+    "legacy_text": [
+      {
+        "name": "钻石戒指",
+        "description": "钻石恒久远，一颗永流传。亲密度加成4。"
+      }
+    ]
+  },
+  {
+    "item_id": 9025,
+    "category": "card",
+    "resource_id": 9025,
+    "name": "真爱戒指",
+    "description": "一颗永不褪色的心，一段永不褪色的情。",
+    "legacy_text": [
+      {
+        "name": "真爱戒指",
+        "description": "一颗永不褪色的心，一段永不褪色的情。亲密度加成5。"
+      }
+    ]
+  },
+  {
+    "item_id": 9026,
+    "category": "card",
+    "resource_id": 9026,
+    "name": "永恒爱神之戒",
+    "description": "我们接受爱神的祝福，让我成为你永恒的守护天使。",
+    "legacy_text": [
+      {
+        "name": "永恒爱神之戒",
+        "description": "我们接受爱神的祝福，让我成为你永恒的守护天使。亲密度加成10。"
+      }
+    ]
+  },
+  {
+    "item_id": 12125,
+    "category": "namecard",
+    "resource_id": 133,
+    "name": "一代宗师牌匾",
+    "description": "当你傲视群雄时，是否略有遗憾，当你仰慕英雄时，是否有所感慨？一代宗师牌匾让你誉满Q堂，风光无限。",
+    "legacy_text": [
+      {
+        "name": "一代宗师牌匾[积分",
+        "description": "当你傲视群雄时，是否略有遗憾，当你仰慕英雄时，是否有所感慨？一代宗师牌匾让你誉满Q堂，风光无限。[携带此道具，所获积分增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 12138,
+    "category": "namecard",
+    "resource_id": 147,
+    "name": "紫钻贵族名片",
+    "description": "荣耀的紫钻贵族专属名片，在众人的目光中熠熠生辉，身份和地位的象征！",
+    "legacy_text": [
+      {
+        "name": "紫钻贵族名片[积分",
+        "description": "荣耀的紫钻贵族专属名片，在众人的目光中熠熠生辉，身份和地位的象征！[携带此道具，所获积分增加2%。"
+      }
+    ]
+  },
+  {
+    "item_id": 12139,
+    "category": "namecard",
+    "resource_id": 148,
+    "name": "紫钻皇帝名片",
+    "description": "至高无上的紫钻皇帝专属名片，在众人的目光中熠熠生辉，身份和地位的象征！",
+    "legacy_text": [
+      {
+        "name": "紫钻皇帝名片[积分",
+        "description": "至高无上的紫钻皇帝专属名片，在众人的目光中熠熠生辉，身份和地位的象征！[携带此道具，所获积分增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 13027,
+    "category": "bomb",
+    "resource_id": 261,
+    "name": "结婚钻戒糖泡",
+    "description": "钻石恒久远，一颗永流传。Q糖订婚标志道具之一。",
+    "legacy_text": [
+      {
+        "name": "结婚钻戒糖泡[积分/勇气",
+        "description": "钻石恒久远，一颗永流传。Q糖订婚标志道具之一。[携带此道具，所获积分增加5%，所获勇气增加5%。"
+      }
+    ]
+  },
+  {
+    "item_id": 13028,
+    "category": "huanying",
+    "resource_id": 82,
+    "name": "紫钻幻影",
+    "description": "全是紫色的钻石环绕，你这个富翁让人瞠目结舌，想炫上一回吗？快来加入这特权一族吧！",
+    "legacy_text": [
+      {
+        "name": "紫钻幻影[积分",
+        "description": "全是紫色的钻石环绕，你这个富翁让人瞠目结舌，想炫上一回吗？快来加入这特权一族吧！[携带此道具，所获积分增加2%。"
+      }
+    ]
+  }
+]

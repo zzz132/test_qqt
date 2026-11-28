@@ -1,0 +1,23 @@
+{
+  "1": {"bomb_capacity": 2, "max_bomb_capacity": 6, "bomb_power": 2, "max_bomb_power": 8, "speed_rate": 4, "max_speed_rate": 7},
+  "2": {"bomb_capacity": 2, "max_bomb_capacity": 6, "bomb_power": 3, "max_bomb_power": 9, "speed_rate": 4, "max_speed_rate": 6},
+  "3": {"bomb_capacity": 1, "max_bomb_capacity": 5, "bomb_power": 2, "max_bomb_power": 9, "speed_rate": 5, "max_speed_rate": 7},
+  "4": {"bomb_capacity": 1, "max_bomb_capacity": 7, "bomb_power": 3, "max_bomb_power": 9, "speed_rate": 4, "max_speed_rate": 7},
+  "5": {"bomb_capacity": 2, "max_bomb_capacity": 7, "bomb_power": 3, "max_bomb_power": 8, "speed_rate": 3, "max_speed_rate": 7},
+  "6": {"bomb_capacity": 1, "max_bomb_capacity": 6, "bomb_power": 2, "max_bomb_power": 7, "speed_rate": 5, "max_speed_rate": 8},
+  "7": {"bomb_capacity": 1, "max_bomb_capacity": 8, "bomb_power": 3, "max_bomb_power": 9, "speed_rate": 3, "max_speed_rate": 8},
+  "8": {"bomb_capacity": 1, "max_bomb_capacity": 7, "bomb_power": 2, "max_bomb_power": 6, "speed_rate": 5, "max_speed_rate": 8},
+  "9": {"bomb_capacity": 2, "max_bomb_capacity": 6, "bomb_power": 3, "max_bomb_power": 7, "speed_rate": 5, "max_speed_rate": 8},
+  "10": {"bomb_capacity": 3, "max_bomb_capacity": 8, "bomb_power": 4, "max_bomb_power": 9, "speed_rate": 5, "max_speed_rate": 8},
+  "11": {"bomb_capacity": 3, "max_bomb_capacity": 8, "bomb_power": 4, "max_bomb_power": 9, "speed_rate": 5, "max_speed_rate": 8},
+  "13": {"bomb_capacity": 2, "max_bomb_capacity": 8, "bomb_power": 3, "max_bomb_power": 7, "speed_rate": 4, "max_speed_rate": 6},
+  "14": {"bomb_capacity": 1, "max_bomb_capacity": 7, "bomb_power": 2, "max_bomb_power": 6, "speed_rate": 5, "max_speed_rate": 8},
+  "15": {"bomb_capacity": 2, "max_bomb_capacity": 7, "bomb_power": 3, "max_bomb_power": 9, "speed_rate": 4, "max_speed_rate": 8},
+  "16": {"bomb_capacity": 1, "max_bomb_capacity": 8, "bomb_power": 3, "max_bomb_power": 9, "speed_rate": 4, "max_speed_rate": 8},
+  "18": {"bomb_capacity": 1, "max_bomb_capacity": 6, "bomb_power": 1, "max_bomb_power": 6, "speed_rate": 5, "max_speed_rate": 8},
+  "19": {"bomb_capacity": 2, "max_bomb_capacity": 8, "bomb_power": 1, "max_bomb_power": 6, "speed_rate": 4, "max_speed_rate": 7},
+  "20": {"bomb_capacity": 2, "max_bomb_capacity": 6, "bomb_power": 1, "max_bomb_power": 5, "speed_rate": 4, "max_speed_rate": 6},
+  "21": {"bomb_capacity": 2, "max_bomb_capacity": 8, "bomb_power": 1, "max_bomb_power": 5, "speed_rate": 3, "max_speed_rate": 6},
+  "22": {"bomb_capacity": 2, "max_bomb_capacity": 6, "bomb_power": 3, "max_bomb_power": 7, "speed_rate": 5, "max_speed_rate": 8},
+  "200": {"bomb_capacity": 2, "max_bomb_capacity": 6, "bomb_power": 2, "max_bomb_power": 8, "speed_rate": 4, "max_speed_rate": 7}
+}

@@ -1,0 +1,140 @@
+{
+  "version": 2,
+  "materials": [
+    {
+      "item_id": 20051,
+      "success_percent": 50,
+      "level_weights": {
+        "1": 1,
+        "2": 1
+      },
+      "color_weights": {
+        "red": 1,
+        "blue": 1
+      },
+      "black_percent": 2.5
+    },
+    {
+      "item_id": 20052,
+      "success_percent": 50,
+      "level_weights": {
+        "2": 1
+      },
+      "color_weights": {
+        "red": 1,
+        "green": 1
+      },
+      "black_percent": 5
+    },
+    {
+      "item_id": 20053,
+      "success_percent": 50,
+      "level_weights": {
+        "2": 1,
+        "3": 1
+      },
+      "color_weights": {
+        "blue": 1,
+        "green": 1
+      },
+      "black_percent": 7.5
+    },
+    {
+      "item_id": 20054,
+      "success_percent": 50,
+      "level_weights": {
+        "3": 1
+      },
+      "color_weights": {
+        "blue": 1,
+        "green": 1
+      },
+      "black_percent": 10
+    },
+    {
+      "item_id": 20055,
+      "success_percent": 50,
+      "level_weights": {
+        "3": 1,
+        "4": 1
+      },
+      "color_weights": {
+        "red": 1,
+        "green": 1
+      },
+      "black_percent": 12.5
+    },
+    {
+      "item_id": 20056,
+      "success_percent": 50,
+      "level_weights": {
+        "4": 1
+      },
+      "color_weights": {
+        "red": 1,
+        "blue": 1
+      },
+      "black_percent": 15
+    },
+    {
+      "item_id": 20057,
+      "success_percent": 50,
+      "level_weights": {
+        "5": 1
+      },
+      "color_weights": {
+        "purple": 1
+      },
+      "black_percent": 17.5
+    },
+    {
+      "item_id": 20065,
+      "success_percent": 100,
+      "level_weights": {
+        "5": 1
+      },
+      "color_weights": {
+        "blue": 8,
+        "red": 8,
+        "green": 8,
+        "purple": 10,
+        "orange": 8,
+        "yellow": 8,
+        "pink": 6,
+        "cyan": 8,
+        "gold": 10,
+        "silver": 6,
+        "gray": 6,
+        "brown": 6,
+        "magenta": 10,
+        "olive": 6,
+        "teal": 6,
+        "navy": 6,
+        "maroon": 6,
+        "lime": 6,
+        "amethyst": 5,
+        "ruby": 8,
+        "sapphire": 8,
+        "emerald": 8,
+        "topaz": 5,
+        "opal": 5,
+        "garnet": 5,
+        "aquamarine": 5,
+        "turquoise": 5,
+        "jade": 5,
+        "pearl": 5,
+        "bronze": 5,
+        "copper": 5,
+        "ivory": 5,
+        "lavender": 5,
+        "mint": 5,
+        "peach": 5,
+        "rose": 5,
+        "indigo": 5,
+        "salmon": 5,
+        "rainbow": 7
+      },
+      "black_percent": 0
+    }
+  ]
+}

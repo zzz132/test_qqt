@@ -1,0 +1,51 @@
+﻿<Window x:Class="QQTang.ClientLauncher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="堂屿旧梦 v1.411" Width="800" Height="600" MinWidth="800" MinHeight="600" MaxWidth="800" MaxHeight="600"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="NoResize"
+        AllowsTransparency="True" Background="Transparent" FontFamily="Microsoft YaHei UI" FontSize="14"
+        TextOptions.TextFormattingMode="Display">
+    <Grid x:Name="RootGrid" MouseLeftButtonDown="RootGrid_MouseLeftButtonDown">
+        <Image Source="Assets/client-background.png" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+        <Canvas>
+            <Image Canvas.Left="465" Canvas.Top="34" Width="300" Height="224" Source="Assets/client-brand.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+            <Border Canvas.Left="574" Canvas.Top="208" Width="91" Height="23" CornerRadius="4" BorderBrush="#08ADFA" BorderThickness="1.2">
+                <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#095BD6" Offset="0" /><GradientStop Color="#0036AC" Offset="1" /></LinearGradientBrush></Border.Background>
+                <TextBlock Text="怀旧服1.411" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#FFDA24" FontSize="14" FontWeight="Black"><TextBlock.Effect><DropShadowEffect Color="#591400" BlurRadius="1.5" ShadowDepth="1" /></TextBlock.Effect></TextBlock>
+            </Border>
+            <Border Canvas.Left="459" Canvas.Top="268" Width="314" Height="267" CornerRadius="19" Background="#FFFCF3" BorderBrush="White" BorderThickness="2" />
+            <TextBlock x:Name="StatusText" Canvas.Left="479" Canvas.Top="282" Width="274" Height="30" Text="欢迎回来" Foreground="#347FA7" FontSize="12" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock Canvas.Left="479" Canvas.Top="322" Text="账号" Foreground="#347FA7" FontWeight="Bold" />
+            <Border Canvas.Left="558" Canvas.Top="310" Width="191" Height="38" CornerRadius="10" Background="#F6FCFF" BorderBrush="#ACD9E7" BorderThickness="1.5">
+                <TextBox x:Name="AccountText" MaxLength="10" BorderThickness="0" Background="Transparent" Foreground="#25688F" FontSize="14" VerticalContentAlignment="Center" Padding="9,0" />
+            </Border>
+            <TextBlock Canvas.Left="479" Canvas.Top="371" Text="密码" Foreground="#347FA7" FontWeight="Bold" />
+            <Border Canvas.Left="558" Canvas.Top="359" Width="191" Height="38" CornerRadius="10" Background="#F6FCFF" BorderBrush="#ACD9E7" BorderThickness="1.5">
+                <PasswordBox x:Name="PasswordInput" MaxLength="16" BorderThickness="0" Background="Transparent" Foreground="#25688F" FontSize="14" VerticalContentAlignment="Center" Padding="9,0" />
+            </Border>
+            <CheckBox x:Name="ShowFPSCheck" IsChecked="True" Canvas.Left="479" Canvas.Top="412" Content="显示 FPS" Foreground="#50839C" FontSize="12" />
+            <Button x:Name="RegisterButton" Canvas.Left="471" Canvas.Top="436" Width="76" Height="35" Content="注册" Style="{StaticResource RoundButton}" Background="#E9F8FC" Foreground="#347FA7" FontWeight="Bold" FontSize="14" Click="RegisterButton_Click" />
+            <Button x:Name="LoginButton" Canvas.Left="566" Canvas.Top="436" Width="98" Height="35" Content="登录" Style="{StaticResource RoundButton}" Background="#FFDB70" Foreground="#875B28" FontWeight="Bold" FontSize="14" IsDefault="True" Click="LoginButton_Click" />
+            <Button Canvas.Left="680" Canvas.Top="436" Width="78" Height="35" Content="离开" Style="{StaticResource RoundButton}" Background="#E9F8FC" Foreground="#347FA7" FontWeight="Bold" FontSize="14" Click="CloseButton_Click" />
+            <Border Canvas.Left="479" Canvas.Top="486" Width="275" Height="1" Background="#E6D9B8" />
+            <TextBlock Canvas.Left="479" Canvas.Top="505" Text="帧率" Foreground="#347FA7" FontSize="12" />
+            <StackPanel Canvas.Left="511" Canvas.Top="502" Orientation="Horizontal">
+                <RadioButton x:Name="FPS64" Content="64" Tag="64" Width="60" Foreground="#347FA7" FontSize="12" />
+                <RadioButton x:Name="FPS128" Content="128" Tag="128" IsChecked="True" Width="60" Foreground="#347FA7" FontSize="12" />
+                <RadioButton x:Name="FPS256" Content="256" Tag="256" Width="65" Foreground="#347FA7" FontSize="12" />
+                <RadioButton x:Name="FPS512" Content="512" Tag="512" Width="65" Foreground="#347FA7" FontSize="12" />
+            </StackPanel>
+            <TextBlock x:Name="VersionText" Canvas.Left="459" Canvas.Top="545" Width="314" TextAlignment="Center" Foreground="#347FA7" FontSize="10" FontWeight="SemiBold" />
+            <TextBlock Canvas.Left="459" Canvas.Top="566" Width="314" TextAlignment="Center" Text="适度游戏，快乐相伴。" Foreground="#347FA7" FontSize="12" FontWeight="Bold" />
+        </Canvas>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,10,12,0">
+            <Button Content="−" Style="{StaticResource CircleButton}" Background="#168FD0" Click="MinimizeButton_Click" />
+            <Button Content="×" Style="{StaticResource CircleButton}" Background="#F3A51B" Margin="7,0,0,0" Click="CloseButton_Click" />
+        </StackPanel>
+        <Border x:Name="BusyOverlay" Background="#66FFFFFF" Visibility="Collapsed">
+            <Border Background="#E8126FA8" CornerRadius="10" Padding="20,12" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock x:Name="BusyText" Text="正在验证账号并进入大厅……" Foreground="White" FontWeight="Bold" />
+            </Border>
+        </Border>
+    </Grid>
+</Window>

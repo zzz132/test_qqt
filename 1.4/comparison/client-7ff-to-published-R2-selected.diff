@@ -1,0 +1,846 @@
+diff --git a/cmd/qqt-login-immediate/authenticated_order.go b/cmd/qqt-login-immediate/authenticated_order.go
+index 0b9d89a2..7d27a69f 100644
+--- a/cmd/qqt-login-immediate/authenticated_order.go
++++ b/cmd/qqt-login-immediate/authenticated_order.go
+@@ -49,6 +49,9 @@ func authenticateAndInstallLocalAccount(address string, credential winlaunch.Loc
+ 			installErr = opts[0].install(credential.UIN, profile.sessionKey, profile.ShopAuthServerTime)
+ 		}
+ 	}
++	if installErr == nil && len(opts) != 0 && opts[0].confirm != nil {
++		installErr = opts[0].confirm(credential.UIN, profile.sessionKey)
++	}
+ 	// The installer owns/clears its separate QSA1 encoding. Clear this derived
+ 	// key before publishing the successful local gate or reporting an error.
+ 	clear(profile.sessionKey)
+diff --git a/cmd/qqt-login-immediate/disconnect_decision.go b/cmd/qqt-login-immediate/disconnect_decision.go
+new file mode 100644
+index 00000000..f6be139b
+--- /dev/null
++++ b/cmd/qqt-login-immediate/disconnect_decision.go
+@@ -0,0 +1,57 @@
++package main
++
++import (
++	"qqtang/internal/disconnectconfirm"
++	"time"
++)
++
++// A local transport event only starts confirmation. This state owns the one
++// automatic window transition, which is exclusively a verified Closed reply.
++type disconnectDecision struct {
++	challenge   [16]byte
++	pending     uint32
++	closedShown bool
++	resolved    bool
++	failures    uint
++	next        time.Time
++}
++
++func (d *disconnectDecision) refresh(challenge [16]byte, pending uint32) {
++	if challenge != d.challenge {
++		*d = disconnectDecision{challenge: challenge, pending: pending}
++		return
++	}
++	if pending != d.pending {
++		d.pending = pending
++		d.resolved = false
++		d.failures = 0
++		d.next = time.Time{}
++	}
++}
++func (d *disconnectDecision) due(now time.Time, manual bool) bool {
++	return manual || (!d.resolved && !now.Before(d.next))
++}
++func (d *disconnectDecision) accept(state byte, now time.Time) bool {
++	switch state {
++	case disconnectconfirm.Alive:
++		d.resolved = true
++		d.failures = 0
++		return false
++	case disconnectconfirm.Closed:
++		d.resolved = true
++		if !d.closedShown {
++			d.closedShown = true
++			return true
++		}
++		return false
++	default:
++		if d.failures < 4 {
++			d.failures++
++		}
++		d.next = now.Add(time.Second * time.Duration(2<<d.failures))
++		return false
++	}
++}
++func sameDisconnectScope(a, b disconnectMailbox) bool {
++	return a.UIN == b.UIN && a.Challenge == b.Challenge && a.Arm == b.Arm && a.Pending == b.Pending
++}
+diff --git a/cmd/qqt-login-immediate/disconnect_decision_test.go b/cmd/qqt-login-immediate/disconnect_decision_test.go
+new file mode 100644
+index 00000000..0932a70a
+--- /dev/null
++++ b/cmd/qqt-login-immediate/disconnect_decision_test.go
+@@ -0,0 +1,26 @@
++//go:build windows
++package main
++import("testing";"time";"qqtang/internal/disconnectconfirm")
++func TestDisconnectAutomaticWindowRequiresCurrentConfirmedClosed(t *testing.T){
++ now:=time.Now();challenge:=[16]byte{1};d:=disconnectDecision{};d.refresh(challenge,1)
++ shown:=0;render:=func(state byte){if d.accept(state,now){shown++}}
++ render(disconnectconfirm.Unknown);render(disconnectconfirm.Unknown)
++ if shown!=0{t.Fatal("unknown opened window")}
++ if d.due(now.Add(time.Second),false){t.Fatal("unknown was not backed off")}
++ if !d.due(now,true){t.Fatal("manual retry unavailable")}
++ render(disconnectconfirm.Alive)
++ if shown!=0||d.due(now.Add(time.Hour),false){t.Fatal("alive opened/repolled resolved notification")}
++ d.refresh(challenge,2);render(disconnectconfirm.Closed)
++ if shown!=1{t.Fatal("confirmed closed did not open exactly once")}
++ render(disconnectconfirm.Closed);d.refresh(challenge,3);render(disconnectconfirm.Closed)
++ if shown!=1{t.Fatal("duplicate closed reopened window")}
++ old:=disconnectMailbox{UIN:10001,Challenge:challenge,Pending:3,Arm:"old signed arm"}
++ current:=old;current.Challenge=[16]byte{2}
++ if sameDisconnectScope(old,current){t.Fatal("old query survived new entry")}
++ current=old;current.Arm="new signed arm";if sameDisconnectScope(old,current){t.Fatal("old query survived arm replacement")}
++ current=old;current.Pending++;if sameDisconnectScope(old,current){t.Fatal("old query survived pending replacement")}
++ current=old;current.UIN=0;if sameDisconnectScope(old,current){t.Fatal("old query survived explicit logout")}
++ if shown!=1{t.Fatal("stale replies opened window")}
++ d.refresh([16]byte{2},1);render(disconnectconfirm.Closed)
++ if shown!=2{t.Fatal("new confirmed generation could not show")}
++}
+diff --git a/cmd/qqt-login-immediate/disconnect_monitor_windows.go b/cmd/qqt-login-immediate/disconnect_monitor_windows.go
+new file mode 100644
+index 00000000..be5a7ee5
+--- /dev/null
++++ b/cmd/qqt-login-immediate/disconnect_monitor_windows.go
+@@ -0,0 +1,395 @@
++//go:build windows
++
++package main
++
++import (
++	"context"
++	"crypto/rand"
++	"encoding/binary"
++	"fmt"
++	"golang.org/x/sys/windows"
++	"io"
++	"net"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"qqtang/internal/accountauth"
++	"qqtang/internal/disconnectconfirm"
++	"runtime"
++	"strings"
++	"sync"
++	"sync/atomic"
++	"time"
++	"unsafe"
++)
++
++// This mailbox contains no credential. Its contents are untrusted until the
++// challenge, password identity, generation, expiry and server MAC all match.
++type disconnectMailbox struct {
++	Challenge             [16]byte
++	UIN, Pending, Section uint32
++	Arm                   string
++}
++
++func readDisconnectMailbox(pid uint32) (out disconnectMailbox, ok bool) {
++	name, _ := windows.UTF16PtrFromString(fmt.Sprintf("Local\\QQTang.Disconnect.v1.%d", pid))
++	h, _, _ := dcKernel.NewProc("OpenFileMappingW").Call(4, 0, uintptr(unsafe.Pointer(name)))
++	if h == 0 {
++		return
++	}
++	defer windows.CloseHandle(windows.Handle(h))
++	p, _, _ := dcKernel.NewProc("MapViewOfFile").Call(h, 4, 0, 0, 560)
++	if p == 0 {
++		return
++	}
++	defer dcKernel.NewProc("UnmapViewOfFile").Call(p)
++	live := unsafe.Slice((*byte)(unsafe.Pointer(p)), 560)
++	first := atomic.LoadUint32((*uint32)(unsafe.Pointer(p + 8)))
++	if first&1 != 0 {
++		return
++	}
++	b := append([]byte(nil), live...)
++	if first != atomic.LoadUint32((*uint32)(unsafe.Pointer(p+8))) || binary.LittleEndian.Uint32(b[8:]) != first || binary.LittleEndian.Uint32(b) != 0x31434451 || binary.LittleEndian.Uint32(b[4:]) != 1 {
++		return
++	}
++	n := binary.LittleEndian.Uint32(b[32:])
++	if n > 500 {
++		return
++	}
++	out.UIN = binary.LittleEndian.Uint32(b[12:])
++	copy(out.Challenge[:], b[16:32])
++	out.Arm = string(b[36 : 36+n])
++	out.Pending = binary.LittleEndian.Uint32(b[548:])
++	out.Section = binary.LittleEndian.Uint32(b[552:])
++	return out, true
++}
++func queryDisconnect(ctx context.Context, address string, key []byte, a disconnectconfirm.Arm) (byte, error) {
++	r := disconnectconfirm.Request{UIN: a.UIN, Identity: a.Identity, Generation: a.Generation}
++	if _, err := rand.Read(r.Nonce[:]); err != nil {
++		return 0, err
++	}
++	packet, err := disconnectconfirm.EncodeRequest(key, r)
++	if err != nil {
++		return 0, err
++	}
++	c, err := (&net.Dialer{Timeout: 3 * time.Second}).DialContext(ctx, "tcp", address)
++	if err != nil {
++		return 0, err
++	}
++	defer c.Close()
++	_ = c.SetDeadline(time.Now().Add(4 * time.Second))
++	if _, err = c.Write(packet); err != nil {
++		return 0, err
++	}
++	reply := make([]byte, disconnectconfirm.ResponseSize)
++	if _, err = io.ReadFull(c, reply); err != nil {
++		return 0, err
++	}
++	response, err := disconnectconfirm.DecodeResponse(key, reply, r)
++	if err != nil {
++		return 0, err
++	}
++	if response.ServerTime <= 0 || time.Now().Unix() >= a.Expires {
++		return 0, fmt.Errorf("expired confirmation")
++	}
++	return response.State, nil
++}
++
++var dcUser = windows.NewLazySystemDLL("user32.dll")
++var dcKernel = windows.NewLazySystemDLL("kernel32.dll")
++
++type dcPoint struct{ X, Y int32 }
++type dcMessage struct {
++	Window         uintptr
++	Message        uint32
++	WParam, LParam uintptr
++	Time           uint32
++	Point          dcPoint
++	Private        uint32
++}
++type dcClass struct {
++	Size, Style                        uint32
++	Proc                               uintptr
++	ClassExtra, WindowExtra            int32
++	Instance, Icon, Cursor, Background uintptr
++	Menu, Name                         *uint16
++	SmallIcon                          uintptr
++}
++type dcUI struct {
++	mu           sync.Mutex
++	hwnd, label  uintptr
++	text         string
++	retry        chan struct{}
++	closeGame    func(bool)
++	callback     uintptr
++	showOnCreate bool
++}
++
++func dcString(s string) *uint16 { p, _ := windows.UTF16PtrFromString(s); return p }
++func (a *dcUI) setStatus(text string) {
++	a.mu.Lock()
++	a.text = text
++	hwnd := a.hwnd
++	a.mu.Unlock()
++	if hwnd != 0 {
++		dcUser.NewProc("PostMessageW").Call(hwnd, 0x8001, 0, 0)
++	}
++}
++func (a *dcUI) showConfirmed(text string) {
++	a.setStatus(text)
++	a.mu.Lock()
++	a.showOnCreate = true
++	hwnd := a.hwnd
++	a.mu.Unlock()
++	if hwnd != 0 {
++		dcUser.NewProc("ShowWindow").Call(hwnd, 4)
++	}
++}
++func (a *dcUI) clearStatus() {
++	a.setStatus("")
++	a.mu.Lock()
++	a.showOnCreate = false
++	hwnd := a.hwnd
++	a.mu.Unlock()
++	if hwnd != 0 {
++		dcUser.NewProc("ShowWindow").Call(hwnd, 0)
++	}
++}
++func (a *dcUI) run(ctx context.Context) {
++	runtime.LockOSThread()
++	defer runtime.UnlockOSThread()
++	a.callback = windows.NewCallback(func(hwnd uintptr, msg uint32, w, l uintptr) uintptr {
++		switch msg {
++		case 0x8001:
++			a.mu.Lock()
++			text := a.text
++			label := a.label
++			a.mu.Unlock()
++			if label != 0 {
++				dcUser.NewProc("SetWindowTextW").Call(label, uintptr(unsafe.Pointer(dcString(text))))
++			}
++			return 0
++		case 0x8003:
++			if l == 0x202 || l == 0x205 {
++				dcUser.NewProc("ShowWindow").Call(hwnd, 5)
++			}
++			return 0
++		case 0x111:
++			switch w & 0xffff {
++			case 1:
++				select {
++				case a.retry <- struct{}{}:
++				default:
++				}
++			case 2:
++				go a.closeGame(true)
++			case 3:
++				go a.closeGame(false)
++			}
++			return 0
++		case 0x10:
++			dcUser.NewProc("ShowWindow").Call(hwnd, 0)
++			return 0
++		case 0x8002:
++			dcUser.NewProc("DestroyWindow").Call(hwnd)
++			return 0
++		case 2:
++			dcTray(hwnd, false)
++			dcUser.NewProc("PostQuitMessage").Call(0)
++			return 0
++		}
++		r, _, _ := dcUser.NewProc("DefWindowProcW").Call(hwnd, uintptr(msg), w, l)
++		return r
++	})
++	instance, _, _ := dcKernel.NewProc("GetModuleHandleW").Call(0)
++	className := dcString(fmt.Sprintf("QQTangDisconnectConfirmation%d", os.Getpid()))
++	cls := dcClass{Size: uint32(unsafe.Sizeof(dcClass{})), Proc: a.callback, Instance: instance, Background: 6, Name: className}
++	atom, _, _ := dcUser.NewProc("RegisterClassExW").Call(uintptr(unsafe.Pointer(&cls)))
++	if atom == 0 {
++		return
++	}
++	hwnd, _, _ := dcUser.NewProc("CreateWindowExW").Call(0, uintptr(unsafe.Pointer(className)), uintptr(unsafe.Pointer(dcString("QQ堂启动器 · 连接确认"))), 0x00ca0000, 100, 100, 560, 205, 0, 0, instance, 0)
++	if hwnd == 0 {
++		return
++	}
++	create := func(class, text string, x, y, w, h, id uintptr) uintptr {
++		r, _, _ := dcUser.NewProc("CreateWindowExW").Call(0, uintptr(unsafe.Pointer(dcString(class))), uintptr(unsafe.Pointer(dcString(text))), 0x50000000, x, y, w, h, hwnd, id, instance, 0)
++		return r
++	}
++	label := create("STATIC", "", 20, 18, 510, 65, 0)
++	create("BUTTON", "再次确认", 20, 105, 130, 32, 1)
++	create("BUTTON", "重新登录", 175, 105, 130, 32, 2)
++	create("BUTTON", "退出游戏", 330, 105, 130, 32, 3)
++	a.mu.Lock()
++	a.hwnd = hwnd
++	a.label = label
++	initialText := a.text
++	show := a.showOnCreate
++	a.mu.Unlock()
++	a.setStatus(initialText)
++	dcTray(hwnd, true)
++	if show {
++		dcUser.NewProc("ShowWindow").Call(hwnd, 4)
++	}
++	go func() { <-ctx.Done(); dcUser.NewProc("PostMessageW").Call(hwnd, 0x8002, 0, 0) }()
++	var m dcMessage
++	for {
++		r, _, _ := dcUser.NewProc("GetMessageW").Call(uintptr(unsafe.Pointer(&m)), 0, 0, 0)
++		if int32(r) <= 0 {
++			break
++		}
++		dcUser.NewProc("TranslateMessage").Call(uintptr(unsafe.Pointer(&m)))
++		dcUser.NewProc("DispatchMessageW").Call(uintptr(unsafe.Pointer(&m)))
++	}
++	a.mu.Lock()
++	a.hwnd = 0
++	a.label = 0
++	a.mu.Unlock()
++}
++
++// Only a handle to the launcher-owned Client.exe is used. Reconnect never
++// authenticates again silently: it closes normally, waits, and opens login.
++func startDisconnectMonitor(ctx context.Context, pid, uin uint32, address string, master []byte) error {
++	key, err := disconnectconfirm.DeriveKey(master)
++	if err != nil {
++		return err
++	}
++	identity, err := accountauth.AdventureSessionID(master)
++	if err != nil {
++		clear(key)
++		return err
++	}
++	process, err := windows.OpenProcess(windows.SYNCHRONIZE|windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
++	if err != nil {
++		clear(key)
++		return err
++	}
++	exe, err := os.Executable()
++	if err != nil {
++		windows.CloseHandle(process)
++		clear(key)
++		return err
++	}
++	root := filepath.Dir(filepath.Dir(filepath.Dir(exe)))
++	var image [32768]uint16
++	n := uint32(len(image))
++	if windows.QueryFullProcessImageName(process, 0, &image[0], &n) != nil || !strings.EqualFold(filepath.Clean(windows.UTF16ToString(image[:n])), filepath.Join(root, "runtime", "client-patched", "Client.exe")) {
++		windows.CloseHandle(process)
++		clear(key)
++		return fmt.Errorf("confirmation target is not this installed client")
++	}
++	var closeMu sync.Mutex
++	processClosed := false
++	ui := &dcUI{retry: make(chan struct{}, 1)}
++	ui.closeGame = func(reconnect bool) {
++		closeMu.Lock()
++		defer closeMu.Unlock()
++		if processClosed {
++			return
++		}
++		if state, _ := windows.WaitForSingleObject(process, 0); state != uint32(windows.WAIT_TIMEOUT) {
++			return
++		}
++		callback := windows.NewCallback(func(hwnd, l uintptr) uintptr {
++			var owner uint32
++			dcUser.NewProc("GetWindowThreadProcessId").Call(hwnd, uintptr(unsafe.Pointer(&owner)))
++			if owner == pid {
++				dcUser.NewProc("PostMessageW").Call(hwnd, 0x10, 0, 0)
++			}
++			return 1
++		})
++		dcUser.NewProc("EnumWindows").Call(callback, 0)
++		if state, _ := windows.WaitForSingleObject(process, 10000); state != windows.WAIT_OBJECT_0 {
++			ui.setStatus("游戏尚未完成退出，请先在游戏中主动退出。")
++			return
++		}
++		if reconnect {
++			_ = exec.Command(filepath.Join(root, "QQTang-Client.exe")).Start()
++		}
++	}
++	monitorContext, stopMonitor := context.WithCancel(ctx)
++	go ui.run(monitorContext)
++	go func() {
++		defer clear(key)
++		defer stopMonitor()
++		defer func() { closeMu.Lock(); processClosed = true; windows.CloseHandle(process); closeMu.Unlock() }()
++		decision := disconnectDecision{}
++		tick := time.NewTicker(2 * time.Second)
++		defer tick.Stop()
++		for {
++			manual := false
++			select {
++			case <-ctx.Done():
++				return
++			case <-tick.C:
++			case <-ui.retry:
++				manual = true
++			}
++			if state, _ := windows.WaitForSingleObject(process, 0); state != uint32(windows.WAIT_TIMEOUT) {
++				return
++			}
++			m, ok := readDisconnectMailbox(pid)
++			if ok && (m.UIN != uin || m.Pending == 0) {
++				ui.clearStatus()
++			}
++			if !ok || m.UIN != uin || m.Pending == 0 {
++				continue
++			}
++			decision.refresh(m.Challenge, m.Pending)
++			if !decision.due(time.Now(), manual) {
++				continue
++			}
++			// A replacement arm/challenge arriving during I/O invalidates that result.
++			arm, err := disconnectconfirm.ParseArm(key, m.Arm)
++			state := byte(disconnectconfirm.Unknown)
++			if err == nil && arm.UIN == uin && arm.Identity == identity && arm.Challenge == m.Challenge && arm.Expires > time.Now().Unix() && arm.Expires <= time.Now().Unix()+86400 {
++				state, _ = queryDisconnect(ctx, address, key, arm)
++			}
++			latest, ok := readDisconnectMailbox(pid)
++			if !ok || !sameDisconnectScope(m, latest) {
++				continue
++			}
++			autoShow := decision.accept(state, time.Now())
++			switch state {
++			case disconnectconfirm.Alive:
++				ui.clearStatus()
++			case disconnectconfirm.Closed:
++				if autoShow {
++					ui.showConfirmed("服务器已确认本次小区连接结束。\r\n可以重新登录，或退出游戏。")
++				}
++			default:
++				ui.setStatus("正在等待服务器确认连接状态，尚未判定掉线。\r\n可以继续等待、再次确认，或主动重新登录/退出。")
++			}
++		}
++	}()
++	return nil
++}
++
++type dcTrayData struct {
++	Size               uint32
++	Window             uintptr
++	ID, Flags, Message uint32
++	Icon               uintptr
++	Tip                [128]uint16
++	State, Mask        uint32
++	Info               [256]uint16
++	Version            uint32
++	Title              [64]uint16
++	InfoFlags          uint32
++	Guid               [16]byte
++	BalloonIcon        uintptr
++}
++
++func dcTray(hwnd uintptr, add bool) {
++	d := dcTrayData{Size: uint32(unsafe.Sizeof(dcTrayData{})), Window: hwnd, ID: 1}
++	op := uintptr(2)
++	if add {
++		op = 0
++		d.Flags = 7
++		d.Message = 0x8003
++		d.Icon, _, _ = dcUser.NewProc("LoadIconW").Call(0, 32512)
++		tip, _ := windows.UTF16FromString("QQ堂连接确认（点击查看）")
++		copy(d.Tip[:], tip)
++	}
++	windows.NewLazySystemDLL("shell32.dll").NewProc("Shell_NotifyIconW").Call(op, uintptr(unsafe.Pointer(&d)))
++}
+diff --git a/cmd/qqt-login-immediate/disconnect_monitor_windows_test.go b/cmd/qqt-login-immediate/disconnect_monitor_windows_test.go
+new file mode 100644
+index 00000000..f8764907
+--- /dev/null
++++ b/cmd/qqt-login-immediate/disconnect_monitor_windows_test.go
+@@ -0,0 +1,102 @@
++//go:build windows
++
++package main
++
++import (
++	"bytes"
++	"context"
++	"io"
++	"net"
++	"qqtang/internal/disconnectconfirm"
++	"testing"
++	"time"
++)
++
++func TestDisconnectDecisionUsesAuthenticatedCurrentQuery(t *testing.T) {
++	key := bytes.Repeat([]byte{7}, 32)
++	arm := disconnectconfirm.Arm{UIN: 10001, Identity: [16]byte{1}, Generation: [16]byte{2}, Expires: time.Now().Unix() + 3600}
++	for _, test := range []struct {
++		name                       string
++		state                      byte
++		badNonce, badMAC, truncate bool
++		wantError                  bool
++	}{
++		{name: "alive", state: disconnectconfirm.Alive}, {name: "closed", state: disconnectconfirm.Closed}, {name: "unknown"},
++		{name: "old query nonce", state: disconnectconfirm.Closed, badNonce: true, wantError: true},
++		{name: "forged closed", state: disconnectconfirm.Closed, badMAC: true, wantError: true},
++		{name: "transport closes without decision", truncate: true, wantError: true},
++	} {
++		t.Run(test.name, func(t *testing.T) {
++			listener, err := net.Listen("tcp", "127.0.0.1:0")
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer listener.Close()
++			done := make(chan error, 1)
++			go func() {
++				c, e := listener.Accept()
++				if e != nil {
++					done <- e
++					return
++				}
++				defer c.Close()
++				b := make([]byte, disconnectconfirm.RequestSize)
++				_, e = io.ReadFull(c, b)
++				if e != nil {
++					done <- e
++					return
++				}
++				request, e := disconnectconfirm.ParseRequest(b)
++				if e != nil || !disconnectconfirm.VerifyRequest(key, b) {
++					done <- io.ErrUnexpectedEOF
++					return
++				}
++				response := disconnectconfirm.Response{Identity: request.Identity, Generation: request.Generation, Nonce: request.Nonce, State: test.state, ServerTime: time.Now().Unix()}
++				if test.badNonce {
++					response.Nonce[0] ^= 1
++				}
++				wire, e := disconnectconfirm.EncodeResponse(key, response)
++				if e != nil {
++					done <- e
++					return
++				}
++				if test.badMAC {
++					wire[len(wire)-1] ^= 1
++				}
++				if test.truncate {
++					wire = wire[:13]
++				}
++				_, e = c.Write(wire)
++				done <- e
++			}()
++			state, err := queryDisconnect(context.Background(), listener.Addr().String(), key, arm)
++			if (err != nil) != test.wantError {
++				t.Fatalf("error=%v wantError=%v", err, test.wantError)
++			}
++			if err == nil && state != test.state {
++				t.Fatalf("state=%d want%d", state, test.state)
++			}
++			if e := <-done; e != nil {
++				t.Fatal(e)
++			}
++		})
++	}
++}
++
++func TestDisconnectUIUnknownIsHiddenUntilConfirmed(t *testing.T) {
++ ctx,cancel:=context.WithCancel(context.Background())
++ ui:=&dcUI{retry:make(chan struct{},1),closeGame:func(bool){}}
++ done:=make(chan struct{});go func(){ui.run(ctx);close(done)}()
++ defer func(){cancel();select{case<-done:case<-time.After(3*time.Second):t.Error("confirmation UI did not close")}}()
++ var hwnd uintptr
++ deadline:=time.Now().Add(3*time.Second)
++ for hwnd==0&&time.Now().Before(deadline){ui.mu.Lock();hwnd=ui.hwnd;ui.mu.Unlock();if hwnd==0{time.Sleep(10*time.Millisecond)}}
++ if hwnd==0{t.Fatal("actual confirmation window did not initialize")}
++ visible:=func()bool{v,_,_:=dcUser.NewProc("IsWindowVisible").Call(hwnd);return v!=0}
++ ui.setStatus("等待服务端确认")
++ if visible(){t.Fatal("unknown automatically displayed a window")}
++ ui.clearStatus();if visible(){t.Fatal("alive displayed window")}
++ ui.showConfirmed("服务器已确认测试连接结束")
++ if !visible(){t.Fatal("confirmed closed window is not visible")}
++ ui.clearStatus();if visible(){t.Fatal("resolved window did not hide")}
++}
+diff --git a/cmd/qqt-login-immediate/main.go b/cmd/qqt-login-immediate/main.go
+index 74934290..6a82d15b 100644
+--- a/cmd/qqt-login-immediate/main.go
++++ b/cmd/qqt-login-immediate/main.go
+@@ -219,6 +219,8 @@ func run(config options) (result immediateLoginResult, runErr error) {
+ 	}
+ 	defer observer.Close()
+ 	authDeadline := time.Now().Add(config.clickTimeout)
++	confirmationContext, stopConfirmation := context.WithCancel(context.Background())
++	defer stopConfirmation()
+ 	var authenticatedProfile installedAuthenticatedAccount
+ 	for !result.Authenticated {
+ 		remaining := time.Until(authDeadline)
+@@ -239,7 +241,9 @@ func run(config options) (result immediateLoginResult, runErr error) {
+ 					return err
+ 				}
+ 				return winlaunch.InstallAdventureSession(config.pid, uin, key, config.attachTimeout)
+-			}, shopOptions{content: config.contentVersion, minimum: config.minShop, install: func(uin uint32, key []byte, t int64) error {
++			}, shopOptions{content: config.contentVersion, minimum: config.minShop, confirm: func(uin uint32, key []byte) error {
++				return startDisconnectMonitor(confirmationContext, config.pid, uin, config.authAddress, key)
++			}, install: func(uin uint32, key []byte, t int64) error {
+ 				return shopInstaller.Install(uin, key, t, config.attachTimeout)
+ 			}})
+ 		var activationErr *adventureActivationError
+@@ -584,6 +588,7 @@ type shopOptions struct {
+ 	content string
+ 	minimum uint
+ 	install func(uint32, []byte, int64) error
++	confirm func(uint32, []byte) error
+ }
+ 
+ func probeShopVersion(address string) (uint32, error) {
+diff --git a/native/qqt-features-adapted/features.cpp b/native/qqt-features-adapted/features.cpp
+index ef5e98b6..d505e406 100644
+--- a/native/qqt-features-adapted/features.cpp
++++ b/native/qqt-features-adapted/features.cpp
+@@ -6342,7 +6342,18 @@ static PyObject* competitiveContactState(PyObject*,PyObject*) {
+         int(QqtCompetitiveContacts::encounter.role),int(qqt_competitive_boss_contact::diagnostics().calls),int(QqtCompetitiveContacts::pickupChecks),
+         int(notices),int(dispatches),int(preserved));
+ }
++static PyObject* disconnectBegin(PyObject*, PyObject* args) {
++    unsigned long uin=0;if(!parse(args,"k",&uin))return nullptr;
++    return integer(supported && QqtDisconnectConfirmation::Begin(static_cast<uint32_t>(uin)));
++}
++static PyObject* disconnectCancel(PyObject*, PyObject*) { QqtDisconnectConfirmation::Cancel();return integer(1); }
++static PyObject* disconnectReady(PyObject*, PyObject*) {
++    const auto command=QqtDisconnectConfirmation::Ready();return buildValue("s",command.c_str());
++}
+ static PyMethodDef methods[] = {
++    {"disconnect_cancel",disconnectCancel,1,"Cancel confirmation before explicit section logout."},
++    {"disconnect_begin",disconnectBegin,1,"Start a new local section confirmation challenge."},
++    {"disconnect_ready",disconnectReady,1,"Poll the authenticated section registration command."},
+     {"competitive_contacts_state", competitiveContactState, 1, "Read current competitive Boss contact and stationary pickup counters."},
+     {"inventory_ids", inventoryIDs, 1, "Use uint16 IDs for acknowledged inventory lookups"},
+     {"practice_mp4_start", practiceMp4StartPy, 1, "Start a local 60 fps MP4 of the practice viewport."},
+diff --git a/native/qqt-features/adventure_notices.h b/native/qqt-features/adventure_notices.h
+index 7085ad53..976a0fd5 100644
+--- a/native/qqt-features/adventure_notices.h
++++ b/native/qqt-features/adventure_notices.h
+@@ -5,6 +5,7 @@
+ #include <deque>
+ #include <string>
+ #include "integrity15.h"
++#include "disconnect_confirmation.h"
+ #include "server_inventory.h"
+ #include "feature_commands.h"
+ #include "team_steps.h"
+@@ -30,6 +31,7 @@ inline bool IsRecord(const unsigned char* data) {
+     std::memcpy(&source,data+0x406,4); std::memcpy(&identity,data+0x40a,4);
+     std::memcpy(&size,data+4,2);
+     if (source || identity!=0x4000) return false;
++    if(size>=16 && !std::memcmp(data+6,"QQT_DSTATE1|arm|",16))return true;
+     if(size>=12 && !std::memcmp(data+6,"QQT_PETRIFY|",12))return true;
+     if(size>=11 && !std::memcmp(data+6,"QQT_START1|",11))return true;
+     if(size>=sizeof(seatSpawnPrefix)-1 && size<=500 &&
+@@ -85,6 +87,7 @@ inline std::deque<std::string> pending;
+ inline bool Capture(const unsigned char* data) {
+     if (!IsRecord(data)) return false;
+     uint16_t size=0; std::memcpy(&size,data+4,2);
++    if(size>=16 && !std::memcmp(data+6,"QQT_DSTATE1|arm|",16)) { if(size<=500)QqtDisconnectConfirmation::Arm(std::string(reinterpret_cast<const char*>(data+6),size));return true; }
+     if(size>=11 && !std::memcmp(data+6,"QQT_START1|",11)) {
+         if(size<=500)QqtMatchStart::Control(std::string(reinterpret_cast<const char*>(data+6),size));
+         return true;
+diff --git a/native/qqt-features/disconnect_confirmation.h b/native/qqt-features/disconnect_confirmation.h
+new file mode 100644
+index 00000000..ab06b345
+--- /dev/null
++++ b/native/qqt-features/disconnect_confirmation.h
+@@ -0,0 +1,88 @@
++#pragma once
++#include <windows.h>
++#include <bcrypt.h>
++#include <cstdint>
++#include <cstdio>
++#include <cstring>
++#include <string>
++#include <vector>
++// Public, non-secret mailbox owned by this game process. Password material
++// never enters this mapping. The launcher independently checks the server MAC.
++namespace QqtDisconnectConfirmation {
++struct Snapshot {
++    uint32_t magic, version, serial, uin;
++    unsigned char challenge[16];
++    uint32_t armBytes;
++    char arm[512];
++    uint32_t pendingSequence, section, reason;
++};
++static_assert(sizeof(Snapshot)==560,"disconnect mailbox ABI");
++inline SRWLOCK lock=SRWLOCK_INIT;
++inline HANDLE mapping=nullptr;
++inline Snapshot* shared=nullptr;
++inline Snapshot state{};
++inline bool EnsureLocked(){
++    if(shared)return true;
++    wchar_t name[100]{};
++    swprintf(name,100,L"Local\\QQTang.Disconnect.v1.%lu",GetCurrentProcessId());
++    mapping=CreateFileMappingW(INVALID_HANDLE_VALUE,nullptr,PAGE_READWRITE,0,sizeof(Snapshot),name);
++    if(!mapping)return false;
++    shared=static_cast<Snapshot*>(MapViewOfFile(mapping,FILE_MAP_WRITE,0,0,sizeof(Snapshot)));
++    if(!shared){CloseHandle(mapping);mapping=nullptr;return false;}
++    state.magic=0x31434451;state.version=1;
++    return true;
++}
++inline void PublishLocked(){
++    const auto next=(state.serial+2)&~uint32_t(1);
++    InterlockedExchange(reinterpret_cast<volatile LONG*>(&shared->serial),static_cast<LONG>(next|1));
++    state.serial=next|1;
++    // Do not overwrite the seqlock word while a reader could see an even value.
++    std::memcpy(shared,&state,8);
++    std::memcpy(reinterpret_cast<unsigned char*>(shared)+12,reinterpret_cast<const unsigned char*>(&state)+12,sizeof(state)-12);
++    MemoryBarrier();state.serial=next;
++    InterlockedExchange(reinterpret_cast<volatile LONG*>(&shared->serial),static_cast<LONG>(next));
++}
++inline bool Begin(uint32_t uin){
++    if(!uin)return false;
++    unsigned char challenge[16]{};
++    if(BCryptGenRandom(nullptr,challenge,sizeof(challenge),BCRYPT_USE_SYSTEM_PREFERRED_RNG)<0)return false;
++    AcquireSRWLockExclusive(&lock);
++    const bool ok=EnsureLocked();
++    if(ok){state.uin=uin;std::memcpy(state.challenge,challenge,16);state.armBytes=0;std::memset(state.arm,0,sizeof(state.arm));state.pendingSequence=0;state.section=0;state.reason=0;PublishLocked();}
++    ReleaseSRWLockExclusive(&lock);return ok;
++}
++inline void Cancel(){
++    AcquireSRWLockExclusive(&lock);
++    if(shared){state.uin=0;std::memset(state.challenge,0,16);state.armBytes=0;std::memset(state.arm,0,sizeof(state.arm));state.pendingSequence=0;PublishLocked();}
++    ReleaseSRWLockExclusive(&lock);
++}
++inline std::string ChallengeLocked(){
++    constexpr char hex[]="0123456789abcdef";std::string out;
++    for(auto c:state.challenge){out+=hex[c>>4];out+=hex[c&15];}return out;
++}
++inline std::string Ready(){
++    AcquireSRWLockShared(&lock);
++    const auto result=state.uin&&state.armBytes==0?"/qqt disconnect ready "+ChallengeLocked():std::string();
++    ReleaseSRWLockShared(&lock);return result;
++}
++inline bool Arm(const std::string& record){
++    if(record.compare(0,16,"QQT_DSTATE1|arm|")!=0)return false;
++    std::vector<std::string> fields;size_t start=0;
++    for(size_t i=0;i<=record.size();++i)if(i==record.size()||record[i]=='|'){fields.push_back(record.substr(start,i-start));start=i+1;}
++    if(fields.size()!=9||record.size()>=sizeof(state.arm))return true;
++    AcquireSRWLockExclusive(&lock);
++    if(shared&&state.uin&&fields[2]==ChallengeLocked()&&fields[5]==std::to_string(state.uin)){
++        std::memcpy(state.arm,record.data(),record.size());state.armBytes=static_cast<uint32_t>(record.size());PublishLocked();
++    }
++    ReleaseSRWLockExclusive(&lock);return true;
++}
++inline void Pending(uint32_t section,uint32_t reason){
++    AcquireSRWLockExclusive(&lock);
++    if(EnsureLocked()){++state.pendingSequence;if(!state.pendingSequence)++state.pendingSequence;state.section=section&0xffff;state.reason=reason;PublishLocked();}
++    ReleaseSRWLockExclusive(&lock);
++}
++}
++// Called by the reviewed static QQTSection patch, not a remote-thread hook.
++extern "C" __declspec(dllexport) void __cdecl QqtDistrictTransportPending(uint32_t section,uint32_t reason){
++    QqtDisconnectConfirmation::Pending(section,reason);
++}
+diff --git a/native/qqt-features/display_build.h b/native/qqt-features/display_build.h
+index 6da68859..87044b03 100644
+--- a/native/qqt-features/display_build.h
++++ b/native/qqt-features/display_build.h
+@@ -3,8 +3,8 @@
+ #include <cwchar>
+ 
+ namespace qqt_display_build {
+-// 堂屿旧梦v1.4.1; escapes keep the title identical under MSVC and LLVM-MinGW.
+-inline constexpr wchar_t kWindowTitle[] = L"\u5802\u5c7f\u65e7\u68a6v1.4.1";
++// 堂屿旧梦v1.411; escapes keep the title identical under MSVC and LLVM-MinGW.
++inline constexpr wchar_t kWindowTitle[] = L"\u5802\u5c7f\u65e7\u68a6v1.411";
+ 
+ inline BOOL CALLBACK updateWindow(HWND window, LPARAM) {
+     DWORD pid = 0;
+diff --git a/native/qqt-features/feature_commands.h b/native/qqt-features/feature_commands.h
+index 66bf56ec..c9e5ce4a 100644
+--- a/native/qqt-features/feature_commands.h
++++ b/native/qqt-features/feature_commands.h
+@@ -28,7 +28,7 @@ inline bool Allowed(const char* text) {
+     constexpr const char* commands[] = {
+         "petrify", "pickup-cap", "welcome-ack", "remark", "petcodex", "petsell", "staff-kick", "room-options", "activities", "inventory",
+         "random-teams", "random-map", "friend-track", "adventure-icons", "seat-spawn", "blast-wave",
+-        "pve-difficulty", "pve-region", "pve-damage", "purple", "room-previews", "team-steps", "today-adventure", "today-competitive", "combine", "room-signup", "room-pet-sync", "pve-tier", "screen", "events", "vip", "card", "discard"
++        "disconnect", "pve-difficulty", "pve-region", "pve-damage", "purple", "room-previews", "team-steps", "today-adventure", "today-competitive", "combine", "room-signup", "room-pet-sync", "pve-tier", "screen", "events", "vip", "card", "discard"
+     };
+     for (const auto* command : commands)
+         if (std::strlen(command) == length && !std::memcmp(name, command, length)) return true;
+diff --git a/native/qqt-features/features.cpp b/native/qqt-features/features.cpp
+index c9a220b6..69cde9d9 100644
+--- a/native/qqt-features/features.cpp
++++ b/native/qqt-features/features.cpp
+@@ -1310,7 +1310,18 @@ static PyObject* competitiveContactState(PyObject*,PyObject*) {
+         int(QqtCompetitiveContacts::encounter.role),int(QqtCompetitiveContacts::contactChecks),int(QqtCompetitiveContacts::pickupChecks),
+         int(notices),int(dispatches),int(preserved));
+ }
++static PyObject* disconnectBegin(PyObject*, PyObject* args) {
++    unsigned long uin=0;if(!parse(args,"k",&uin))return nullptr;
++    return integer(supported && QqtDisconnectConfirmation::Begin(static_cast<uint32_t>(uin)));
++}
++static PyObject* disconnectCancel(PyObject*, PyObject*) { QqtDisconnectConfirmation::Cancel();return integer(1); }
++static PyObject* disconnectReady(PyObject*, PyObject*) {
++    const auto command=QqtDisconnectConfirmation::Ready();return buildValue("s",command.c_str());
++}
+ static PyMethodDef methods[] = {
++    {"disconnect_cancel",disconnectCancel,1,"Cancel confirmation before explicit section logout."},
++    {"disconnect_begin",disconnectBegin,1,"Start a new local section confirmation challenge."},
++    {"disconnect_ready",disconnectReady,1,"Poll the authenticated section registration command."},
+     {"competitive_contacts_state", competitiveContactState, 1, "Read current competitive Boss contact and stationary pickup counters."},
+     {"inventory_ids", inventoryIDs, 1, "Use uint16 IDs for acknowledged inventory lookups"},
+     QQT_MATCH_START_METHODS

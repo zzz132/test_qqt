@@ -1,0 +1,78 @@
+<div id="qqt-pet-front-review">
+  <div class="viz-row">
+    <span>背包 · 商城 · 图鉴共用正面卡图</span>
+    <span class="text-small">84张 · 离线预览</span>
+  </div>
+  <div class="viz-row">
+    <button type="button" class="btn" data-action="previous">上一页</button>
+    <span data-page aria-live="polite" class="tabular-nums"></span>
+    <button type="button" class="btn" data-action="next">下一页</button>
+  </div>
+  <div class="pet-comparisons" data-grid></div>
+  <details>
+    <summary>图2同款排列 · 正面背包效果</summary>
+    <img data-reference alt="原版四列三行背包格子，填入与参考图2相同排列的12张正面宠物卡图" class="pet-reference">
+  </details>
+</div>
+<style>
+  #qqt-pet-front-review { display:grid; gap:calc(var(--font-size-base) * 1); }
+  #qqt-pet-front-review .pet-comparisons { display:grid; grid-template-columns:repeat(auto-fit,minmax(156px,1fr)); gap:calc(var(--font-size-base) * 1.25) calc(var(--font-size-base) * .75); }
+  #qqt-pet-front-review .pet-pair { display:flex; gap:8px; margin-top:calc(var(--font-size-base) * .25); }
+  #qqt-pet-front-review .pet-pair figure { margin:0; flex:1; min-width:0; }
+  #qqt-pet-front-review .pet-pair img { display:block; width:100%; max-width:108px; aspect-ratio:1; image-rendering:pixelated; }
+  #qqt-pet-front-review .pet-meta { overflow-wrap:anywhere; }
+  #qqt-pet-front-review .pet-reference { display:block; width:100%; max-width:512px; height:auto; image-rendering:pixelated; margin-top:calc(var(--font-size-base) * .5); }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('qqt-pet-front-review');
+  const data = __PET_REVIEW_DATA__;
+  const grid = root.querySelector('[data-grid]');
+  const pageLabel = root.querySelector('[data-page]');
+  const previous = root.querySelector('[data-action="previous"]');
+  const next = root.querySelector('[data-action="next"]');
+  const pages = Math.ceil(data.rows.length / 12);
+  let page = 0;
+  const clamp = value => Math.max(0, Math.min(pages - 1, Number.isInteger(value) ? value : 0));
+  const saved = window.openai?.widgetState;
+  if (saved?.privateContent) page = clamp(saved.privateContent.page);
+  root.querySelector('[data-reference]').src = data.reference;
+  function draw() {
+    grid.replaceChildren();
+    data.rows.slice(page * 12, page * 12 + 12).forEach(row => {
+      const item = document.createElement('div');
+      const name = document.createElement('div');
+      name.textContent = row.name;
+      item.append(name);
+      const meta = document.createElement('div');
+      meta.className = 'pet-meta text-small';
+      meta.textContent = row.id + ' · ' + row.source;
+      item.append(meta);
+      const pair = document.createElement('div');
+      pair.className = 'pet-pair';
+      [['before','当前'],['after','正面方案']].forEach(([key, label]) => {
+        const figure = document.createElement('figure');
+        const image = document.createElement('img');
+        image.src = row[key]; image.alt = row.name + ' · ' + label;
+        const caption = document.createElement('figcaption');
+        caption.className = 'text-small'; caption.textContent = label;
+        figure.append(image, caption); pair.append(figure);
+      });
+      item.append(pair); grid.append(item);
+    });
+    pageLabel.textContent = (page+1) + ' / ' + pages;
+    previous.disabled = page === 0; next.disabled = page === pages - 1;
+  }
+  function change(delta) {
+    page = clamp(page + delta); draw();
+    window.openai?.setWidgetState?.({modelContent:{page:page+1,cardIds:data.rows.slice(page*12,page*12+12).map(r=>r.id)}, privateContent:{page}})?.catch(()=>{});
+  }
+  previous.addEventListener('click', () => change(-1));
+  next.addEventListener('click', () => change(1));
+  window.addEventListener('openai:set_globals', event => {
+    const state = event.detail?.globals?.widgetState;
+    if (state?.privateContent) { page = clamp(state.privateContent.page); draw(); }
+  });
+  draw();
+})();
+</script>

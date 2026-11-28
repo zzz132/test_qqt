@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "levels": [
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+  ],
+  "files": {
+    "object/ui/level/adventure/031.img": "3f18affe7f2f18863db4c97e41c4caa4c4aab8b625bda6396581a57b6eb4e1b2",
+    "res/qqt-hd/pixels/23ac8a3db6738d8369d279ee4c48d08c61fa696f5ce73db801970e8ace169391.bin": "23ac8a3db6738d8369d279ee4c48d08c61fa696f5ce73db801970e8ace169391",
+    "object/ui/level/adventure/032.img": "36429adbcf78f02fdb1fa31f0e3c411aa1acf475c8c41fb465df7c7e30a45e02",
+    "res/qqt-hd/pixels/2cb65473d214e19ce6857f35ad28447461c433abcffb718c63d338c6c2e1412c.bin": "2cb65473d214e19ce6857f35ad28447461c433abcffb718c63d338c6c2e1412c",
+    "object/ui/level/adventure/033.img": "a3678e94c40c6608217f8bbf53d53848e7fa4858a6b7b681f58b217b181911b4",
+    "res/qqt-hd/pixels/80d9e515c300700c7986c9ab0b57a1b79e96b36b40c9c5cee56627c5fbfaeab8.bin": "80d9e515c300700c7986c9ab0b57a1b79e96b36b40c9c5cee56627c5fbfaeab8",
+    "object/ui/level/adventure/034.img": "f2b0e0b80a2eccef793d3771f7610265afdccafddc5ddae288e437a0c0a8dbeb",
+    "res/qqt-hd/pixels/190768ce0a43eeadcec140167bf4f668d8f0ac85fe4b9a4db7ec904c6a8654fc.bin": "190768ce0a43eeadcec140167bf4f668d8f0ac85fe4b9a4db7ec904c6a8654fc",
+    "object/ui/level/adventure/035.img": "f3449aff3ba8791e163d0bb55ab9d2476c65c69102a08731bf24cbb83a4d420f",
+    "res/qqt-hd/pixels/04b2681d8305dbb9accc80e3295e82ef70cc52da9377fba12c1de710fe9d7d29.bin": "04b2681d8305dbb9accc80e3295e82ef70cc52da9377fba12c1de710fe9d7d29",
+    "object/ui/level/adventure/036.img": "bd59c2ab5924c712330e125df6e9f2db3418407f5e73903cc1eb94eb0c14ad9c",
+    "res/qqt-hd/pixels/d092f7534a4fdf32a4152e2acee67cb9a526e969a8fb0c3c181af20aa055b6c5.bin": "d092f7534a4fdf32a4152e2acee67cb9a526e969a8fb0c3c181af20aa055b6c5",
+    "object/ui/level/adventure/037.img": "b5f9cdebcf1427ca73828b5f2aa634c6a517fa22e3bd4e26476695e316467f16",
+    "res/qqt-hd/pixels/c56f2eb57bb44c23d611bb0261295ebedb05ca273e8e17a27c79f8452862ae21.bin": "c56f2eb57bb44c23d611bb0261295ebedb05ca273e8e17a27c79f8452862ae21",
+    "object/ui/level/adventure/038.img": "a336ea47ac44c051c1ed828084dc4b679801cb6da3355875dca08487bef59b15",
+    "res/qqt-hd/pixels/b414abc5a61366990bce8631f06123793b9a8027bff0ac32b1f364d14c035659.bin": "b414abc5a61366990bce8631f06123793b9a8027bff0ac32b1f364d14c035659",
+    "object/ui/level/adventure/039.img": "4457be204d333268fcbddc2276eb4ec8403f9e647246d902b9905491085a79eb",
+    "res/qqt-hd/pixels/280b91dd1bf42a38827337b99080a167e2ca27c44f26684aea5efc18a113efc9.bin": "280b91dd1bf42a38827337b99080a167e2ca27c44f26684aea5efc18a113efc9",
+    "object/ui/level/adventure/040.img": "b2d7cf8d53a82b72672958ac5b3d3319a12bde2e4e73428df0b514d2da2b2a90",
+    "res/qqt-hd/pixels/9e667b47ebec10da546f20ba0c1a894d428cbaba6851e172f2c0137ca2cfa766.bin": "9e667b47ebec10da546f20ba0c1a894d428cbaba6851e172f2c0137ca2cfa766",
+    "res/qqt-hd/index.bin": "11d88f9e46bcd34c0184325b95797b2560a87c064644077ccb5dfe1856aff42e"
+  },
+  "frames": [
+    {
+      "level": 31,
+      "source_cell": [
+        0,
+        0,
+        396,
+        396
+      ],
+      "crop": [
+        81,
+        67,
+        333,
+        359
+      ],
+      "logical_size": [
+        20,
+        20
+      ],
+      "hd_size": [
+        40,
+        40
+      ]
+    },
+    {
+      "level": 32,
+      "source_cell": [
+        396,
+        0,
+        793,
+        396
+      ],
+      "crop": [
+        66,
+        67,
+        341,
+        357
+      ],
+      "logical_size": [
+        20,
+        20
+      ],
+      "hd_size": [
+        40,
+        40
+      ]
+    },
+    {
+      "level": 33,
+      "source_cell": [
+        793,
+        0,
+        1189,
+        396
+      ],
+      "crop": [
+        54,
+        67,
+        344,
+        359
+      ],
+      "logical_size": [
+        20,
+        20
+      ],
+      "hd_size": [
+        40,
+        40
+      ]
+    },
+    {
+      "level": 34,
+      "source_cell": [
+        1189,
+        0,
+        1586,
+        396
+      ],
+      "crop": [
+        43,
+        67,
+        340,
+        359
+      ],
+      "logical_size": [
+        20,
+        20
+      ],
+      "hd_size": [
+        40,
+        40
+      ]
+    },
+    {
+      "level": 35,
+      "source_cell": [
+        1586,
+        0,
+        1983,
+        396
+      ],
+      "crop": [
+        41,
+        67,
+        331,
+        358
+      ],
+      "logical_size": [
+        20,
+        20
+      ],
+      "hd_size": [
+        40,
+        40
+      ]
+    },
+    {
+      "level": 36,
+      "source_cell": [
+        0,
+        396,
+        396,
+        793
+      ],
+      "crop": [
+        69,
+        39,
+        345,
+        328
+      ],
+      "logical_size": [
+        20,
+        20
+      ],
+      "hd_size": [
+        40,
+        40
+      ]
+    },
+    {
+      "level": 37,
+      "source_cell": [
+        396,
+        396,
+        793,
+        793
+      ],
+      "crop": [
+        55,
+        40,
+        352,
+        328
+      ],
+      "logical_size": [
+        20,
+        20
+      ],
+      "hd_size": [
+        40,
+        40
+      ]
+    },
+    {
+      "level": 38,
+      "source_cell": [
+        793,
+        396,
+        1189,
+        793
+      ],
+      "crop": [
+        51,
+        42,
+        347,
+        328
+      ],
+      "logical_size": [
+        20,
+        20
+      ],
+      "hd_size": [
+        40,
+        40
+      ]
+    },
+    {
+      "level": 39,
+      "source_cell": [
+        1189,
+        396,
+        1586,
+        793
+      ],
+      "crop": [
+        51,
+        39,
+        331,
+        332
+      ],
+      "logical_size": [
+        20,
+        20
+      ],
+      "hd_size": [
+        40,
+        40
+      ]
+    },
+    {
+      "level": 40,
+      "source_cell": [
+        1586,
+        396,
+        1983,
+        793
+      ],
+      "crop": [
+        33,
+        41,
+        337,
+        331
+      ],
+      "logical_size": [
+        20,
+        20
+      ],
+      "hd_size": [
+        40,
+        40
+      ]
+    }
+  ],
+  "source_file": "levels31-40-v3.png",
+  "source_sha256": "473cf5f6bd8b94ee559de110e25b13700523823028a32da8bbbaeffec736be05",
+  "provenance": "OpenAI imagegen, 2026-10-04; original QQTang medals used as style reference only"
+}

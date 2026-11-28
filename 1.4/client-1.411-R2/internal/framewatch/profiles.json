@@ -1,0 +1,102 @@
+[
+  {
+    "name": "辅机优化5",
+    "pyd": {
+      "sha256": "f1a10afbb11b4f7e7550b96af2f98d13609b7c3bd4cdf16c52874ffce7508433",
+      "header_sha256": "c1a2a3ae6f7a35a31b5517dd510c01dfa73dfffef52335500e47cfe99ba8c35f",
+      "header_bytes": 1024,
+      "image_size": 20226048,
+      "imagebase_offset": 172,
+      "preferred_base": 268435456
+    },
+    "engine": {
+      "sha256": "dd27a8b2cb866a167dfa26342e5a019881268593843368156fe35eed088d2d68",
+      "header_sha256": "0604a9a1438eba2deed5128258b8adcd92356d54d2cb943be3ce041ef0b7b344",
+      "header_bytes": 4096,
+      "image_size": 14041088,
+      "imagebase_offset": 324,
+      "preferred_base": 4194304
+    },
+    "rva": {
+      "mode": 17682048,
+      "enabled": 2639568,
+      "installed": 17682044,
+      "hud_installed": 17682224,
+      "counters": 17682056,
+      "hud_completed": 17682192,
+      "hud_calls": 17682232,
+      "hud_value": 17682228,
+      "generation": 2639576,
+      "owner": 2639584,
+      "frame": 1748168,
+      "npc": 17767376
+    },
+    "frame_offsets": {
+      "enabled": 0,
+      "fps": 40,
+      "followDisplay": 56,
+      "displayRate": 60,
+      "frequency": 24,
+      "trace": 104,
+      "statsStart": 112,
+      "previousFrame": 120,
+      "minInterval": 128,
+      "maxInterval": 136,
+      "frames": 144,
+      "operationCostTicks": 168,
+      "operationPolicy": 176,
+      "size": 184
+    },
+    "competitive_counter_missing": true
+  },
+  {
+    "name": "竞技计数修复候选（未发布）",
+    "pyd": {
+      "sha256": "6a1f894c9718e7af9b5f7c39f8fa346225b3b0fc35230b666c1efaa21dbc412d",
+      "header_sha256": "30e0577f2d3413ffcbe2e7b56eff59cd14148561de1d1987f756971dbfa83314",
+      "header_bytes": 1024,
+      "image_size": 20226048,
+      "imagebase_offset": 172,
+      "preferred_base": 268435456
+    },
+    "engine": {
+      "sha256": "dd27a8b2cb866a167dfa26342e5a019881268593843368156fe35eed088d2d68",
+      "header_sha256": "0604a9a1438eba2deed5128258b8adcd92356d54d2cb943be3ce041ef0b7b344",
+      "header_bytes": 4096,
+      "image_size": 14041088,
+      "imagebase_offset": 324,
+      "preferred_base": 4194304
+    },
+    "rva": {
+      "mode": 17682048,
+      "enabled": 2639568,
+      "installed": 17682044,
+      "hud_installed": 17682224,
+      "counters": 17682056,
+      "hud_completed": 17682192,
+      "hud_calls": 17682232,
+      "hud_value": 17682228,
+      "generation": 2639576,
+      "owner": 2639584,
+      "frame": 1748168,
+      "npc": 17767376
+    },
+    "frame_offsets": {
+      "enabled": 0,
+      "fps": 40,
+      "followDisplay": 56,
+      "displayRate": 60,
+      "frequency": 24,
+      "trace": 104,
+      "statsStart": 112,
+      "previousFrame": 120,
+      "minInterval": 128,
+      "maxInterval": 136,
+      "frames": 144,
+      "operationCostTicks": 168,
+      "operationPolicy": 176,
+      "size": 184
+    },
+    "competitive_counter_missing": false
+  }
+]

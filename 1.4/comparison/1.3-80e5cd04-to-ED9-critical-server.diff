@@ -1,0 +1,2594 @@
+diff --git a/internal/disconnectconfirm/protocol.go b/internal/disconnectconfirm/protocol.go
+new file mode 100644
+index 00000000..4f5c6645
+--- /dev/null
++++ b/internal/disconnectconfirm/protocol.go
+@@ -0,0 +1,142 @@
++// Package disconnectconfirm authenticates private current-generation queries.
++package disconnectconfirm
++
++import (
++	"crypto/hmac"
++	"crypto/sha256"
++	"encoding/binary"
++	"encoding/hex"
++	"fmt"
++	"strconv"
++	"strings"
++)
++
++const Magic = "QQTDST01"
++const RequestSize = 97
++const ResponseSize = 102
++const (
++	Unknown byte = 0
++	Alive   byte = 1
++	Closed  byte = 2
++)
++
++type Request struct {
++	UIN                         uint32
++	Identity, Generation, Nonce [16]byte
++}
++type Response struct {
++	State                       byte
++	Identity, Generation, Nonce [16]byte
++	ServerTime                  int64
++}
++type Arm struct {
++	Challenge, Identity, Generation [16]byte
++	UIN, Section                    uint32
++	Expires                         int64
++}
++
++func DeriveKey(master []byte) ([]byte, error) {
++	if len(master) != 32 {
++		return nil, fmt.Errorf("invalid master key")
++	}
++	m := hmac.New(sha256.New, master)
++	m.Write([]byte("QQTang disconnect confirm key v1\x00"))
++	return m.Sum(nil), nil
++}
++func tag(key []byte, domain string, data []byte) []byte {
++	m := hmac.New(sha256.New, key)
++	m.Write([]byte("QQTang disconnect confirm " + domain + " v1\x00"))
++	m.Write(data)
++	return m.Sum(nil)
++}
++func IsFrame(b []byte) bool { return len(b) >= 12 && string(b[4:12]) == Magic }
++func EncodeRequest(key []byte, r Request) ([]byte, error) {
++	if len(key) != 32 || r.UIN == 0 || r.Identity == ([16]byte{}) || r.Generation == ([16]byte{}) || r.Nonce == ([16]byte{}) {
++		return nil, fmt.Errorf("invalid query")
++	}
++	b := make([]byte, 4)
++	b = append(b, Magic...)
++	b = append(b, 1)
++	b = binary.BigEndian.AppendUint32(b, r.UIN)
++	b = append(b, r.Identity[:]...)
++	b = append(b, r.Generation[:]...)
++	b = append(b, r.Nonce[:]...)
++	b = append(b, tag(key, "request", b[4:])...)
++	binary.BigEndian.PutUint32(b, uint32(len(b)))
++	return b, nil
++}
++func ParseRequest(b []byte) (r Request, err error) {
++	if len(b) != RequestSize || !IsFrame(b) || b[12] != 1 || int(binary.BigEndian.Uint32(b)) != len(b) {
++		return r, fmt.Errorf("invalid query frame")
++	}
++	r.UIN = binary.BigEndian.Uint32(b[13:])
++	copy(r.Identity[:], b[17:33])
++	copy(r.Generation[:], b[33:49])
++	copy(r.Nonce[:], b[49:65])
++	return r, nil
++}
++func VerifyRequest(key, b []byte) bool {
++	return len(key) == 32 && len(b) == RequestSize && hmac.Equal(tag(key, "request", b[4:65]), b[65:])
++}
++func EncodeResponse(key []byte, r Response) ([]byte, error) {
++	if len(key) != 32 || r.State > Closed {
++		return nil, fmt.Errorf("invalid response")
++	}
++	b := make([]byte, 4)
++	b = append(b, Magic...)
++	b = append(b, 2, r.State)
++	b = append(b, r.Identity[:]...)
++	b = append(b, r.Generation[:]...)
++	b = append(b, r.Nonce[:]...)
++	b = binary.BigEndian.AppendUint64(b, uint64(r.ServerTime))
++	b = append(b, tag(key, "response", b[4:])...)
++	binary.BigEndian.PutUint32(b, uint32(len(b)))
++	return b, nil
++}
++func DecodeResponse(key, b []byte, want Request) (r Response, err error) {
++	if len(key) != 32 || len(b) != ResponseSize || !IsFrame(b) || b[12] != 2 || int(binary.BigEndian.Uint32(b)) != len(b) || !hmac.Equal(tag(key, "response", b[4:70]), b[70:]) {
++		return r, fmt.Errorf("invalid response")
++	}
++	r.State = b[13]
++	copy(r.Identity[:], b[14:30])
++	copy(r.Generation[:], b[30:46])
++	copy(r.Nonce[:], b[46:62])
++	r.ServerTime = int64(binary.BigEndian.Uint64(b[62:70]))
++	if r.State > Closed || r.Identity != want.Identity || r.Generation != want.Generation || r.Nonce != want.Nonce {
++		return Response{}, fmt.Errorf("response scope mismatch")
++	}
++	return r, nil
++}
++func ArmText(key []byte, a Arm) string {
++	content := fmt.Sprintf("QQT_DSTATE1|arm|%x|%x|%x|%d|%d|%d", a.Challenge, a.Identity, a.Generation, a.UIN, a.Section, a.Expires)
++	return content + "|" + hex.EncodeToString(tag(key, "arm", []byte(content)))
++}
++func ParseArm(key []byte, text string) (a Arm, err error) {
++	p := strings.Split(text, "|")
++	if len(key) != 32 || len(p) != 9 || p[0] != "QQT_DSTATE1" || p[1] != "arm" {
++		return a, fmt.Errorf("invalid arm")
++	}
++	sig, e := hex.DecodeString(p[8])
++	if e != nil || !hmac.Equal(sig, tag(key, "arm", []byte(strings.Join(p[:8], "|")))) {
++		return a, fmt.Errorf("invalid arm tag")
++	}
++	for i, d := range []*[16]byte{&a.Challenge, &a.Identity, &a.Generation} {
++		v, e := hex.DecodeString(p[i+2])
++		if e != nil || len(v) != 16 {
++			return Arm{}, fmt.Errorf("invalid arm identity")
++		}
++		copy(d[:], v)
++	}
++	u, e := strconv.ParseUint(p[5], 10, 32)
++	if e != nil {
++		return a, e
++	}
++	s, e := strconv.ParseUint(p[6], 10, 32)
++	if e != nil {
++		return a, e
++	}
++	a.Expires, e = strconv.ParseInt(p[7], 10, 64)
++	a.UIN = uint32(u)
++	a.Section = uint32(s)
++	return a, e
++}
+diff --git a/internal/server/probe/adventure_security.go b/internal/server/probe/adventure_security.go
+index 144aabab..1da24db1 100644
+--- a/internal/server/probe/adventure_security.go
++++ b/internal/server/probe/adventure_security.go
+@@ -7,6 +7,7 @@ import (
+ 	"time"
+ 
+ 	"qqtang/internal/accountauth"
++	"qqtang/internal/disconnectconfirm"
+ 	"qqtang/internal/protocol/game"
+ )
+ 
+@@ -16,13 +17,18 @@ import (
+ // proof creates a new object. All registry metadata is protected by authMu;
+ // sockets publish their reference atomically so GM never takes session.mu.
+ type adventureLoginSecurity struct {
+-	replay   *game.SecureNextMapSession
+-	identity [16]byte
+-	expires  time.Time
+-	attached int
++	disconnectKey []byte
++	closed        bool
++	replay        *game.SecureNextMapSession
++	identity      [16]byte
++	expires       time.Time
++	attached      int
++	// Invalidates a consumed admission receipt without disturbing an already
++	// attached game session when another password attempt is rejected.
++	authRevocations uint64
+ 	// Independent monitor state; authMu paths never acquire this mutex.
+ 	memoryMonitorMu sync.Mutex
+-	memoryMonitor memoryMonitorLoginState
++	memoryMonitor   memoryMonitorLoginState
+ }
+ 
+ func (server *Server) grantSecureAccountAuth(session *connectionSession, remote string, uin uint32, key []byte) error {
+@@ -54,7 +60,7 @@ func (server *Server) grantSecureAccountAuth(session *connectionSession, remote
+ 					revocations = append(revocations, notice)
+ 				}
+ 			}
+-			previous.replay.Close()
++			previous.close()
+ 			delete(server.adventureSecurity, candidate)
+ 			delete(server.pendingAuth, candidate)
+ 			delete(server.navigationAuth, candidate)
+@@ -64,6 +70,7 @@ func (server *Server) grantSecureAccountAuth(session *connectionSession, remote
+ 	grant := accountAuthGrant{RemoteHost: remoteHost(remote), UIN: uin}
+ 	expires := time.Now().Add(accountAuthGrantLifetime)
+ 	server.adventureSecurity[grant] = &adventureLoginSecurity{replay: replay, identity: identity, expires: expires}
++	server.adventureSecurity[grant].disconnectKey, _ = disconnectconfirm.DeriveKey(key)
+ 	server.pendingAuth[grant] = expires
+ 	return nil
+ }
+@@ -117,7 +124,7 @@ func (server *Server) touchAdventureSecurityLocked(remote string, uin uint32, ex
+ func (server *Server) pruneAdventureSecurityLocked(now time.Time) {
+ 	for grant, security := range server.adventureSecurity {
+ 		if security.attached == 0 && !now.Before(security.expires) {
+-			security.replay.Close()
++			security.close()
+ 			delete(server.adventureSecurity, grant)
+ 			delete(server.pendingAuth, grant)
+ 			delete(server.navigationAuth, grant)
+@@ -148,9 +155,15 @@ func (server *Server) closeAdventureSecurity() {
+ 	server.authMu.Lock()
+ 	defer server.authMu.Unlock()
+ 	for grant, security := range server.adventureSecurity {
+-		security.replay.Close()
++		security.close()
+ 		delete(server.adventureSecurity, grant)
+ 	}
++	server.disconnectMu.Lock()
++	for id, state := range server.disconnectStates {
++		clear(state.key)
++		delete(server.disconnectStates, id)
++	}
++	server.disconnectMu.Unlock()
+ }
+ 
+ // openAuthenticatedNextMap only accepts the current owning socket and server
+@@ -183,3 +196,10 @@ func (server *Server) openAuthenticatedNextMap(session *connectionSession, inspe
+ 		StageGameID: session.CurrentStageGameID, MapID: session.CurrentMapID,
+ 	}, event)
+ }
++
++func (security *adventureLoginSecurity) close() {
++	security.closed = true
++	clear(security.disconnectKey)
++	security.disconnectKey = nil
++	security.replay.Close()
++}
+diff --git a/internal/server/probe/disconnect_confirmation.go b/internal/server/probe/disconnect_confirmation.go
+new file mode 100644
+index 00000000..1def0cbc
+--- /dev/null
++++ b/internal/server/probe/disconnect_confirmation.go
+@@ -0,0 +1,192 @@
++package probe
++
++import (
++	"crypto/rand"
++	"encoding/hex"
++	"qqtang/internal/disconnectconfirm"
++	"qqtang/internal/protocol/game"
++	"time"
++)
++
++const disconnectTTL = 24 * time.Hour
++const disconnectMaxEntries = 4096
++const disconnectTombstoneSeconds = int64(10 * 60)
++
++func disconnectExpired(v *disconnectState, now int64) bool {
++	closed := v.session.disconnectClosedUnix.Load()
++	return v.arm.Expires <= now || closed > 0 && now-closed >= disconnectTombstoneSeconds
++}
++
++type disconnectState struct {
++	key      []byte
++	arm      disconnectconfirm.Arm
++	session  *connectionSession
++	security *adventureLoginSecurity
++}
++
++func isDisconnectQuery(b []byte) bool { return disconnectconfirm.IsFrame(b) }
++
++// Arm is opt-in, private and tied to this exact owning transport. The challenge
++// binds delayed delivery to the client's current entry attempt.
++func (s *Server) handleDisconnectReady(c *connectionSession, response []byte, args []string) protocolMessageResult {
++	result := protocolMessageResult{handled: true, response: response, result: "disconnect_arm_rejected"}
++	if c == nil || c.auxiliary || len(args) != 3 || args[1] != "ready" || c.liveUIN.Load() == 0 || c.transportClosed.Load() || c.moderationKicked.Load() {
++		return result
++	}
++	challenge, err := hex.DecodeString(args[2])
++	if err != nil || len(challenge) != 16 {
++		return result
++	}
++	s.authMu.Lock()
++	sec := c.adventureSecurity.Load()
++	if sec == nil || sec.closed || len(sec.disconnectKey) != 32 {
++		s.authMu.Unlock()
++		return result
++	}
++	key := append([]byte(nil), sec.disconnectKey...)
++	identity := sec.identity
++	s.authMu.Unlock()
++	now := time.Now()
++	section := c.liveSectionID.Load()
++	if section == 0 {
++		section = uint32(c.Profile.SectionID)
++	}
++	a := disconnectconfirm.Arm{Identity: identity, UIN: c.liveUIN.Load(), Section: section, Expires: now.Add(disconnectTTL).Unix()}
++	copy(a.Challenge[:], challenge)
++	if a.Challenge == ([16]byte{}) {
++		clear(key)
++		return result
++	}
++	s.disconnectMu.Lock()
++	defer s.disconnectMu.Unlock()
++	if s.disconnectStates == nil {
++		s.disconnectStates = make(map[[16]byte]*disconnectState)
++	}
++	for id, v := range s.disconnectStates {
++		if disconnectExpired(v, now.Unix()) {
++			clear(v.key)
++			delete(s.disconnectStates, id)
++		}
++	}
++	// Repeated ready on one connection reuses its generation even if a client
++	// rotates its challenge; one transport cannot consume the whole registry.
++	for _, v := range s.disconnectStates {
++		if v.session == c && v.security == sec {
++			a.Generation = v.arm.Generation
++			a.Expires = v.arm.Expires
++			v.arm = a
++			clear(key)
++			key = append([]byte(nil), v.key...)
++			break
++		}
++	}
++	if a.Generation == ([16]byte{}) {
++		if len(s.disconnectStates) >= disconnectMaxEntries {
++			clear(key)
++			return result
++		}
++		if _, err = rand.Read(a.Generation[:]); err != nil {
++			clear(key)
++			return result
++		}
++		s.disconnectStates[a.Generation] = &disconnectState{key: append([]byte(nil), key...), arm: a, session: c, security: sec}
++	}
++	text := disconnectconfirm.ArmText(key, a)
++	clear(key)
++	result.result = "disconnect_armed"
++	result.postResponse = func() {
++		if c.liveUIN.Load() != a.UIN || c.adventureSecurity.Load() != sec || c.transportClosed.Load() {
++			return
++		}
++		s.sendChatNotifications([]*connectionSession{c}, "disconnect_arm", func(template []byte) ([]byte, error) {
++			return game.BuildLocalRawSectionChatNotification(template, text)
++		})
++	}
++	return result
++}
++
++// No UIN/IP fallback and no observable status for an invalid credential. The
++// retained derived key only authorizes this random generation, for <=24 hours.
++func (s *Server) disconnectQuery(frame []byte) []byte {
++	r, err := disconnectconfirm.ParseRequest(frame)
++	if err != nil {
++		return nil
++	}
++	s.disconnectMu.Lock()
++	v := s.disconnectStates[r.Generation]
++	if v == nil || v.arm.Identity != r.Identity || v.arm.UIN != r.UIN {
++		s.disconnectMu.Unlock()
++		return nil
++	}
++	if disconnectExpired(v, time.Now().Unix()) {
++		clear(v.key)
++		delete(s.disconnectStates, r.Generation)
++		s.disconnectMu.Unlock()
++		return nil
++	}
++	key := append([]byte(nil), v.key...)
++	s.disconnectMu.Unlock()
++	defer clear(key)
++	if !disconnectconfirm.VerifyRequest(key, frame) {
++		return nil
++	}
++	state := disconnectconfirm.Unknown
++	s.authMu.Lock()
++	s.disconnectMu.Lock()
++	if s.disconnectStates[r.Generation] != v || disconnectExpired(v, time.Now().Unix()) {
++		s.disconnectMu.Unlock()
++		s.authMu.Unlock()
++		return nil
++	}
++	c, sec := v.session, v.security
++	if c.moderationKicked.Load() || sec.closed {
++		state = disconnectconfirm.Closed
++	} else if c.transportClosed.Load() {
++		// A closed transport is still eligible for the existing authenticated
++		// navigation/continuation handoff until its departure cleanup commits.
++		if c.cleanupDone != nil {
++			select {
++			case <-c.cleanupDone:
++				state = disconnectconfirm.Closed
++			default:
++			}
++		}
++	} else if c.liveUIN.Load() == r.UIN && c.adventureSecurity.Load() == sec {
++		state = disconnectconfirm.Alive
++	}
++	s.disconnectMu.Unlock()
++	s.authMu.Unlock()
++	b, _ := disconnectconfirm.EncodeResponse(key, disconnectconfirm.Response{State: state, Identity: r.Identity, Generation: r.Generation, Nonce: r.Nonce, ServerTime: time.Now().Unix()})
++	return b
++}
++
++// Called only after the real authenticated promotion has transferred ownership.
++// A fresh password login or arbitrary same-UIN socket cannot move this token.
++func (s *Server) transferDisconnectGeneration(old, next *connectionSession) {
++	sec := old.adventureSecurity.Load()
++	if sec == nil || next.adventureSecurity.Load() != sec || next.liveUIN.Load() == 0 {
++		return
++	}
++	s.disconnectMu.Lock()
++	defer s.disconnectMu.Unlock()
++	for _, v := range s.disconnectStates {
++		if v.session == old && v.security == sec && v.arm.UIN == next.liveUIN.Load() && v.arm.Section == next.liveSectionID.Load() {
++			v.session = next
++		}
++	}
++}
++
++// The existing authenticated lease commit has already established one owner
++// with the same password-login security object, not just a matching IP/UIN.
++func (s *Server) transferDisconnectLease(next *connectionSession, sec *adventureLoginSecurity) {
++	if sec == nil || next.adventureSecurity.Load() != sec {
++		return
++	}
++	s.disconnectMu.Lock()
++	defer s.disconnectMu.Unlock()
++	for _, v := range s.disconnectStates {
++		if v.security == sec && v.arm.UIN == next.liveUIN.Load() && v.session.transportClosed.Load() && !v.session.moderationKicked.Load() && v.arm.Section == next.liveSectionID.Load() {
++			v.session = next
++		}
++	}
++}
+diff --git a/internal/server/probe/gameplay_compatibility.go b/internal/server/probe/gameplay_compatibility.go
+index 2ace0ab8..e637862d 100644
+--- a/internal/server/probe/gameplay_compatibility.go
++++ b/internal/server/probe/gameplay_compatibility.go
+@@ -31,6 +31,9 @@ func validateGameplayPackageGameIDs(packages []game.GameplayDataPackage, gameID
+ }
+ 
+ func (server *Server) validateGameplayFastPackagesForMatch(packages []game.GameplayDataPackage, sender uint16, gameID uint32, competitive *match.CompetitiveBattle, adventure *match.AdventureBattle) error {
++	if err := validatePickupResultPackages(packages, sender, gameID, competitive, adventure); err != nil {
++		return err
++	}
+ 	if server.config.EnableGameplayCompatibilityMode {
+ 		if err := validateGameplayPackageGameIDs(packages, gameID); err != nil {
+ 			return err
+diff --git a/internal/server/probe/live_sessions.go b/internal/server/probe/live_sessions.go
+index 40341a45..0af9bc28 100644
+--- a/internal/server/probe/live_sessions.go
++++ b/internal/server/probe/live_sessions.go
+@@ -112,7 +112,13 @@ func (server *Server) claimLiveUINFromLease(session *connectionSession, remote s
+ 	if server.adventureSecurity != nil && (lease.AdventureSecurity == nil || !server.bindAdventureSecurity(session, remote, uin, lease.AdventureSecurity)) {
+ 		return false
+ 	}
+-	return server.claimAuthenticatedLease(session, remote, uin, lease)
++	if !server.claimAuthenticatedLease(session, remote, uin, lease) {
++		return false
++	}
++	// A lease login is also a lifecycle edge: the account may be resuming
++	// after a disconnect that never finalized a contest runtime.
++	server.reconcileContestRuntimeForAccount(uin)
++	return true
+ }
+ 
+ // claimAuthenticatedLease commits one lease under the same owner-allocation
+@@ -169,6 +175,12 @@ func (server *Server) claimAuthenticatedLease(session *connectionSession, remote
+ 	session.liveUIN.Store(uin)
+ 	session.livePlayerID.Store(uint32(session.Profile.PlayerID))
+ 	session.continuation = false
++	session.continuationUIN.Store(0)
++	// The lease may carry a match projection from a socket that closed after
++	// the World already returned the room to preparing. Clear only that cached
++	// projection; a still-active World scene is preserved.
++	server.reconcileContestSessionProjection(session)
++	server.transferDisconnectLease(session, lease.AdventureSecurity)
+ 	return true
+ }
+ 
+@@ -293,6 +305,9 @@ func decodeLegacyOnlineHeartbeatUIN(packet []byte) (uint32, bool) {
+ func (session *connectionSession) setUIN(uin uint32) {
+ 	if session.UIN != uin || uin == 0 {
+ 		session.inventoryExpiries = nil
++		session.inventoryPageItems = nil
++		session.inventoryPageNext = time.Time{}
++		session.inventoryPageVersion = 0
+ 	}
+ 	session.UIN = uin
+ 	session.boundUIN.Store(uin)
+@@ -456,6 +471,15 @@ func (server *Server) bindAuxiliaryShopConnection(session *connectionSession, ui
+ 		}
+ 		return nil
+ 	}
++	// A lobby owner or its replacement is already bound. Do not convert it
++	// into a shop socket or acquire its primary's lock while holding its own:
++	// departure may be waiting for this continuation in the opposite order.
++	if session.liveUIN.Load() != 0 || session.continuation {
++		if session.UIN != uin || session.moderationKicked.Load() {
++			return fmt.Errorf("shop request does not match the authenticated lobby session")
++		}
++		return nil
++	}
+ 	// Publish before the authoritative ban read: a concurrent GM ban either
+ 	// marks this binding or is observed by the durable lookup below.
+ 	session.boundUIN.Store(uin)
+@@ -550,6 +574,7 @@ func (server *Server) bindSessionContinuation(session *connectionSession, uin ui
+ 	session.UIN = uin
+ 	session.boundUIN.Store(uin)
+ 	session.continuation = true
++	session.continuationUIN.Store(uin)
+ 	session.mu.Unlock()
+ 	if session.moderationKicked.Load() {
+ 		server.rollbackSessionContinuation(session, uin)
+@@ -598,6 +623,7 @@ func (server *Server) bindSessionContinuation(session *connectionSession, uin ui
+ 		if profile.SectionID != 0 {
+ 			_ = server.worldState().EnterLobby(uin, profile)
+ 		}
++		server.reconcileContestRuntimeForAccount(uin)
+ 		server.log(logEvent{
+ 			Level: "info", Event: "session_online_lease_resumed", ConnectionID: session.connectionID,
+ 			AccountID: fmt.Sprint(uin), Result: "legacy_udp_presence",
+@@ -639,6 +665,11 @@ func (server *Server) bindSessionContinuation(session *connectionSession, uin ui
+ 
+ 	session.mu.Lock()
+ 	defer session.mu.Unlock()
++	// Departure can promote us after the primary snapshot was copied. Keep
++	// the promoted state instead of republishing a stale continuation marker.
++	if session.liveUIN.Load() == uin {
++		return nil
++	}
+ 	session.temporaryPlayerID = temporaryPlayerID
+ 	session.replaceProfile(profile)
+ 	session.setSelectedRoleID(selectedRoleID)
+@@ -649,6 +680,12 @@ func (server *Server) bindSessionContinuation(session *connectionSession, uin ui
+ 	session.RoomID = roomID
+ 	session.publishLiveRoomID(uint32(roomID))
+ 	session.continuation = true
++	session.continuationUIN.Store(uin)
++	// This replacement has not been promoted yet, but its projection must not
++	// resurrect a match that the World no longer owns. Promotion copies the
++	// cleaned fields to the successor.
++	server.reconcileContestSessionProjection(session)
++	server.reconcileContestRuntimeForAccount(uin)
+ 	return nil
+ }
+ 
+@@ -659,6 +696,7 @@ func (server *Server) rollbackSessionContinuation(session *connectionSession, ui
+ 		session.UIN = 0
+ 		session.boundUIN.Store(0)
+ 		session.continuation = false
++		session.continuationUIN.Store(0)
+ 	}
+ }
+ 
+@@ -679,7 +717,7 @@ func (server *Server) promoteSessionContinuation(departing *connectionSession, c
+ 	server.liveMu.RLock()
+ 	candidates := make([]*connectionSession, 0, 1)
+ 	for _, active := range server.liveSessions {
+-		if active != departing && active.liveUIN.Load() == 0 {
++		if active != departing && active.liveUIN.Load() == 0 && active.continuationUIN.Load() == uin {
+ 			candidates = append(candidates, active)
+ 		}
+ 	}
+@@ -687,7 +725,7 @@ func (server *Server) promoteSessionContinuation(departing *connectionSession, c
+ 	var continuation *connectionSession
+ 	for _, candidate := range candidates {
+ 		candidate.mu.Lock()
+-		matches := candidate.continuation && candidate.UIN == uin && candidate.liveUIN.Load() == 0
++		matches := candidate.continuation && !candidate.auxiliary && candidate.UIN == uin && candidate.liveUIN.Load() == 0
+ 		candidate.mu.Unlock()
+ 		if matches {
+ 			continuation = candidate
+@@ -703,7 +741,9 @@ func (server *Server) promoteSessionContinuation(departing *connectionSession, c
+ 	continuation.mu.Lock()
+ 	// Initial selection is only a snapshot. A closed or rolled-back candidate
+ 	// must not regain authentication or ownership after its departure cleanup.
+-	if continuation.transportClosed.Load() || !continuation.continuation || continuation.UIN != uin || continuation.liveUIN.Load() != 0 {
++	if departing.moderationKicked.Load() || continuation.moderationKicked.Load() || continuation.transportClosed.Load() ||
++		!continuation.continuation || continuation.auxiliary || continuation.UIN != uin || continuation.liveUIN.Load() != 0 ||
++		remoteHost(departing.remoteAddress) == "" || remoteHost(departing.remoteAddress) != remoteHost(continuation.remoteAddress) {
+ 		continuation.mu.Unlock()
+ 		return false
+ 	}
+@@ -735,16 +775,28 @@ func (server *Server) promoteSessionContinuation(departing *connectionSession, c
+ 	continuation.liveUIN.Store(uin)
+ 	continuation.livePlayerID.Store(uint32(continuation.Profile.PlayerID))
+ 	continuation.continuation = false
++	continuation.continuationUIN.Store(0)
+ 	// QQTPPP's Type-1 registration survives this authenticated TCP navigation
+ 	// handoff. Transfer its cached owner before retiring the previous session;
+ 	// the native client does not register again after its observed-endpoint ACK.
+ 	server.transferRoomPeerUDPPresence(departing, continuation)
+ 	continuedBy := continuation.connectionID
++	server.transferDisconnectGeneration(departing, continuation)
+ 	continuation.mu.Unlock()
+ 	departing.liveUIN.Store(0)
+ 	departing.temporaryPlayerID = 0
+ 	departing.livePlayerID.Store(0)
+ 	senderMutex.Unlock()
++	// The promoted socket inherited the departing projection. Reconcile it
++	// without waiting for a busy dispatcher (the successor may be finishing its
++	// own login/config path); a later account guard will retry if skipped.
++	if continuation.mu.TryLock() {
++		server.reconcileContestSessionProjection(continuation)
++		continuation.mu.Unlock()
++	}
++	// The old socket never reached the normal departure tail because it was
++	// replaced. Retire an orphan runtime here so the successor starts clean.
++	server.reconcileContestRuntimeForAccount(uin)
+ 	server.log(logEvent{
+ 		Level: "info", Event: "session_continuation_promoted", ConnectionID: continuedBy,
+ 		AccountID: fmt.Sprint(uin), Result: "replaced_" + connectionID,
+@@ -1077,6 +1129,7 @@ func (server *Server) projectRoomMatchSessions(lockedActor *connectionSession, r
+ 	if roomID == 0 || gameID == 0 || mapID == 0 {
+ 		return
+ 	}
++	server.startRoomCoinNotices(roomID, gameID)
+ 	server.liveMu.RLock()
+ 	candidates := make([]*connectionSession, 0, len(server.liveSessions))
+ 	for _, session := range server.liveSessions {
+diff --git a/internal/server/probe/pickup_reward_authority.go b/internal/server/probe/pickup_reward_authority.go
+new file mode 100644
+index 00000000..3824bb02
+--- /dev/null
++++ b/internal/server/probe/pickup_reward_authority.go
+@@ -0,0 +1,63 @@
++package probe
++
++import (
++	"fmt"
++
++	"qqtang/internal/game/match"
++	roomstate "qqtang/internal/game/room"
++	"qqtang/internal/protocol/game"
++)
++
++// A successful pickup notification is an economic result, not an input from
++// the collecting player. Keep its elected producer even when compatibility
++// relaxes native movement/physics observations. Validate the whole batch before
++// either inventory accounting or UDP relay; never rewrite the scene bytes.
++func validatePickupResultPackages(packages []game.GameplayDataPackage, sender uint16, wireGameID uint32, competitive *match.CompetitiveBattle, adventure *match.AdventureBattle) error {
++	for packetIndex, packet := range packages {
++		for _, message := range packet.Messages {
++			if message.DataID != game.NotifyPlayerGetItem {
++				continue
++			}
++			if wireGameID == 0 || packet.GameID != wireGameID {
++				return fmt.Errorf("pickup result package %d does not belong to current stage %d", packetIndex, wireGameID)
++			}
++			if _, err := game.ParsePlayerItemEvent(game.GameEvent{Schema: game.NotifyPlayerGetItem, Body: message.Data}); err != nil {
++				return fmt.Errorf("pickup result package %d: %w", packetIndex, err)
++			}
++			authorized := sender != 0 && ((adventure != nil && adventure.WireStageGameID() == wireGameID && adventure.IsArbitrator(sender)) ||
++				(competitive != nil && competitive.GameID() == wireGameID && competitive.IsArbitrator(sender)))
++			if !authorized {
++				return fmt.Errorf("pickup result sender %d is not the current stage arbitrator", sender)
++			}
++		}
++	}
++	return nil
++}
++
++// Pure 0xFAD UDP batches used to take the uncovered-event return. Scope this
++// preflight only to result-bearing batches, retaining the opaque/ACK contract.
++func (server *Server) validatePickupResultRelayBatch(batch game.GameplayBatch, sender, roomID uint16, wireGameID uint32) error {
++	var packages []game.GameplayDataPackage
++	for _, entry := range batch.Entries {
++		for _, message := range entry.Package.Messages {
++			if message.DataID == game.NotifyPlayerGetItem {
++				packages = append(packages, entry.Package)
++				break
++			}
++		}
++	}
++	if len(packages) == 0 {
++		return nil
++	}
++	state, exists := server.worldState().Room(roomID)
++	if !exists {
++		return fmt.Errorf("pickup result room %d is not active", roomID)
++	}
++	snapshot := state.Snapshot()
++	if snapshot.Phase != roomstate.PhaseInMatch || snapshot.ActiveGameID == 0 || batch.GameID != wireGameID {
++		return fmt.Errorf("pickup result is outside the current room/stage")
++	}
++	competitive, _ := server.competitiveBattle(snapshot.ActiveGameID)
++	adventure, _ := server.adventureBattle(snapshot.ActiveGameID)
++	return validatePickupResultPackages(packages, sender, wireGameID, competitive, adventure)
++}
+diff --git a/internal/server/probe/qqt2_native_event_authority.go b/internal/server/probe/qqt2_native_event_authority.go
+index fd59ea57..f92c69ab 100644
+--- a/internal/server/probe/qqt2_native_event_authority.go
++++ b/internal/server/probe/qqt2_native_event_authority.go
+@@ -153,11 +153,23 @@ func (server *Server) currentNativeRelayGameID(roomID uint16, sender *connection
+ // Validate only typed, covered events. Native ACK/opaque packets retain their
+ // transport contract. No bytes are rewritten or deduplicated by this guard.
+ func (server *Server) validateNativeActorRelayBatch(batch game.GameplayBatch, sender, roomID uint16, stageGameID uint32) (validationErr error) {
++	if err := server.validatePickupResultRelayBatch(batch, sender, roomID, stageGameID); err != nil {
++		return err
++	}
+ 	for _, entry := range batch.Entries {
+ 		for _, message := range entry.Package.Messages {
+-			if message.DataID <= 65535 {
+-				if err := validateActivityPeerEvent(game.GameEvent{Schema: uint16(message.DataID), Body: message.Data}); err != nil {
+-					return err
++			if message.DataID > 65535 {
++				continue
++			}
++			event := game.GameEvent{Schema: uint16(message.DataID), Body: message.Data}
++			if err := validateActivityPeerEvent(event); err != nil {
++				return err
++			}
++			if event.Schema == game.RequestGetItem || event.Schema == game.NotifyPlayerGetItem {
++				if room, ok := server.worldState().Room(roomID); ok {
++					if err := validateManagedPetPickup(server.activityRound(room.Snapshot().ActiveGameID), event); err != nil {
++						return err
++					}
+ 				}
+ 			}
+ 		}
+diff --git a/internal/server/probe/request_limits.go b/internal/server/probe/request_limits.go
+new file mode 100644
+index 00000000..c71d9baf
+--- /dev/null
++++ b/internal/server/probe/request_limits.go
+@@ -0,0 +1,726 @@
++package probe
++
++// Default-on, layered ingress protection for expensive and unauthenticated
++// request paths. Every table here is bounded; no wire identity (source address,
++// claimed UIN, magic bytes, X-Forwarded-For) is trusted before its own check.
++// Rejections drop or close the offending request/connection only; they never
++// ban an account or a shared NAT address.
++
++import (
++	"fmt"
++	"math"
++	"runtime"
++	"strings"
++	"sync"
++	"sync/atomic"
++	"time"
++)
++
++const (
++	requestGuardDefaultMaxUnauthenticatedTCP = 2048
++	requestGuardDefaultUnauthenticatedPerIP  = 256
++	requestGuardDefaultNewConnectionsPerMin  = 600
++	requestGuardDefaultNewConnectionsTotalS  = 300
++	requestGuardDefaultLoginAttemptsPerMin   = 600
++	requestGuardDefaultConcurrentVerifyMax   = 4
++	requestGuardDefaultTCPRequestsPerSecond  = 512
++	requestGuardDefaultTCPBytesPerSecond     = 1 << 20
++	requestGuardDefaultTCPBusinessPerSecond  = 40
++	requestGuardDefaultTCPScreenPerSecond    = 20
++	requestGuardDefaultTCPScreenBytesPerSec  = 4 << 20
++	requestGuardDefaultUDPDatagramsPerSecond = 2048
++	requestGuardDefaultUDPTotalPerSecond     = 262144
++	requestGuardDefaultHTTPRequestsPerSecond = 120
++
++	requestGuardTableCapacity = 8192
++	requestGuardUDPSourceCap  = 32768
++	requestGuardUDPSourceTTL  = 15 * time.Second
++	requestGuardVerifyWaiters = 32
++	requestGuardVerifyWait    = 2 * time.Second
++	requestLimitLogInterval   = 10 * time.Second
++
++	// How many ring slots a full table scans for a clean (debt-free) entry.
++	// A full table of debtors rejects the new key instead of resetting one of
++	// them, so rotating sources cannot erase their own penalty.
++	requestGuardMinPruneInterval = 100 * time.Millisecond
++)
++
++// requestGuardSettings is the resolved, immutable form of
++// Config.RequestGuards. A disabled layer is represented by a zero value.
++type requestGuardSettings struct {
++	maxUnauthenticatedTCP    int
++	unauthenticatedPerIP     int
++	newConnectionsRate       float64
++	newConnectionsBurst      float64
++	newConnectionsTotalRate  float64
++	newConnectionsTotalBurst float64
++	loginRate                float64
++	loginBurst               float64
++	concurrentVerifies       int
++	tcpRequestsRate          float64
++	tcpRequestsBurst         float64
++	tcpBytesRate             float64
++	tcpBytesBurst            float64
++	tcpBusinessRate          float64
++	tcpBusinessBurst         float64
++	tcpScreenRate            float64
++	tcpScreenBurst           float64
++	tcpScreenBytesRate       float64
++	tcpScreenBytesBurst      float64
++	udpSourceRate            float64
++	udpSourceBurst           float64
++	udpTotalRate             float64
++	udpTotalBurst            float64
++	httpSourceRate           float64
++	httpSourceBurst          float64
++}
++
++func resolveRequestGuardValue(value, fallback int) int {
++	if value == 0 {
++		return fallback
++	}
++	if value < 0 {
++		return 0
++	}
++	return value
++}
++
++// newConnectionsBurstFor gives a short reconnect burst to a whole NAT without
++// letting one address keep opening sockets at the same rate indefinitely.
++func newConnectionsBurstFor(perMinute int) float64 {
++	// One third of the minute allowance is available as a burst, so a whole
++	// NAT reconnecting at once is served while the sustained rate still binds.
++	burst := float64(perMinute) / 3
++	return math.Max(10, math.Min(float64(perMinute), burst))
++}
++
++// loginBurstFor keeps one shared address able to log several clients in at
++// once (cyber-cafe start-up) while a sustained brute force stays capped.
++func loginBurstFor(perMinute int) float64 {
++	burst := float64(perMinute) / 2
++	return math.Max(5, math.Min(float64(perMinute), burst))
++}
++
++func (server *Server) requestGuardSettings() requestGuardSettings {
++	guards := server.config.RequestGuards
++	settings := requestGuardSettings{
++		maxUnauthenticatedTCP: resolveRequestGuardValue(guards.MaxUnauthenticatedTCPConnections, requestGuardDefaultMaxUnauthenticatedTCP),
++		unauthenticatedPerIP:  resolveRequestGuardValue(guards.MaxUnauthenticatedConnectionsPerIP, requestGuardDefaultUnauthenticatedPerIP),
++		concurrentVerifies:    resolveRequestGuardValue(guards.MaxConcurrentPasswordVerifications, defaultConcurrentPasswordVerifications()),
++	}
++	perMinute := resolveRequestGuardValue(guards.NewConnectionsPerMinutePerIP, requestGuardDefaultNewConnectionsPerMin)
++	if perMinute > 0 {
++		settings.newConnectionsRate = float64(perMinute) / 60
++		settings.newConnectionsBurst = newConnectionsBurstFor(perMinute)
++	}
++	perMinute = resolveRequestGuardValue(guards.LoginAttemptsPerMinutePerIP, requestGuardDefaultLoginAttemptsPerMin)
++	if perMinute > 0 {
++		settings.loginRate = float64(perMinute) / 60
++		settings.loginBurst = loginBurstFor(perMinute)
++	}
++	perSecond := resolveRequestGuardValue(guards.NewConnectionsPerSecondTotal, requestGuardDefaultNewConnectionsTotalS)
++	if perSecond > 0 {
++		// Global churn backstop: covers distributed short-lived sockets while
++		// leaving room for a whole 500-client reconnect burst.
++		settings.newConnectionsTotalRate = float64(perSecond)
++		settings.newConnectionsTotalBurst = math.Max(2000, 4*float64(perSecond))
++	}
++	perSecond = resolveRequestGuardValue(guards.RequestsPerSecondPerConnection, requestGuardDefaultTCPRequestsPerSecond)
++	if perSecond > 0 {
++		settings.tcpRequestsRate = float64(perSecond)
++		settings.tcpRequestsBurst = 2 * float64(perSecond)
++	}
++	perSecond = resolveRequestGuardValue(guards.RequestBytesPerSecondPerConnection, requestGuardDefaultTCPBytesPerSecond)
++	if perSecond > 0 {
++		settings.tcpBytesRate = float64(perSecond)
++		settings.tcpBytesBurst = 4 * float64(perSecond)
++	}
++	perSecond = resolveRequestGuardValue(guards.BusinessRequestsPerSecondPerConnection, requestGuardDefaultTCPBusinessPerSecond)
++	if perSecond > 0 {
++		settings.tcpBusinessRate = float64(perSecond)
++		settings.tcpBusinessBurst = 2 * float64(perSecond)
++	}
++	perSecond = resolveRequestGuardValue(guards.ScreenRequestsPerSecondPerConnection, requestGuardDefaultTCPScreenPerSecond)
++	if perSecond > 0 {
++		settings.tcpScreenRate = float64(perSecond)
++		settings.tcpScreenBurst = 2 * float64(perSecond)
++	}
++	perSecond = resolveRequestGuardValue(guards.ScreenBytesPerSecondPerConnection, requestGuardDefaultTCPScreenBytesPerSec)
++	if perSecond > 0 {
++		settings.tcpScreenBytesRate = float64(perSecond)
++		settings.tcpScreenBytesBurst = 3 * float64(perSecond)
++	}
++	perSecond = resolveRequestGuardValue(guards.UDPDatagramsPerSecondPerSource, requestGuardDefaultUDPDatagramsPerSecond)
++	if perSecond > 0 {
++		settings.udpSourceRate = float64(perSecond)
++		settings.udpSourceBurst = 2 * float64(perSecond)
++	}
++	perSecond = resolveRequestGuardValue(guards.UDPDatagramsPerSecondTotal, requestGuardDefaultUDPTotalPerSecond)
++	if perSecond > 0 {
++		settings.udpTotalRate = float64(perSecond)
++		settings.udpTotalBurst = 2 * float64(perSecond)
++	}
++	perSecond = resolveRequestGuardValue(guards.HTTPRequestsPerSecondPerSource, requestGuardDefaultHTTPRequestsPerSecond)
++	if perSecond > 0 {
++		settings.httpSourceRate = float64(perSecond)
++		settings.httpSourceBurst = 2 * float64(perSecond)
++	}
++	return settings
++}
++
++// defaultConcurrentPasswordVerifications deliberately spends a small fraction
++// of the machine. Native proof verification is a database read plus HMAC, but
++// every login also does account lookups, so the gate stays narrow; the GM
++// Basic-auth verifier (a full PBKDF2) applies the same residual-core rule.
++// A 2-core host runs one at a time; larger hosts scale to the hard cap of four.
++func defaultConcurrentPasswordVerifications() int {
++	limit := runtime.GOMAXPROCS(0) / 4
++	if limit < 1 {
++		limit = 1
++	}
++	if limit > requestGuardDefaultConcurrentVerifyMax {
++		limit = requestGuardDefaultConcurrentVerifyMax
++	}
++	return limit
++}
++
++// tokenBucket is a single-key bucket. It is not safe for concurrent use; the
++// per-connection TCP budget relies on one reader goroutine per socket.
++type tokenBucket struct {
++	tokens  float64
++	rate    float64
++	burst   float64
++	updated time.Time
++	ready   bool
++}
++
++func (bucket *tokenBucket) configure(rate, burst float64) {
++	bucket.rate, bucket.burst = rate, burst
++}
++
++func (bucket *tokenBucket) allow(now time.Time, cost float64) bool {
++	if bucket.burst <= 0 || bucket.rate <= 0 {
++		return true
++	}
++	if !bucket.ready {
++		bucket.tokens, bucket.updated, bucket.ready = bucket.burst, now, true
++	} else if elapsed := now.Sub(bucket.updated).Seconds(); elapsed > 0 {
++		bucket.tokens = math.Min(bucket.burst, bucket.tokens+elapsed*bucket.rate)
++		bucket.updated = now
++	}
++	if bucket.tokens < cost {
++		return false
++	}
++	bucket.tokens -= cost
++	return true
++}
++
++type tokenBucketEntry struct {
++	tokens  float64
++	updated time.Time
++}
++
++// tokenBucketTable holds one bucket per key with a hard entry cap and no usage
++// reset through eviction. Existing keys are never removed to make room, so a
++// source that overspent keeps its debt until the bucket refills on its own.
++// A full table first prunes entries that owe nothing (or expired); if debtors
++// still fill it, unknown keys are rejected (overflow) until their debt clears.
++// Rotating source addresses therefore cannot buy a fresh burst by evicting
++// themselves or a live player.
++type tokenBucketTable struct {
++	mu         sync.Mutex
++	rate       float64
++	burst      float64
++	capacity   int
++	idleTTL    time.Duration
++	pruneEvery time.Duration
++	entries    map[string]*tokenBucketEntry
++	lastPrune  time.Time
++	overflow   uint64
++}
++
++func newTokenBucketTable(rate, burst float64, capacity int, idleTTL time.Duration) *tokenBucketTable {
++	if rate <= 0 || burst < 1 || capacity < 1 {
++		return nil
++	}
++	if idleTTL <= 0 {
++		// A debt-free bucket needs at most burst/rate seconds to refill.
++		idleTTL = time.Duration(4*burst/rate)*time.Second + 30*time.Second
++	}
++	pruneEvery := requestGuardMinPruneInterval
++	if capacity > requestGuardTableCapacity {
++		pruneEvery = time.Second
++	}
++	return &tokenBucketTable{
++		rate: rate, burst: burst, capacity: capacity, idleTTL: idleTTL, pruneEvery: pruneEvery,
++		entries: make(map[string]*tokenBucketEntry, min(capacity, 4096)),
++	}
++}
++
++// effectiveTokens is the balance the bucket would hold at now. It is computed
++// without mutating the entry so a full table can judge debt cheaply.
++func (table *tokenBucketTable) effectiveTokens(entry *tokenBucketEntry, now time.Time) float64 {
++	if entry == nil {
++		return 0
++	}
++	if elapsed := now.Sub(entry.updated).Seconds(); elapsed > 0 {
++		return math.Min(table.burst, entry.tokens+elapsed*table.rate)
++	}
++	// A backwards clock never refunds budget.
++	return entry.tokens
++}
++
++// clean reports whether the source owes nothing at now, i.e. whether its
++// balance would already be back at burst. idleTTL is deliberately not part of
++// this decision: a fixed TTL must never erase debt that needs longer than the
++// TTL to repay (for example new_connections_per_minute_per_ip=1 gives a burst
++// of 10 that needs 600s, while the TCP table TTL is 300s).
++func (table *tokenBucketTable) clean(entry *tokenBucketEntry, now time.Time) bool {
++	if entry == nil {
++		return false
++	}
++	return table.effectiveTokens(entry, now) >= table.burst-1e-9
++}
++
++// pruneLocked deletes entries that carry no debt. It runs at most once per
++// prune interval and stops early once it frees enough room, so a full table
++// under flood cannot turn every packet into a full-map scan.
++func (table *tokenBucketTable) pruneLocked(now time.Time) {
++	if !table.lastPrune.IsZero() && now.Sub(table.lastPrune) < table.pruneEvery {
++		return
++	}
++	table.lastPrune = now
++	target := max(1, table.capacity/64)
++	freed := 0
++	for key, entry := range table.entries {
++		if table.clean(entry, now) {
++			delete(table.entries, key)
++			freed++
++			if freed >= target {
++				return
++			}
++		}
++	}
++}
++
++func (table *tokenBucketTable) allow(key string, now time.Time, cost float64) bool {
++	if table == nil {
++		return true
++	}
++	if cost < 1 {
++		cost = 1
++	}
++	table.mu.Lock()
++	defer table.mu.Unlock()
++	entry := table.entries[key]
++	if entry == nil {
++		if len(table.entries) >= table.capacity {
++			table.pruneLocked(now)
++			if len(table.entries) >= table.capacity {
++				table.overflow++
++				return false
++			}
++		}
++		entry = &tokenBucketEntry{tokens: table.burst, updated: now}
++		table.entries[key] = entry
++	} else if elapsed := now.Sub(entry.updated).Seconds(); elapsed > 0 {
++		entry.tokens = math.Min(table.burst, entry.tokens+elapsed*table.rate)
++		entry.updated = now
++	}
++	if entry.tokens < cost {
++		return false
++	}
++	entry.tokens -= cost
++	return true
++}
++
++func (table *tokenBucketTable) overflowCount() uint64 {
++	if table == nil {
++		return 0
++	}
++	table.mu.Lock()
++	defer table.mu.Unlock()
++	return table.overflow
++}
++
++// boundedCounterTable tracks live per-source counts. Entries exist only while a
++// source holds at least one slot, so len(counts) is the number of live sources.
++// A full table therefore means every slot is occupied: new sources fail closed
++// instead of evicting a live one. There is deliberately no ring or eviction
++// path; a release always frees the entry, which keeps the map hard-bounded by
++// capacity through arbitrary acquire/release churn.
++type boundedCounterTable struct {
++	mu       sync.Mutex
++	capacity int
++	counts   map[string]int
++}
++
++func newBoundedCounterTable(capacity int) *boundedCounterTable {
++	if capacity < 1 {
++		return nil
++	}
++	return &boundedCounterTable{capacity: capacity, counts: make(map[string]int, capacity)}
++}
++
++func (table *boundedCounterTable) acquire(key string, limit int) bool {
++	if table == nil {
++		return true
++	}
++	table.mu.Lock()
++	defer table.mu.Unlock()
++	count, exists := table.counts[key]
++	if exists {
++		if limit > 0 && count >= limit {
++			return false
++		}
++		table.counts[key] = count + 1
++		return true
++	}
++	if len(table.counts) >= table.capacity {
++		return false
++	}
++	table.counts[key] = 1
++	return true
++}
++
++func (table *boundedCounterTable) release(key string) {
++	if table == nil || key == "" {
++		return
++	}
++	table.mu.Lock()
++	if count, exists := table.counts[key]; exists {
++		if count <= 1 {
++			delete(table.counts, key)
++		} else {
++			table.counts[key] = count - 1
++		}
++	}
++	table.mu.Unlock()
++}
++
++// requestLimitClass identifies an aggregated rejection counter. Each class
++// emits at most one diagnostic per interval, so a flood cannot produce one log
++// line per packet.
++const (
++	requestLimitClassNewConnection = iota
++	requestLimitClassUnauthenticatedConnections
++	requestLimitClassUnauthenticatedPerSource
++	requestLimitClassLoginAttempts
++	requestLimitClassVerifyGate
++	requestLimitClassTCPFrames
++	requestLimitClassTCPBytes
++	requestLimitClassTCPBusiness
++	requestLimitClassTCPScreen
++	requestLimitClassUDPSource
++	requestLimitClassUDPTotal
++	requestLimitClassHTTPRequests
++	requestLimitClassHTTPConnections
++	requestLimitClassHTTPAuth
++	requestLimitClassCount
++)
++
++var requestLimitClassNames = [requestLimitClassCount]string{
++	requestLimitClassNewConnection:              "tcp_new_connection_rate",
++	requestLimitClassUnauthenticatedConnections: "unauthenticated_tcp_total",
++	requestLimitClassUnauthenticatedPerSource:   "unauthenticated_tcp_per_source",
++	requestLimitClassLoginAttempts:              "login_attempt_rate",
++	requestLimitClassVerifyGate:                 "password_verification_concurrency",
++	requestLimitClassTCPFrames:                  "tcp_connection_request_rate",
++	requestLimitClassTCPBytes:                   "tcp_connection_byte_rate",
++	requestLimitClassTCPBusiness:                "tcp_business_request_rate",
++	requestLimitClassTCPScreen:                  "tcp_screen_frame_rate",
++	requestLimitClassUDPSource:                  "udp_source_datagram_rate",
++	requestLimitClassUDPTotal:                   "udp_total_datagram_rate",
++	requestLimitClassHTTPRequests:               "http_source_request_rate",
++	requestLimitClassHTTPConnections:            "http_listener_connection_limit",
++	requestLimitClassHTTPAuth:                   "http_auth_failure_rate",
++}
++
++type requestLimitCounters [requestLimitClassCount]atomic.Uint64
++type requestLimitLogClocks [requestLimitClassCount]atomic.Int64
++
++// requestGuardRuntime owns every shared ingress budget for one Server. It is
++// created lazily because several tests build Server literals directly.
++type requestGuardRuntime struct {
++	settings requestGuardSettings
++
++	unauthenticated       atomic.Int64
++	unauthenticatedByHost *boundedCounterTable
++	newConnectionsByHost  *tokenBucketTable
++	newConnectionsTotal   *tokenBucketTable
++	loginAttemptsByHost   *tokenBucketTable
++	udpSources            *tokenBucketTable
++	udpTotal              *tokenBucketTable
++	httpSources           *tokenBucketTable
++	verifyGate            chan struct{}
++	verifyWaiters         atomic.Int32
++
++	acceptSockets atomic.Uint64
++	closedSockets atomic.Uint64
++
++	rejections    requestLimitCounters
++	rejectionLogs requestLimitLogClocks
++}
++
++func (server *Server) requestGuard() *requestGuardRuntime {
++	server.requestGuardOnce.Do(func() {
++		settings := server.requestGuardSettings()
++		runtime := &requestGuardRuntime{settings: settings}
++		if settings.unauthenticatedPerIP > 0 {
++			runtime.unauthenticatedByHost = newBoundedCounterTable(requestGuardTableCapacity)
++		}
++		runtime.newConnectionsByHost = newTokenBucketTable(settings.newConnectionsRate, settings.newConnectionsBurst, requestGuardTableCapacity, 5*time.Minute)
++		runtime.newConnectionsTotal = newTokenBucketTable(settings.newConnectionsTotalRate, settings.newConnectionsTotalBurst, 1, time.Minute)
++		runtime.loginAttemptsByHost = newTokenBucketTable(settings.loginRate, settings.loginBurst, requestGuardTableCapacity, 5*time.Minute)
++		runtime.udpSources = newTokenBucketTable(settings.udpSourceRate, settings.udpSourceBurst, requestGuardUDPSourceCap, requestGuardUDPSourceTTL)
++		runtime.udpTotal = newTokenBucketTable(settings.udpTotalRate, settings.udpTotalBurst, 1, time.Minute)
++		runtime.httpSources = newTokenBucketTable(settings.httpSourceRate, settings.httpSourceBurst, requestGuardTableCapacity, time.Minute)
++		if settings.concurrentVerifies > 0 {
++			runtime.verifyGate = make(chan struct{}, settings.concurrentVerifies)
++		}
++		server.requestGuardState = runtime
++	})
++	return server.requestGuardState
++}
++
++func (server *Server) logRequestLimitRejection(class int, detail string) {
++	if class < 0 || class >= requestLimitClassCount {
++		return
++	}
++	guard := server.requestGuard()
++	total := guard.rejections[class].Add(1)
++	now := time.Now().UnixNano()
++	last := guard.rejectionLogs[class].Load()
++	if last != 0 && now-last < int64(requestLimitLogInterval) {
++		return
++	}
++	if !guard.rejectionLogs[class].CompareAndSwap(last, now) {
++		return
++	}
++	server.log(logEvent{
++		Level: "warn", Event: "request_limit_rejected",
++		Result: requestLimitClassNames[class], ErrorContext: detail,
++		MessageLength: int(total % 1_000_000),
++	})
++}
++
++// requestLimitSummary reports cumulative rejection counters for operators. It
++// is emitted from the existing ten-second UDP health tick and only when at
++// least one layer has rejected something.
++func (server *Server) requestLimitSummary() (string, bool) {
++	guard := server.requestGuard()
++	parts := make([]string, 0, requestLimitClassCount+1)
++	any := false
++	for class := 0; class < requestLimitClassCount; class++ {
++		if total := guard.rejections[class].Load(); total != 0 {
++			any = true
++			parts = append(parts, fmt.Sprintf("%s=%d", requestLimitClassNames[class], total))
++		}
++	}
++	if !any {
++		return "", false
++	}
++	parts = append(parts, fmt.Sprintf("unauthenticated_tcp_active=%d", guard.unauthenticated.Load()))
++	if overflow := guard.udpSources.overflowCount(); overflow != 0 {
++		parts = append(parts, fmt.Sprintf("udp_source_table_overflow=%d", overflow))
++	}
++	return strings.Join(parts, " "), true
++}
++
++// acquireVerifySlot serializes expensive password derivations. The wait queue
++// itself is capped, so a flood cannot park one goroutine per attempt for the
++// whole timeout; excess attempts are rejected immediately.
++func (server *Server) acquireVerifySlot() bool {
++	guard := server.requestGuard()
++	if guard.verifyGate == nil {
++		return true
++	}
++	select {
++	case guard.verifyGate <- struct{}{}:
++		return true
++	default:
++	}
++	if guard.verifyWaiters.Add(1) > requestGuardVerifyWaiters {
++		guard.verifyWaiters.Add(-1)
++		server.logRequestLimitRejection(requestLimitClassVerifyGate, "password_verification_queue_full")
++		return false
++	}
++	defer guard.verifyWaiters.Add(-1)
++	timer := time.NewTimer(requestGuardVerifyWait)
++	defer timer.Stop()
++	select {
++	case guard.verifyGate <- struct{}{}:
++		return true
++	case <-timer.C:
++		server.logRequestLimitRejection(requestLimitClassVerifyGate, "password_verification_wait_timeout")
++		return false
++	case <-server.done:
++		return false
++	}
++}
++
++func (server *Server) releaseVerifySlot() {
++	guard := server.requestGuard()
++	if guard.verifyGate == nil {
++		return
++	}
++	select {
++	case <-guard.verifyGate:
++	default:
++	}
++}
++
++// allowLoginAttempt charges the per-source budget shared by Hello, Proof and
++// Register. It runs before any database lookup or password derivation.
++func (server *Server) allowLoginAttempt(remote string) bool {
++	guard := server.requestGuard()
++	if guard.loginAttemptsByHost.allow(remoteHost(remote), time.Now(), 1) {
++		return true
++	}
++	server.logRequestLimitRejection(requestLimitClassLoginAttempts, "login_attempt_source_budget")
++	return false
++}
++
++// admitUnauthenticatedConnection reserves one unauthenticated handshake slot
++// for a newly accepted socket. Only a completed proof, a live game login or a
++// validated spectator ticket converts the slot; a claimed UIN never does.
++// The per-source budgets are charged first: a source that has already exceeded
++// its own allowance must not keep draining the shared total ban.
++func (server *Server) admitUnauthenticatedConnection(remote string) (func(), bool) {
++	guard := server.requestGuard()
++	now := time.Now()
++	host := remoteHost(remote)
++	// Source admission first: traffic that is already over its own source
++	// budget must not consume the shared total bucket other players rely on.
++	if !guard.newConnectionsByHost.allow(host, now, 1) {
++		server.logRequestLimitRejection(requestLimitClassNewConnection, "new_connection_source_budget")
++		return nil, false
++	}
++	if !guard.unauthenticatedByHost.acquire(host, guard.settings.unauthenticatedPerIP) {
++		server.logRequestLimitRejection(requestLimitClassUnauthenticatedPerSource, "unauthenticated_source_concurrency")
++		return nil, false
++	}
++	if !guard.newConnectionsTotal.allow("tcp-total", now, 1) {
++		guard.unauthenticatedByHost.release(host)
++		server.logRequestLimitRejection(requestLimitClassNewConnection, "new_connection_total_budget")
++		return nil, false
++	}
++	if limit := guard.settings.maxUnauthenticatedTCP; limit > 0 {
++		for {
++			active := guard.unauthenticated.Load()
++			if active >= int64(limit) {
++				guard.unauthenticatedByHost.release(host)
++				server.logRequestLimitRejection(requestLimitClassUnauthenticatedConnections, "unauthenticated_total_concurrency")
++				return nil, false
++			}
++			if guard.unauthenticated.CompareAndSwap(active, active+1) {
++				break
++			}
++		}
++	}
++	guard.acceptSockets.Add(1)
++	var once sync.Once
++	release := func() {
++		once.Do(func() {
++			guard.unauthenticatedByHost.release(host)
++			if guard.settings.maxUnauthenticatedTCP > 0 {
++				guard.unauthenticated.Add(-1)
++			}
++			guard.closedSockets.Add(1)
++		})
++	}
++	return release, true
++}
++
++// noteSessionAuthenticated retires the unauthenticated slot once the session
++// has proven its identity (completed challenge proof, live game login or a
++// validated spectator ticket). Safe to call repeatedly.
++func (server *Server) noteSessionAuthenticated(session *connectionSession) {
++	if session == nil || session.authAdmissionReleased.Load() {
++		return
++	}
++	if !session.authAdmissionReleased.CompareAndSwap(false, true) {
++		return
++	}
++	if session.releaseAuthAdmission != nil {
++		session.releaseAuthAdmission()
++	}
++}
++
++func (server *Server) releaseSessionAdmission(session *connectionSession) {
++	if session == nil {
++		return
++	}
++	session.authAdmissionReleased.Store(true)
++	if session.releaseAuthAdmission != nil {
++		session.releaseAuthAdmission()
++		session.releaseAuthAdmission = nil
++	}
++}
++
++// validateRequestGuardSettings rejects configurations that would either grow
++// unbounded work or contradict the documented 0=default/-1=disabled contract.
++func (config Config) validateRequestGuardSettings() error {
++	check := func(name string, value, minimum, maximum int) error {
++		if value == 0 || value == -1 {
++			return nil
++		}
++		if value < minimum || value > maximum {
++			return fmt.Errorf("request_guards.%s must be 0 (default), -1 (disabled) or between %d and %d", name, minimum, maximum)
++		}
++		return nil
++	}
++	guards := config.RequestGuards
++	if err := check("max_unauthenticated_tcp_connections", guards.MaxUnauthenticatedTCPConnections, 1, 65536); err != nil {
++		return err
++	}
++	if err := check("max_unauthenticated_connections_per_ip", guards.MaxUnauthenticatedConnectionsPerIP, 1, 65536); err != nil {
++		return err
++	}
++	if err := check("new_connections_per_minute_per_ip", guards.NewConnectionsPerMinutePerIP, 1, 600000); err != nil {
++		return err
++	}
++	if err := check("new_connections_per_second_total", guards.NewConnectionsPerSecondTotal, 1, 100000); err != nil {
++		return err
++	}
++	if err := check("login_attempts_per_minute_per_ip", guards.LoginAttemptsPerMinutePerIP, 1, 600000); err != nil {
++		return err
++	}
++	if err := check("max_concurrent_password_verifications", guards.MaxConcurrentPasswordVerifications, 1, 64); err != nil {
++		return err
++	}
++	if err := check("requests_per_second_per_connection", guards.RequestsPerSecondPerConnection, 1, 100000); err != nil {
++		return err
++	}
++	if err := check("request_bytes_per_second_per_connection", guards.RequestBytesPerSecondPerConnection, 1, 1<<30); err != nil {
++		return err
++	}
++	if err := check("business_requests_per_second_per_connection", guards.BusinessRequestsPerSecondPerConnection, 1, 100000); err != nil {
++		return err
++	}
++	if err := check("screen_requests_per_second_per_connection", guards.ScreenRequestsPerSecondPerConnection, 1, 1000); err != nil {
++		return err
++	}
++	if err := check("screen_bytes_per_second_per_connection", guards.ScreenBytesPerSecondPerConnection, 1, 1<<30); err != nil {
++		return err
++	}
++	if err := check("udp_datagrams_per_second_per_source", guards.UDPDatagramsPerSecondPerSource, 1, 1000000); err != nil {
++		return err
++	}
++	if err := check("udp_datagrams_per_second_total", guards.UDPDatagramsPerSecondTotal, 1, 1<<24); err != nil {
++		return err
++	}
++	if err := check("http_requests_per_second_per_source", guards.HTTPRequestsPerSecondPerSource, 1, 100000); err != nil {
++		return err
++	}
++	if err := check("gm_http_max_connections", guards.GMHTTPMaxConnections, 1, 4096); err != nil {
++		return err
++	}
++	if err := check("content_http_max_connections", guards.ContentHTTPMaxConnections, 1, 4096); err != nil {
++		return err
++	}
++	if err := check("mobile_spectator_max_connections", guards.MobileSpectatorMaxConnections, 1, 4096); err != nil {
++		return err
++	}
++	return nil
++}
+diff --git a/internal/server/probe/room_actor.go b/internal/server/probe/room_actor.go
+index c62236e7..313b6ed2 100644
+--- a/internal/server/probe/room_actor.go
++++ b/internal/server/probe/room_actor.go
+@@ -207,9 +207,15 @@ func (server *Server) roomActorRouteForTCP(session *connectionSession, packet []
+ 	case game.EnterRoomCommand:
+ 		request, decodeErr := game.DecodeLocalEnterRoomRequest(packet)
+ 		return request.RoomID, decodeErr == nil && request.RoomID != 0
++	case game.LeaveRoomCommand:
++		// A missing connection projection does not move a real departure
++		// outside its room's executor.
++		if session != nil && session.liveUIN.Load() == inspection.EnvelopeUIN && inspection.EnvelopeUIN != 0 {
++			binding, _, joined := server.worldState().PlayerRoom(inspection.EnvelopeUIN)
++			return binding.RoomID, joined && binding.PlayerID == session.routingPlayerID()
++		}
+ 	case game.CreateRoomCommand:
+ 		return 0, true
+-	default:
+-		return 0, false
+ 	}
++	return 0, false
+ }
+diff --git a/internal/server/probe/room_peer_udp.go b/internal/server/probe/room_peer_udp.go
+index de34d1d3..1abf8f6f 100644
+--- a/internal/server/probe/room_peer_udp.go
++++ b/internal/server/probe/room_peer_udp.go
+@@ -96,6 +96,10 @@ type roomPeerUDPSequenceRewrite struct {
+ // It is intentionally separate from the QQT message dispatcher and from
+ // NetCenter's independently recovered 10-byte relay envelope.
+ func (server *Server) handleLegacyUDPControl(connection *net.UDPConn, listenerName, connectionID, local string, remote *net.UDPAddr, data []byte) bool {
++	if game.IsNPCIntent(data) {
++		server.handleNPCIntent(connection, remote, data)
++		return true
++	}
+ 	if game.IsUDPRendezvousRecovery(data) {
+ 		server.handleUDPRendezvousRecovery(connection, listenerName, connectionID, local, remote, data)
+ 		return true
+@@ -118,6 +122,7 @@ func (server *Server) handleLegacyUDPControl(connection *net.UDPConn, listenerNa
+ 	if isLegacyUDPPeerHandshakeDatagram(data) {
+ 		handshake, err := game.DecodeLegacyUDPPeerHandshake(data)
+ 		if err != nil {
++			server.chargeUDPInvalidSource(remote, time.Now())
+ 			server.recordRoomPeerUDPRejection(roomPeerUDPRejectInvalidCompactHandshake, logEvent{
+ 				Level: "warn", Event: "room_peer_udp_handshake_rejected", ConnectionID: connectionID,
+ 				MessageLength: len(data), Result: "invalid_packet", ErrorContext: err.Error(),
+@@ -133,6 +138,7 @@ func (server *Server) handleLegacyUDPControl(connection *net.UDPConn, listenerNa
+ 	}
+ 	packet, err := game.DecodeLegacyUDPControlPacket(data)
+ 	if err != nil {
++		server.chargeUDPInvalidSource(remote, time.Now())
+ 		server.recordRoomPeerUDPRejection(roomPeerUDPRejectInvalidControl, logEvent{
+ 			Level: "warn", Event: "legacy_udp_control_rejected", ConnectionID: connectionID,
+ 			MessageLength: len(data), Result: "invalid_packet", ErrorContext: err.Error(),
+diff --git a/internal/server/probe/server.go b/internal/server/probe/server.go
+index 79ca2873..e52d6ff3 100644
+--- a/internal/server/probe/server.go
++++ b/internal/server/probe/server.go
+@@ -56,6 +56,16 @@ const (
+ )
+ 
+ type Server struct {
++	disconnectMu               sync.Mutex
++	disconnectStates           map[[16]byte]*disconnectState
++	roomCoinNotices            sync.Map // room ID -> one replaceable publication generation
++	roomCoinPendingRooms       sync.Map // pending stable game ID -> room ID; cleared on delivery/start
++	roomCoinQueueTestHook      func(completedRoomRecipient, uint32, []roomCoinNoticeRow) bool
++	competitiveCompletions     sync.Map // game ID -> immutable captured completion
++	competitiveCompletionOnce  sync.Once
++	competitiveCompletionSlots chan struct{}
++	competitiveCompletionWG    sync.WaitGroup
++	matchTaskPublications      sync.Map                // completion key -> retry a post-terminal outbox release
+ 	nativeDataHooks            *nativeDataHookRegistry // cold init only; nil by default
+ 	adventureDamageCompletions sync.Map                // stable game ID -> bounded, short-lived audit completion
+ 	activityRounds             sync.Map                // game ID -> *activityRound; each round owns its scene ledger.
+@@ -69,46 +79,74 @@ type Server struct {
+ 	registrationIPs         registrationIPState
+ 
+ 	adventureDifficultyClock func() time.Time
++	// Nil in production; per-server clock seam for admission boundary tests.
++	entryClock func() time.Time
+ 
+ 	serverLifecycle
+ 	authenticationState
+ 
+-	gameDataSeq            atomic.Uint32
+-	capture                *capture.Writer
+-	captureStopped         atomic.Bool
+-	mapCatalog             *mapdata.Catalog
+-	adventureRules         *mapdata.AdventureRules
+-	roleRules              *roledata.Rules
+-	equipmentCatalog       *equipment.Catalog
+-	forgeCatalog           *craftcatalog.Catalog
+-	combineCatalog         *craftcatalog.CombineCatalog
+-	itemKindsByID          map[uint16]string
+-	itemNamesByID          map[uint16]string
+-	itemEffectCatalog      *itemeffect.Catalog
+-	breakEggCatalog        *functionitem.BreakEggCatalog
+-	shopCatalog            *shopcatalog.Catalog
+-	taskCatalog            *taskcatalog.Catalog
+-	playerStore            *persistence.PlayerStore
+-	playerService          *application.PlayerService
+-	world                  *application.World
+-	petCardsByItem         map[uint16]petcatalog.CardLink
+-	petCardItemByType      map[uint32]uint16
+-	petInnateSkillsByType  map[uint32][]byte
+-	petSkillBooksByItem    map[uint16]petcatalog.SkillBookLink
+-	petSkillItemByID       map[byte]uint16
+-	petFoodsByItem         map[uint16]petcatalog.FoodLink
+-	petExperienceTable     []uint32
+-	logFile                *rotatingLogFile
+-	logWriter              io.Writer
+-	logMu                  sync.Mutex
+-	applicationMu          sync.Mutex
+-	roomActors             roomActorSystem
+-	roomReadyTimeouts      roomReadyTimeoutRegistry
+-	roomLobbyPushes        roomLobbyCoalescer
+-	roomLobbyCache         roomLobbyDeferredCache
+-	battleMu               sync.RWMutex
+-	battles                map[uint32]*match.AdventureBattle
+-	competitiveBattles     map[uint32]*match.CompetitiveBattle
++	gameDataSeq           atomic.Uint32
++	capture               *capture.Writer
++	captureStopped        atomic.Bool
++	mapCatalog            *mapdata.Catalog
++	adventureRules        *mapdata.AdventureRules
++	roleRules             *roledata.Rules
++	equipmentCatalog      *equipment.Catalog
++	forgeCatalog          *craftcatalog.Catalog
++	combineCatalog        *craftcatalog.CombineCatalog
++	itemKindsByID         map[uint16]string
++	itemNamesByID         map[uint16]string
++	itemEffectCatalog     *itemeffect.Catalog
++	breakEggCatalog       *functionitem.BreakEggCatalog
++	shopCatalog           *shopcatalog.Catalog
++	taskCatalog           *taskcatalog.Catalog
++	playerStore           *persistence.PlayerStore
++	playerService         *application.PlayerService
++	world                 *application.World
++	petCardsByItem        map[uint16]petcatalog.CardLink
++	petCardItemByType     map[uint32]uint16
++	petInnateSkillsByType map[uint32][]byte
++	petSkillBooksByItem   map[uint16]petcatalog.SkillBookLink
++	petSkillItemByID      map[byte]uint16
++	petFoodsByItem        map[uint16]petcatalog.FoodLink
++	petExperienceTable    []uint32
++	logFile               *rotatingLogFile
++	logWriter             io.Writer
++	logMu                 sync.Mutex
++	applicationMu         sync.Mutex
++	roomActors            roomActorSystem
++	roomReadyTimeouts     roomReadyTimeoutRegistry
++	roomLobbyPushes       roomLobbyCoalescer
++	roomLobbyCache        roomLobbyDeferredCache
++	battleMu              sync.RWMutex
++	battles               map[uint32]*match.AdventureBattle
++	competitiveBattles    map[uint32]*match.CompetitiveBattle
++	settlementMu          sync.Mutex
++	settlementGates       map[uint32]*roomSettlementGate
++	settlementOwners      atomic.Uint64
++	// settlementPruneHook is a per-server test seam (see pruneSettlementGatesLocked).
++	settlementPruneHook func(gameID uint32)
++	// competitiveFinishTestHook is a per-server test seam for a post-commit
++	// actor finalization failure (nil in production).
++	competitiveFinishTestHook func() error
++	// settlementCleanupHold is a per-server test seam invoked while the
++	// void-only cleanup lease holds the game gate. Nil in production.
++	settlementCleanupHold func()
++	// settlementNoneBeforeAbandon is a per-server test seam invoked after a
++	// typed-None resume promotes its evidence and before the gate is abandoned.
++	settlementNoneBeforeAbandon func()
++	// competitiveWorkerPreClaim is a per-server test seam invoked after the
++	// worker froze its plan and before its first gate claim. Nil in production.
++	competitiveWorkerPreClaim func()
++	// settlementRecoveries holds one small immutable record per Unresolved
++	// settlement. It is guarded by settlementMu and bounded by the settlement
++	// gate capacity; it never references a battle or a live session.
++	settlementRecoveries map[uint32]*roomSettlementRecovery
++	// settlementCommitted records the in-process proof that a game's room-wide
++	// reward transaction actually returned success. Per-stage receipts alone
++	// are not proof: a departure writes the same stage ID before the final
++	// settlement runs. Guarded by settlementMu, bounded by the gate capacity.
++	settlementCommitted    map[uint32]time.Time
+ 	workbookDeliveries     map[uint32]*workbookDeliveryRound
+ 	competitiveAIMu        sync.Mutex
+ 	competitiveAIPolicy    battleengine.Policy
+@@ -123,6 +161,8 @@ type Server struct {
+ 	liveSessions           map[net.Conn]*connectionSession
+ 	tcpSenders             map[net.Conn]*tcpSender
+ 	tcpIngress             tcpIngressState
++	requestGuardOnce       sync.Once
++	requestGuardState      *requestGuardRuntime
+ 	ipBansMu               sync.RWMutex
+ 	ipBans                 map[string]persistence.IPBan
+ 	roomPeerUDPMu          sync.Mutex
+@@ -136,6 +176,7 @@ type Server struct {
+ 	roomPeerBandwidth      roomPeerBandwidthCounters
+ 	transportTraffic       transportTrafficCounters
+ 	peerDirectProbes       peerDirectProbeRegistry
++	npcIntents             npcIntentRegistry
+ 	roomPeerCompression    roomPeerCompressionRegistry
+ 	roomPeerRejections     roomPeerUDPRejectionDiagnostics
+ 	roomPeerInputBudget    roomPeerInputMinuteBudget
+@@ -155,10 +196,21 @@ type Server struct {
+ 	securityObserver         *securityaudit.Observer
+ 	securityGeometry         sync.Map
+ 	adventureGuardBoot       string
++
++	// Auxiliary-history retention state: at most one round at a time and at
++	// most one failure warning per hour (see runAuxiliaryHistoryMaintenance).
++	auxiliaryHistoryRunning    atomic.Bool
++	auxiliaryHistoryWarnedUnix atomic.Int64
+ }
+ 
+ type connectionSession struct {
++	disconnectClosedUnix        atomic.Int64
++	inventoryPageItems          []game.ItemInfo // View only; never persisted as ownership.
++	inventoryPageNext           time.Time
++	inventoryPageVersion        uint64 // Snapshot of accepted non-page notifications.
++	inventoryOutboundVersion    atomic.Uint64
+ 	petrificationReady          atomic.Bool
++	petrificationSlide          atomic.Bool
+ 	petrificationDiagnosticNext time.Time
+ 	// Scoped to one TCP dispatch. The connection drains this work after its
+ 	// room-actor turn, before reading another packet or completing disconnect.
+@@ -168,6 +220,7 @@ type connectionSession struct {
+ 	contestReady           atomic.Bool
+ 	teamStepsReady         atomic.Bool
+ 	contestReads           contestReadBudget
++	activityLandingRejects pickupNoticeLimiter
+ 	petCodexRead           petCodexReadCache
+ 	contestPlan            *contestPlan
+ 	// Revokes this transport for either moderation or a newer district login;
+@@ -177,11 +230,14 @@ type connectionSession struct {
+ 	// Its transport lock is independent of the actor lock; lobby list polling
+ 	// must not repeatedly enqueue an unchanged full courage balance.
+ 	adventureStateReady      atomic.Bool
++	blastWaveReady           atomic.Bool
+ 	adventureIconsReady      atomic.Bool
+ 	roomSignupReady          atomic.Bool
+ 	matchStartReady          atomic.Bool
++	petEggsReady             atomic.Bool
+ 	adventureDifficultyReady atomic.Bool
+ 	adventureDamageReady     atomic.Bool
++	adventureDamageVersion   atomic.Uint32
+ 	regionReadyStage         atomic.Uint32
+ 	regionControlAt          time.Time
+ 	regionControlCount       uint32
+@@ -198,19 +254,31 @@ type connectionSession struct {
+ 	competitivePointsNoticeGameID uint32
+ 	// Account binding includes non-owning shop/continuation sockets; liveUIN
+ 	// deliberately remains zero on those sockets for single-owner protection.
+-	boundUIN      atomic.Uint32
+-	projectionMu  sync.Mutex
+-	projections   []sessionProjection
+-	done          chan struct{}
+-	transportDone chan struct{}
++	boundUIN atomic.Uint32
++	// First-login/list timing records are bounded to this socket.
++	lobbyDiagnosticBits atomic.Uint32
++	// Only lobby continuation candidates publish here. Departure must filter
++	// by account and socket purpose before waiting for another session's lock.
++	continuationUIN atomic.Uint32
++	projectionMu    sync.Mutex
++	projections     []sessionProjection
++	done            chan struct{}
++	transportDone   chan struct{}
+ 	// done stops background senders before departure. cleanupDone additionally
+ 	// waits for room settlement, lobby removal and live-session unregistration.
+-	cleanupDone    chan struct{}
+-	loginAdmission *districtLoginAdmission
+-	auxiliary      bool
+-	continuation   bool
+-	UIN            uint32
+-	Profile        game.PlayerProfile
++	cleanupDone chan struct{}
++	// Default-on ingress budgets for this socket. Only the connection reader
++	// goroutine spends them; the unauthenticated admission slot is released by
++	// a completed proof, a live login or a validated spectator ticket, never by
++	// a claimed UIN.
++	ingress               tcpIngressBudget
++	authAdmissionReleased atomic.Bool
++	releaseAuthAdmission  func()
++	loginAdmission        *districtLoginAdmission
++	auxiliary             bool
++	continuation          bool
++	UIN                   uint32
++	Profile               game.PlayerProfile
+ 	// Kept across profile reloads until the client's expired icon is cleared.
+ 	inventoryExpiries map[uint16]game.ItemInfo
+ 	// Only a scalar bonus for this live session is cached, never a full profile
+@@ -540,6 +608,8 @@ type BoundAddress struct {
+ }
+ 
+ type logEvent struct {
++	TCPDispatchTiming *tcpDispatchTimingReport     `json:"tcp_dispatch_timing,omitempty"`
++	RequestTiming     *requestTimingReport         `json:"request_timing,omitempty"`
+ 	WorkbookDelivery  *workbookDeliveryRejection   `json:"workbook_delivery,omitempty"`
+ 	TransportTraffic  *transportTrafficReport      `json:"transport_traffic,omitempty"`
+ 	UDPIngress        *udpIngressReport            `json:"udp_ingress,omitempty"`
+@@ -667,6 +737,18 @@ func New(config Config) (*Server, error) {
+ 		return nil, err
+ 	}
+ 	playerStore, playerService := playerRuntime.store, playerRuntime.service
++	if playerStore != nil {
++		if err := playerStore.RecoverMatchTasks(context.Background()); err != nil {
++			playerStore.Close()
++			return nil, fmt.Errorf("recover match tasks: %w", err)
++		}
++		// Public lobby projection reads must not occupy the single connection
++		// used by account authentication, balances and durable mutations.
++		if err := playerStore.EnableLobbyReadPool(context.Background(), localLobbyReadPoolSize); err != nil {
++			playerStore.Close()
++			return nil, fmt.Errorf("prepare lobby read pool: %w", err)
++		}
++	}
+ 	if catalog != nil {
+ 		if _, ok := catalog.Map(contests.DamageMapID); ok {
+ 			if err := catalog.AddAdventureStageVariant(contests.DamageClientMapID, contests.DamageMapID); err != nil {
+@@ -677,12 +759,6 @@ func New(config Config) (*Server, error) {
+ 			}
+ 		}
+ 	}
+-	if playerStore != nil {
+-		if err := playerStore.InterruptContests(context.Background(), time.Now()); err != nil {
+-			playerStore.Close()
+-			return nil, err
+-		}
+-	}
+ 	var sessionPath string
+ 	var captureWriter *capture.Writer
+ 	if config.CapturePackets {
+@@ -861,6 +937,13 @@ func (server *Server) Start(ctx context.Context) error {
+ 		server.mu.Unlock()
+ 		return fmt.Errorf("server already closed")
+ 	}
++	// A canceled start must not mutate persisted contest state or bind any
++	// listener. Returning before the lifecycle is touched keeps the instance
++	// reusable by a caller that retries with a live context.
++	if err := ctx.Err(); err != nil {
++		server.mu.Unlock()
++		return fmt.Errorf("start: %w", err)
++	}
+ 	server.started = true
+ 	if server.config.MobileSpectator != nil {
+ 		if err := server.startMobileSpectator(ctx); err != nil {
+@@ -869,7 +952,14 @@ func (server *Server) Start(ctx context.Context) error {
+ 			return err
+ 		}
+ 	}
+-	for _, config := range server.config.Listeners {
++	// Bind every game/admin listener before committing contest interruption.
++	// A launch that fails here must leave contests owned by another live
++	// instance untouched. Serving is deferred until the cleanup commits, so no
++	// game or GM request is accepted against pre-cleanup state.
++	type serveFunc func()
++	var pendingServes []serveFunc
++	for _, listenerConfig := range server.config.Listeners {
++		config := listenerConfig
+ 		switch config.Network {
+ 		case "tcp":
+ 			listener, err := net.Listen("tcp", config.Address)
+@@ -880,8 +970,10 @@ func (server *Server) Start(ctx context.Context) error {
+ 			}
+ 			server.closers = append(server.closers, listener)
+ 			server.addresses = append(server.addresses, BoundAddress{Name: config.Name, Network: config.Network, Address: listener.Addr().String()})
+-			server.wg.Add(1)
+-			go server.serveTCP(ctx, listener, config)
++			pendingServes = append(pendingServes, func() {
++				server.wg.Add(1)
++				go server.serveTCP(ctx, listener, config)
++			})
+ 		case "udp":
+ 			address, err := net.ResolveUDPAddr("udp", config.Address)
+ 			if err != nil {
+@@ -906,8 +998,10 @@ func (server *Server) Start(ctx context.Context) error {
+ 			}
+ 			server.closers = append(server.closers, connection)
+ 			server.addresses = append(server.addresses, BoundAddress{Name: config.Name, Network: config.Network, Address: connection.LocalAddr().String()})
+-			server.wg.Add(1)
+-			go server.serveUDP(ctx, connection, config)
++			pendingServes = append(pendingServes, func() {
++				server.wg.Add(1)
++				go server.serveUDP(ctx, connection, config)
++			})
+ 		}
+ 	}
+ 	if server.gmHandler != nil {
+@@ -918,32 +1012,56 @@ func (server *Server) Start(ctx context.Context) error {
+ 			return fmt.Errorf("listen GM HTTP/%s: %w", server.config.GMHTTPAddress, err)
+ 		}
+ 		httpServer := &http.Server{
+-			Handler: server.gmHandler, ReadHeaderTimeout: 5 * time.Second,
++			Handler: server.requestLimitHTTP(server.gmHandler), ReadHeaderTimeout: 5 * time.Second,
+ 			ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second,
++			MaxHeaderBytes: 16 << 10,
+ 		}
+ 		server.gmHTTPServer = httpServer
+ 		server.closers = append(server.closers, listener)
+ 		server.addresses = append(server.addresses, BoundAddress{Name: "gm-http", Network: "http", Address: listener.Addr().String()})
+-		server.wg.Add(1)
+-		go func() {
+-			defer server.wg.Done()
+-			if err := httpServer.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) && !errors.Is(err, net.ErrClosed) && ctx.Err() == nil {
+-				server.recordError(fmt.Errorf("serve GM HTTP: %w", err))
+-			}
+-		}()
++		pendingServes = append(pendingServes, func() {
++			server.wg.Add(1)
++			go func() {
++				defer server.wg.Done()
++				if err := httpServer.Serve(server.limitedHTTPListenerFor(listener, httpListenerGM)); err != nil && !errors.Is(err, http.ErrServerClosed) && !errors.Is(err, net.ErrClosed) && ctx.Err() == nil {
++					server.recordError(fmt.Errorf("serve GM HTTP: %w", err))
++				}
++			}()
++		})
+ 	}
+-	startChatIdleRewards := server.playerStore != nil
+ 	if err := server.startActivityContentHTTP(ctx); err != nil {
+ 		server.mu.Unlock()
+ 		_ = server.Close()
+ 		return fmt.Errorf("listen activity content: %w", err)
+ 	}
++	// Commit the restart cleanup only after every possibly failing bind has
++	// succeeded, and still before game/admin serving begins. A cancellation
++	// observed here aborts without touching contest rows. InterruptContests
++	// runs one SQLite transaction that rolls back on cancellation or error, so
++	// passing ctx cannot leave a half-applied cleanup; an error still fails
++	// the start closed instead of accepting clients.
++	if server.playerStore != nil {
++		if err := ctx.Err(); err != nil {
++			server.mu.Unlock()
++			_ = server.Close()
++			return fmt.Errorf("start: %w", err)
++		}
++		if interruptErr := server.playerStore.InterruptContests(ctx, time.Now()); interruptErr != nil {
++			server.mu.Unlock()
++			_ = server.Close()
++			return fmt.Errorf("interrupt contests: %w", interruptErr)
++		}
++	}
++	for _, startServe := range pendingServes {
++		startServe()
++	}
++	startChatIdleRewards := server.playerStore != nil
+ 	if startChatIdleRewards {
+-		server.wg.Add(2)
++		server.wg.Add(3)
+ 	}
+ 	startAdventureMarriageRewards := server.playerStore != nil && server.playerService != nil
+ 	if startAdventureMarriageRewards {
+-		server.wg.Add(1)
++		server.wg.Add(2)
+ 	}
+ 	if server.adventureSecurity != nil {
+ 		server.wg.Add(1)
+@@ -961,9 +1079,13 @@ func (server *Server) Start(ctx context.Context) error {
+ 	if startChatIdleRewards {
+ 		go server.runChatIdleRewards(ctx)
+ 		go server.runPetCare(ctx)
++		// Bounded auxiliary-history retention shares the player store with the
++		// loops above but never runs inside their ticks.
++		go server.runAuxiliaryHistoryMaintenance(ctx)
+ 	}
+ 	if startAdventureMarriageRewards {
+ 		go server.runAdventureMarriageRewards(ctx)
++		go server.runMatchTaskOutbox(ctx)
+ 	}
+ 	go func() {
+ 		select {
+@@ -984,7 +1106,7 @@ func (server *Server) Start(ctx context.Context) error {
+ 	if petSeconds == 0 {
+ 		petSeconds = 10
+ 	}
+-	server.log(logEvent{Level: "info", Event: "workorder_rules_loaded", Result: fmt.Sprintf("20260924-pet-growth-r1 short_round_seconds=%d short_round_points=%d pet_xp_seconds=%d pet_thresholds=%v hunger_seconds=20 mood_seconds=40", server.config.DailyPointRules.MinimumRoundSeconds, server.config.DailyPointRules.ShortRoundPoints, petSeconds, server.petExperienceTable)})
++	server.log(logEvent{Level: "info", Event: "workorder_rules_loaded", Result: fmt.Sprintf("competitive_xp_min_ms=%d competitive_short_xp=0 legacy_currency_min_seconds=%d pet_xp_seconds=%d pet_thresholds=%v hunger_seconds=20 mood_seconds=40", competitiveMinimumExperienceMS, server.config.DailyPointRules.MinimumRoundSeconds, petSeconds, server.petExperienceTable)})
+ 	return nil
+ }
+ 
+@@ -1040,6 +1162,7 @@ func (server *Server) closeResources() error {
+ 	// wait deliberately happens without server.mu: command error reporting also
+ 	// uses that mutex, and holding it here would recreate a shutdown deadlock.
+ 	server.roomReadyTimeouts.close()
++	server.competitiveCompletionWG.Wait()
+ 	server.roomLobbyPushes.close()
+ 	server.roomLobbyCache.close()
+ 	server.roomActors.close()
+@@ -1157,8 +1280,16 @@ func (server *Server) serveTCP(ctx context.Context, listener net.Listener, confi
+ 			return
+ 		}
+ 		retryDelay = 0
++		// Bound unauthenticated handshakes and new-socket rate per source
++		// before any session, buffer or handler goroutine is allocated.
++		releaseAdmission, admitted := server.admitUnauthenticatedConnection(connection.RemoteAddr().String())
++		if !admitted {
++			_ = connection.Close()
++			continue
++		}
+ 		if !server.tcpIngress.acquire(server.config.tcpMaxConnections()) {
+ 			_ = connection.Close()
++			releaseAdmission()
+ 			if total, emit := server.tcpIngress.reject(time.Now()); emit {
+ 				server.log(logEvent{Level: "warn", Event: "tcp_connection_limit", Result: fmt.Sprintf("max_%d_rejected_total_%d", server.config.tcpMaxConnections(), total), Network: "tcp"})
+ 			}
+@@ -1169,12 +1300,18 @@ func (server *Server) serveTCP(ctx context.Context, listener net.Listener, confi
+ 		go func() {
+ 			defer server.wg.Done()
+ 			defer server.tcpIngress.release()
+-			server.handleTCP(ctx, connection, config, id)
++			server.handleTCP(ctx, connection, config, id, releaseAdmission)
+ 		}()
+ 	}
+ }
+ 
+-func (server *Server) handleTCP(ctx context.Context, connection net.Conn, config ListenerConfig, id string) {
++func (server *Server) handleTCP(ctx context.Context, connection net.Conn, config ListenerConfig, id string, releaseAdmission func()) {
++	// The admission slot is returned on every exit path, including the IP-ban
++	// and registration refusals below. The release closure is idempotent, so a
++	// later session-scoped release cannot double-count.
++	if releaseAdmission != nil {
++		defer releaseAdmission()
++	}
+ 	registered := false
+ 	defer func() {
+ 		if !registered {
+@@ -1186,7 +1323,12 @@ func (server *Server) handleTCP(ctx context.Context, connection net.Conn, config
+ 		server.logQQT4TCPIngressEvent(qqt4TCPIPBanDiagnostic, false, logEvent{Level: "warn", Event: "connection_ip_ban_rejected", ConnectionID: id, RemoteAddress: remote})
+ 		return
+ 	}
+-	session := &connectionSession{Profile: server.config.seedPlayerProfile(), done: make(chan struct{}), transportDone: make(chan struct{}), cleanupDone: make(chan struct{})}
++	session := &connectionSession{Profile: server.config.seedPlayerProfile(), done: make(chan struct{}), transportDone: make(chan struct{}), cleanupDone: make(chan struct{}), releaseAuthAdmission: releaseAdmission}
++	defer func() {
++		// A socket that never proved an account identity returns its handshake
++		// slot here whether it was closed by policy or by the client.
++		server.releaseSessionAdmission(session)
++	}()
+ 	defer close(session.cleanupDone)
+ 	if !server.registerLiveSession(session, connection, id, local, remote) {
+ 		return
+@@ -1270,15 +1412,18 @@ func (server *Server) handleTCP(ctx context.Context, connection net.Conn, config
+ 					frame := append([]byte(nil), pending[:declared]...)
+ 					pending = pending[declared:]
+ 					frameStartedAt = time.Time{}
+-					if len(pending) != 0 {
+-						frameStartedAt = receivedAt
+-					}
+ 					server.prepareSessionContinuation(config, session, id, frame)
+-					keepConnection := server.handleTCPMessage(connection, config, session, id, local, remote, frame)
++					keepConnection := server.handleTCPMessageReceived(connection, config, session, id, local, remote, frame, receivedAt)
+ 					if !keepConnection {
+ 						return
+ 					}
+ 				}
++				// Only a completed frame clears the clock. A new trailing frame
++				// gets its read budget when dispatch gives control back to the
++				// reader. More bytes of the same partial frame never renew it.
++				if len(pending) != 0 && frameStartedAt.IsZero() {
++					frameStartedAt = time.Now()
++				}
+ 				if len(pending) > server.config.MaxPacketSize {
+ 					server.logQQT4TCPIngressEvent(qqt4TCPFrameDiagnostic, qqt4TCPHasIdentifiedSession(session), logEvent{Level: "warn", Event: "tcp_frame_rejected", ConnectionID: id, MessageLength: len(pending), Result: config.Name, ErrorContext: "buffered partial frame exceeds max_packet_bytes", Network: "tcp", LocalAddress: local, RemoteAddress: remote})
+ 					return
+@@ -1286,7 +1431,7 @@ func (server *Server) handleTCP(ctx context.Context, connection net.Conn, config
+ 			} else {
+ 				frameStartedAt = time.Time{}
+ 				server.prepareSessionContinuation(config, session, id, data)
+-				keepConnection := server.handleTCPMessage(connection, config, session, id, local, remote, data)
++				keepConnection := server.handleTCPMessageReceived(connection, config, session, id, local, remote, data, receivedAt)
+ 				if !keepConnection {
+ 					return
+ 				}
+@@ -1314,6 +1459,25 @@ func (server *Server) handleTCP(ctx context.Context, connection net.Conn, config
+ }
+ 
+ func (server *Server) handleTCPMessage(connection net.Conn, config ListenerConfig, session *connectionSession, id, local, remote string, data []byte) bool {
++	return server.handleTCPMessageReceived(connection, config, session, id, local, remote, data, time.Now())
++}
++
++func (server *Server) handleTCPMessageReceived(connection net.Conn, config ListenerConfig, session *connectionSession, id, local, remote string, data []byte, receivedAt time.Time) bool {
++	startedAt := time.Now()
++	// Charge the connection's layered budget before packet capture, decoding
++	// or any database work. A denied frame is dropped; only a continuous
++	// stream of denials closes the connection.
++	if allowed, closeConnection := server.admitTCPIngressFrame(session, remote, data); !allowed {
++		return !closeConnection
++	}
++	if isDisconnectQuery(data) {
++		if config.Response.QQTLoginSuccess && !config.Response.shopEnabled() {
++			if reply := server.disconnectQuery(data); reply != nil {
++				server.writeTCP(connection, id, local, remote, reply, "disconnect_status_reply")
++			}
++		}
++		return false
++	}
+ 	// Separate, ticket-authenticated, bounded image channel. Never pass image
+ 	// bytes or bearer tickets to the legacy game decoder or packet capture.
+ 	if len(data) >= 8 && string(data[4:8]) == "QSV1" {
+@@ -1327,8 +1491,11 @@ func (server *Server) handleTCPMessage(connection net.Conn, config ListenerConfi
+ 		session.mu.Unlock()
+ 		return keepConnection
+ 	}
++	timing := tcpDispatchTimingSample{readCompleted: receivedAt, started: startedAt}
++	defer timing.finish(server, session, id, data)
+ 	if config.Response.QQTLoginSuccess && !config.Response.shopEnabled() {
+ 		if request, err := game.DecodeLocalLoginRequest(data); err == nil {
++			timing.noteCommand(game.LoginCommand)
+ 			// A departing owner may need this incoming session's mutex while
+ 			// cancelling a continuation. Never wait for it under session.mu or
+ 			// inside a room actor, and keep competing logins in account order.
+@@ -1365,16 +1532,24 @@ func (server *Server) handleTCPMessage(connection net.Conn, config ListenerConfi
+ 			afterUnlock    func()
+ 		}
+ 		dispatch := func() (fastResult, error) {
++			timing.executorEntered = time.Now()
+ 			session.mu.Lock()
++			timing.sessionAcquired = time.Now()
+ 			defer session.mu.Unlock()
++			defer func() { timing.sessionReleased = time.Now() }()
+ 			server.applyPendingSessionProfile(session)
+ 			session.applyPendingProjections()
++			timing.handlerStarted = time.Now()
+ 			keepConnection, afterUnlock := server.handleRoomFastPacketLocked(session, id, data)
++			timing.handlerCompleted = time.Now()
+ 			return fastResult{keepConnection: keepConnection, afterUnlock: afterUnlock}, nil
+ 		}
+ 		var dispatched fastResult
+ 		var dispatchErr error
++		timing.executorRequested = time.Now()
+ 		if roomID := uint16(session.liveRoomID.Load()); roomID != 0 {
++			timing.roomID = roomID
++			timing.operation, timing.command = "room_fast", game.RoomFastTransferCommand
+ 			dispatched, dispatchErr = callRoomActor(server, roomID, "tcp-room-fast", dispatch)
+ 		} else {
+ 			dispatched, dispatchErr = dispatch()
+@@ -1395,14 +1570,19 @@ func (server *Server) handleTCPMessage(connection net.Conn, config ListenerConfi
+ 	session.notePacket(data)
+ 	var departureWork departureWork
+ 	dispatch := func() (tcpDispatchOutcome, error) {
++		timing.executorEntered = time.Now()
+ 		session.mu.Lock()
++		timing.sessionAcquired = time.Now()
+ 		defer session.mu.Unlock()
++		defer func() { timing.sessionReleased = time.Now() }()
+ 		server.applyPendingSessionProfile(session)
+ 		session.applyPendingProjections()
+ 		session.departureWork = &departureWork
+ 		defer func() { session.departureWork = nil }()
+ 		roomID, gameID := session.RoomID, session.CurrentGameID
++		timing.handlerStarted = time.Now()
+ 		outcome := server.dispatchTCPMessage(config, session, id, local, remote, data)
++		timing.handlerCompleted = time.Now()
+ 		if commit := outcome.adventureRoomSettlement; commit != nil && commit.Battle != nil {
+ 			if registered, err := server.adventureBattle(gameID); err == nil && registered == commit.Battle {
+ 				outcome.completionRoomID, outcome.completionGameID = roomID, gameID
+@@ -1421,10 +1601,14 @@ func (server *Server) handleTCPMessage(connection net.Conn, config ListenerConfi
+ 	var outcome tcpDispatchOutcome
+ 	var dispatchErr error
+ 	if roomID, routed := server.roomActorRouteForTCP(session, data); routed {
++		timing.roomID = roomID
++		timing.executorRequested = time.Now()
+ 		outcome, dispatchErr = callRoomActor(server, roomID, "tcp-room-message", dispatch)
+ 	} else {
++		timing.executorRequested = time.Now()
+ 		outcome, dispatchErr = dispatch()
+ 	}
++	timing.noteResult(outcome.result)
+ 	departureWork.drain()
+ 	if dispatchErr != nil {
+ 		server.log(logEvent{Level: "error", Event: "room_actor_command_failed", ConnectionID: id, RoomID: fmt.Sprint(session.liveRoomID.Load()), Result: "tcp_room_message", ErrorContext: dispatchErr.Error()})
+@@ -1433,6 +1617,16 @@ func (server *Server) handleTCPMessage(connection net.Conn, config ListenerConfi
+ 	if !outcome.keepConnection {
+ 		return false
+ 	}
++	// List callbacks are synchronous and do not escape this read loop. Include
++	// their database work separately from generating and sending the response.
++	if outcome.postResponse != nil && (strings.HasPrefix(outcome.result, "qqt_room_list_") || strings.HasPrefix(outcome.result, "qqt_player_list_")) {
++		postResponse := outcome.postResponse
++		outcome.postResponse = func() {
++			started := time.Now()
++			defer func() { timing.postResponseDuration += time.Since(started) }()
++			postResponse()
++		}
++	}
+ 	if len(outcome.response) > 0 && outcome.result == "qqt_login_success" {
+ 		copies := config.Response.QQTLoginSuccessCopies
+ 		if copies == 0 {
+@@ -1531,7 +1725,6 @@ func (server *Server) handleAccountAuthMessage(connection net.Conn, session *con
+ 		server.log(logEvent{Level: "warn", Event: "account_auth_frame_rejected", ConnectionID: id, Result: "invalid", ErrorContext: err.Error(), Network: "tcp", LocalAddress: local, RemoteAddress: remote})
+ 		return false
+ 	}
+-	server.log(logEvent{Level: "info", Event: "account_auth_message", ConnectionID: id, AccountID: fmt.Sprint(message.UIN), MessageID: fmt.Sprint(message.Type), MessageLength: len(frame), Result: "received", Network: "tcp", LocalAddress: local, RemoteAddress: remote})
+ 	writeResult := func(accepted bool, reason, nickname string, gender byte) bool {
+ 		response, marshalErr := accountauth.Marshal(accountauth.Message{Type: accountauth.MessageResult, Accepted: accepted, Reason: reason, Nickname: nickname, Gender: gender})
+ 		if marshalErr != nil {
+@@ -1540,6 +1733,19 @@ func (server *Server) handleAccountAuthMessage(connection net.Conn, session *con
+ 		}
+ 		return server.writeTCP(connection, id, local, remote, response, "account_auth_result")
+ 	}
++	// Every credential-bearing message is charged to its source before any
++	// database lookup, password derivation or per-message audit line. A claimed
++	// UIN is not yet proof: a Hello flood must not reach the store or grow the
++	// log. Rejections are aggregated, never one line per packet.
++	switch message.Type {
++	case accountauth.MessageHello, accountauth.MessageProof, accountauth.MessageRegister:
++		if !server.allowLoginAttempt(remote) {
++			server.logRequestLimitRejection(requestLimitClassLoginAttempts, "account_auth_source_budget")
++			return writeResult(false, "登录尝试过于频繁，请稍后再试", "", 0)
++		}
++	}
++	// Only budgeted attempts reach the per-message security audit.
++	server.log(logEvent{Level: "info", Event: "account_auth_message", ConnectionID: id, AccountID: fmt.Sprint(message.UIN), MessageID: fmt.Sprint(message.Type), MessageLength: len(frame), Result: "received", Network: "tcp", LocalAddress: local, RemoteAddress: remote})
+ 	if message.Type == accountauth.MessageCompatibility {
+ 		accepted, reason := server.launcherCompatibility(message.LauncherVersion)
+ 		result := "accepted"
+@@ -1681,7 +1887,15 @@ func (server *Server) handleAccountAuthMessage(connection net.Conn, session *con
+ 			session.authNonce = nil
+ 			return writeResult(false, "账号或密码错误", "", 0)
+ 		}
+-		key, accepted, verifyErr := server.playerStore.VerifyPasswordProofWithSessionKey(context.Background(), message.UIN, session.authNonce, message.Proof)
++		key, accepted, verifyErr := func() ([]byte, bool, error) {
++			// Serialize the PBKDF2 derivation. The wait queue is capped, so a
++			// flood is rejected instead of parking unbounded goroutines.
++			if !server.acquireVerifySlot() {
++				return nil, false, nil
++			}
++			defer server.releaseVerifySlot()
++			return server.playerStore.VerifyPasswordProofWithSessionKey(context.Background(), message.UIN, session.authNonce, message.Proof)
++		}()
+ 		defer clear(key)
+ 		session.authUIN = 0
+ 		clear(session.authNonce)
+@@ -1712,6 +1926,8 @@ func (server *Server) handleAccountAuthMessage(connection net.Conn, session *con
+ 		} else {
+ 			server.grantAccountAuth(remote, message.UIN)
+ 		}
++		// Only a completed proof retires the unauthenticated admission slot.
++		server.noteSessionAuthenticated(session)
+ 		server.log(logEvent{Level: "info", Event: "account_auth_accepted", ConnectionID: id, AccountID: fmt.Sprint(message.UIN), Result: "challenge_response"})
+ 		return writeResult(true, "ok", profile.Nickname, profile.Gender)
+ 	default:
+@@ -1815,20 +2031,8 @@ func (server *Server) handoffAccountAuthNavigation(session *connectionSession) b
+ }
+ 
+ func (server *Server) consumeAccountAuth(remote string, uin uint32) bool {
+-	// A nil map is retained only for narrow unit-test Server literals. Every
+-	// production Server created by New has enforcement enabled.
+-	if server.pendingAuth == nil {
+-		return true
+-	}
+-	key := accountAuthGrant{RemoteHost: remoteHost(remote), UIN: uin}
+-	server.authMu.Lock()
+-	expires, ok := server.pendingAuth[key]
+-	delete(server.pendingAuth, key)
+-	server.authMu.Unlock()
+-	if ok && time.Now().Before(expires) {
+-		return true
+-	}
+-	return server.consumeAccountAuthNavigation(remote, uin)
++	accepted, _ := server.consumeAccountAuthReceipt(remote, uin)
++	return accepted
+ }
+ 
+ func (server *Server) grantAccountNavigation(remote string, uin uint32) {
+@@ -1853,36 +2057,8 @@ func (server *Server) grantAccountNavigation(remote string, uin uint32) {
+ // expired. The capability belongs to one live directory connection and is
+ // cleared atomically on first use, preserving one-time authentication.
+ func (server *Server) consumeAccountAuthNavigation(remote string, uin uint32) bool {
+-	if uin == 0 {
+-		return false
+-	}
+-	host := remoteHost(remote)
+-	key := accountAuthGrant{RemoteHost: host, UIN: uin}
+-	if server.navigationAuth != nil {
+-		now := time.Now()
+-		server.authMu.Lock()
+-		expires, ok := server.navigationAuth[key]
+-		delete(server.navigationAuth, key)
+-		server.authMu.Unlock()
+-		if ok && now.Before(expires) {
+-			server.clearLiveAccountNavigation(host, uin)
+-			return true
+-		}
+-	}
+-	server.liveMu.RLock()
+-	candidates := make([]*connectionSession, 0, 1)
+-	for _, candidate := range server.liveSessions {
+-		if candidate != nil && remoteHost(candidate.remoteAddress) == host {
+-			candidates = append(candidates, candidate)
+-		}
+-	}
+-	server.liveMu.RUnlock()
+-	for _, candidate := range candidates {
+-		if candidate.authNavigationUIN.CompareAndSwap(uin, 0) {
+-			return true
+-		}
+-	}
+-	return false
++	accepted, _ := server.consumeAccountNavigationReceipt(remote, uin)
++	return accepted
+ }
+ 
+ func (server *Server) clearLiveAccountNavigation(host string, uin uint32) {
+@@ -1907,8 +2083,13 @@ func (server *Server) revokeAccountAuth(remote string, uin uint32) {
+ 	key := accountAuthGrant{RemoteHost: remoteHost(remote), UIN: uin}
+ 	delete(server.pendingAuth, key)
+ 	delete(server.navigationAuth, key)
++	if security := server.adventureSecurity[key]; security != nil {
++		if security.authRevocations != ^uint64(0) {
++			security.authRevocations++
++		}
++	}
+ 	if security := server.adventureSecurity[key]; security != nil && security.attached == 0 {
+-		security.replay.Close()
++		security.close()
+ 		delete(server.adventureSecurity, key)
+ 	}
+ 	server.authMu.Unlock()
+@@ -2090,7 +2271,7 @@ func (server *Server) adventureStageRule(mapID uint32) (mapdata.AdventureStageRu
+ func adventurePVEBossData(stage mapdata.AdventureStageRule, itemSeed uint32) game.CreatePVENPCBoss {
+ 	bosses := make([]game.PVEBossInfo, 0, len(stage.NPCDropGroups))
+ 	for _, group := range stage.NPCDropGroups {
+-		selected := stage.SelectNPCDropInventory(group, itemSeed)
++		selected := prioritizeAdventureDropItems(stage.SelectNPCDropInventory(group, itemSeed))
+ 		items := make([]game.BossItemInfo, 0, len(selected))
+ 		for _, item := range selected {
+ 			items = append(items, game.BossItemInfo{
+@@ -2266,6 +2447,7 @@ type adventureDepartureTransition struct {
+ 	ArbitratorPlayerID uint16
+ 	Battle             *match.AdventureBattle
+ 	GameOver           *game.GameOverData
++	rewardSession      *connectionSession
+ }
+ 
+ // handleAdventureDeparture updates only the battle model.  The room layer
+@@ -2304,6 +2486,7 @@ func (server *Server) handleAdventureDeparture(session *connectionSession, conne
+ 		server.applyAdventurePetCourageBonus(&gameOver, []*connectionSession{session}, battle)
+ 		transition.Battle = battle
+ 		transition.GameOver = &gameOver
++		transition.rewardSession = server.captureAdventureDepartureReward(session, connectionID)
+ 		result += "_all_players_eliminated_pending_room_departure"
+ 	}
+ 	if departure.ArbitratorPlayerID != 0 {
+@@ -2325,16 +2508,23 @@ func (server *Server) finishAdventureDeparture(session *connectionSession, conne
+ 	if session == nil || transition.Battle == nil || transition.GameOver == nil {
+ 		return
+ 	}
+-	settlement, err := adventureSettlementForPlayer(*transition.GameOver, session.Profile.PlayerID)
++	rewardSession := transition.rewardSession
++	if rewardSession == nil || rewardSession.UIN != session.UIN || rewardSession.CurrentGameID != gameID {
++		server.log(logEvent{Level: "error", Event: "adventure_departure_reward_context_invalid", ConnectionID: connectionID, GameID: gameID})
++		return
++	}
++	settlement, err := adventureSettlementForPlayer(*transition.GameOver, rewardSession.Profile.PlayerID)
+ 	if err == nil {
+-		err = attachAdventureCollectedItems(transition.Battle, session.Profile.PlayerID, &settlement)
++		err = attachAdventureCollectedItems(transition.Battle, rewardSession.Profile.PlayerID, &settlement)
+ 	}
+ 	if err == nil {
+ 		settlement.Deferred = true // the retained peers and original party settle together below
+-		err = server.commitAdventureSettlement(session, settlement, connectionID)
++		err = server.commitAdventureSettlement(rewardSession, settlement, connectionID)
+ 	}
+ 	if err != nil {
+ 		server.log(logEvent{Level: "error", Event: "adventure_departure_actor_settlement_failed", ConnectionID: connectionID, ErrorContext: err.Error()})
++	} else {
++		server.syncPrimarySessionProfile(rewardSession, rewardSession.UIN, rewardSession.Profile)
+ 	}
+ 	members := server.liveRoomMatchSessions(roomID, gameID)
+ 	if len(members) == 0 {
+diff --git a/internal/server/probe/session_departure.go b/internal/server/probe/session_departure.go
+index 69159f08..deebe8a1 100644
+--- a/internal/server/probe/session_departure.go
++++ b/internal/server/probe/session_departure.go
+@@ -110,7 +110,7 @@ func (server *Server) handleActiveAdventureExitToLobby(session *connectionSessio
+ 			leaveMapID = uint16(selected.MapID)
+ 		}
+ 	}
+-	category, categoryErr := server.activeSessionMatchCategory(session)
++	category, categoryErr := server.departureSessionMatchCategory(session)
+ 	wasActiveMatch := gameID != 0 && categoryErr == nil && (category == roomstate.CategoryAdventure || category == roomstate.CategoryCompetitive)
+ 	var newArbitratorID uint16
+ 	var adventureTransition adventureDepartureTransition
+@@ -165,11 +165,20 @@ func (server *Server) handleActiveAdventureExitToLobby(session *connectionSessio
+ 			server.finishCompetitiveDeparture(session, connectionID, roomID, gameID, competitiveTransition)
+ 		} else {
+ 			server.finishAdventureDeparture(session, connectionID, roomID, gameID, adventureTransition)
++			// The solo contest owner has left the playable scene, even when the
++			// departure-reward ledger fails and keeps the battle for retry. Mark
++			// the challenge as quit now; final archival retries remain durable.
++			if r := server.contest(gameID); r != nil && r.uin == session.UIN {
++				server.finishContest(gameID, "quit")
++			}
+ 		}
+ 	}
+ 	session.CurrentGameID = 0
+ 	session.CurrentStageGameID = 0
+ 	session.CurrentMapID = 0
++	// The room/scene above is gone; retire any older runtime for this account
++	// that this process retained across an earlier disconnect or maintenance.
++	server.reconcileContestRuntimeForAccount(session.UIN)
+ 	server.log(logEvent{
+ 		Level: "info", Event: "match_player_returned_to_lobby", ConnectionID: connectionID,
+ 		RoomID: fmt.Sprint(roomID), Result: fmt.Sprintf("game_%d_%s", gameID, transition),
+@@ -202,7 +211,7 @@ func (server *Server) handleConnectionDeparture(session *connectionSession, conn
+ 	actorUIN := session.UIN
+ 	sectionID := session.Profile.SectionID
+ 	gameID := session.CurrentGameID
+-	category, categoryErr := server.activeSessionMatchCategory(session)
++	category, categoryErr := server.departureSessionMatchCategory(session)
+ 	wasActiveMatch := gameID != 0 && categoryErr == nil && (category == roomstate.CategoryAdventure || category == roomstate.CategoryCompetitive)
+ 	var leaveMapID uint16
+ 	if roomID != 0 {
+@@ -268,11 +277,21 @@ func (server *Server) handleConnectionDeparture(session *connectionSession, conn
+ 			server.finishCompetitiveDeparture(session, connectionID, roomID, gameID, competitiveTransition)
+ 		} else {
+ 			server.finishAdventureDeparture(session, connectionID, roomID, gameID, adventureTransition)
++			// The solo contest owner has left the playable scene, even when the
++			// departure-reward ledger fails and keeps the battle for retry. Mark
++			// the challenge as quit now; final archival retries remain durable.
++			if r := server.contest(gameID); r != nil && r.uin == session.UIN {
++				server.finishContest(gameID, "quit")
++			}
+ 		}
+ 	}
+ 	session.CurrentGameID = 0
+ 	session.CurrentStageGameID = 0
+ 	session.CurrentMapID = 0
++	// Disconnect is the normal lifecycle edge for a stale runtime whose owner
++	// session was already replaced. The World membership was removed above, so
++	// a still-running durable run can now use the formal quit path.
++	server.reconcileContestRuntimeForAccount(actorUIN)
+ 	if session.UIN != 0 {
+ 		server.notifyFriendOwnersStatus(session.UIN, false, nil)
+ 		server.worldState().LeaveLobby(session.UIN, session.Profile.SectionID)
+@@ -321,6 +340,9 @@ func (server *Server) logoutSession(session *connectionSession, connectionID str
+ 	session.CurrentStageGameID = 0
+ 	session.CurrentMapID = 0
+ 	session.setRoomID(0)
++	// Logout is also a lifecycle boundary: the account may reconnect and must
++	// not inherit a runtime that already lost its World match.
++	server.reconcileContestRuntimeForAccount(uin)
+ 	// Returning to the district list is an authenticated account-navigation
+ 	// state, not a full password sign-out. Keep a host-bound, one-time grant
+ 	// with no room/match snapshot so the user may spend time choosing another
+diff --git a/internal/server/probe/tcp_request_budget.go b/internal/server/probe/tcp_request_budget.go
+new file mode 100644
+index 00000000..05a1c6f0
+--- /dev/null
++++ b/internal/server/probe/tcp_request_budget.go
+@@ -0,0 +1,162 @@
++package probe
++
++// Per-connection TCP request budget. High-frequency gameplay input, ordinary
++// business commands and the ticket-authenticated spectator image channel are
++// charged separately so that a large image frame or a 256 FPS input batch never
++// consumes the budget meant for stateful commands, and vice versa.
++// A claimed account number (session.authProofUIN, a UIN in an envelope, or the
++// QSV1 magic) never widens a budget. Only a completed challenge proof, a live
++// game login or a validated screen ticket retires the unauthenticated slot.
++
++import (
++	"encoding/binary"
++	"time"
++
++	"qqtang/internal/protocol/game"
++)
++
++const (
++	// Denied frames are dropped; a connection is closed only after a
++	// continuous stream of denials, so a single transient burst cannot kick a
++	// player. One accepted frame resets the counter.
++	tcpBudgetCloseAfterDenials = 256
++	tcpScreenMagicOffset       = 4
++	tcpScreenMagic             = "QSV1"
++	tcpScreenTicketMinimum     = 73
++	tcpScreenTicketStart       = 9
++	tcpScreenTicketEnd         = 73
++)
++
++type tcpFrameClass int
++
++const (
++	tcpFrameInput tcpFrameClass = iota
++	tcpFrameBusiness
++	tcpFrameScreen
++)
++
++type tcpIngressBudget struct {
++	configured  bool
++	messages    tokenBucket
++	bytes       tokenBucket
++	business    tokenBucket
++	screen      tokenBucket
++	screenBytes tokenBucket
++	denials     int
++}
++
++func (budget *tcpIngressBudget) configure(settings requestGuardSettings) {
++	budget.messages.configure(settings.tcpRequestsRate, settings.tcpRequestsBurst)
++	budget.bytes.configure(settings.tcpBytesRate, settings.tcpBytesBurst)
++	budget.business.configure(settings.tcpBusinessRate, settings.tcpBusinessBurst)
++	budget.screen.configure(settings.tcpScreenRate, settings.tcpScreenBurst)
++	budget.screenBytes.configure(settings.tcpScreenBytesRate, settings.tcpScreenBytesBurst)
++	budget.configured = true
++}
++
++// spectatorScreenTicketValid reports whether a QSV1 frame carries a live
++// capability: the ticket must exist, come from the grant owner's host, have
++// been refreshed inside the heartbeat window, and the owner must still be a
++// live session with matching room/game state. Ticket presence alone is never
++// authentication. The caller still performs the authoritative validation in
++// spectatorScreenReply; this only selects the frame budget.
++func (server *Server) spectatorScreenTicketValid(remote string, data []byte) bool {
++	if len(data) < tcpScreenTicketMinimum || len(data) > tcpScreenTicketMinimum+screenMaxJPEG ||
++		int(binary.BigEndian.Uint32(data)) != len(data) {
++		return false
++	}
++	now := time.Now()
++	server.screenMu.Lock()
++	grant := server.screenGrants[string(data[tcpScreenTicketStart:tcpScreenTicketEnd])]
++	valid := grant != nil && grant.owner != nil &&
++		remoteHost(remote) == remoteHost(grant.owner.remoteAddress) &&
++		now.Sub(grant.lastSeen) <= 20*time.Second &&
++		server.screenGrantFailure(grant) == ""
++	server.screenMu.Unlock()
++	return valid
++}
++
++// primaryAuthenticated reports whether this session is a real logged-in game
++// connection. It is the only basis for the native input lane: the compact
++// RoomFast envelope is a public discriminator that an anonymous socket can
++// copy byte-for-byte, so the shape alone must never buy the higher budget.
++//
++// Both identities are read atomically on purpose. admitTCPIngressFrame runs
++// outside session.mu, while continuation promotion/cleanup writes UIN under
++// continuation.mu; reading the plain UIN field here would be a data race.
++// boundUIN is set for auxiliary/continuation sockets too, so liveUIN must still
++// equal it: only a claimed primary login has both.
++func primaryAuthenticated(session *connectionSession) bool {
++	if session == nil {
++		return false
++	}
++	bound := session.boundUIN.Load()
++	return bound != 0 && session.liveUIN.Load() == bound
++}
++
++func tcpFrameClassOf(session *connectionSession, data []byte) tcpFrameClass {
++	if len(data) >= tcpScreenMagicOffset+len(tcpScreenMagic) &&
++		string(data[tcpScreenMagicOffset:tcpScreenMagicOffset+len(tcpScreenMagic)]) == tcpScreenMagic {
++		return tcpFrameScreen
++	}
++	// Anonymous, auxiliary and not-yet-claimed sockets stay on the business
++	// budget even when they present a well-formed RoomFast envelope.
++	if primaryAuthenticated(session) && game.LooksLikeRoomFastPacket(data) {
++		return tcpFrameInput
++	}
++	return tcpFrameBusiness
++}
++
++// admitTCPIngressFrame charges the connection budget before capture, decoding
++// or any database work. The caller drops the frame when it returns false and
++// closes the connection only when closeConnection is set.
++func (server *Server) admitTCPIngressFrame(session *connectionSession, remote string, data []byte) (allowed bool, closeConnection bool) {
++	if session == nil {
++		return true, false
++	}
++	guard := server.requestGuard()
++	budget := &session.ingress
++	if !budget.configured {
++		budget.configure(guard.settings)
++	}
++	now := time.Now()
++	class := tcpFrameClassOf(session, data)
++	if class == tcpFrameScreen {
++		if server.spectatorScreenTicketValid(remote, data) {
++			// A validated ticket is a proven capability tied to a live,
++			// authenticated owner on the same host. Retire the handshake slot
++			// so a legitimate spectator socket is not counted as unauthenticated.
++			server.noteSessionAuthenticated(session)
++		} else {
++			// The magic alone proves nothing. Charge it like any other
++			// unauthenticated command; the handler will close on failure.
++			class = tcpFrameBusiness
++		}
++	}
++	deny := func(counter int, detail string) (bool, bool) {
++		budget.denials++
++		server.logRequestLimitRejection(counter, detail)
++		return false, budget.denials >= tcpBudgetCloseAfterDenials
++	}
++	switch class {
++	case tcpFrameScreen:
++		if !budget.screen.allow(now, 1) {
++			return deny(requestLimitClassTCPScreen, "spectator_frame_rate")
++		}
++		if !budget.screenBytes.allow(now, float64(len(data))) {
++			return deny(requestLimitClassTCPScreen, "spectator_frame_bytes")
++		}
++	default:
++		if !budget.messages.allow(now, 1) {
++			return deny(requestLimitClassTCPFrames, "connection_request_rate")
++		}
++		if !budget.bytes.allow(now, float64(len(data))) {
++			return deny(requestLimitClassTCPBytes, "connection_byte_rate")
++		}
++		if class == tcpFrameBusiness && !budget.business.allow(now, 1) {
++			return deny(requestLimitClassTCPBusiness, "business_request_rate")
++		}
++	}
++	budget.denials = 0
++	return true, false
++}
+diff --git a/internal/server/probe/udp_ingress.go b/internal/server/probe/udp_ingress.go
+index b99277a7..4afb0f96 100644
+--- a/internal/server/probe/udp_ingress.go
++++ b/internal/server/probe/udp_ingress.go
+@@ -362,6 +362,9 @@ func (server *Server) reportUDPHealth(local string, lastRejectionReport *time.Ti
+ 	if skipped := server.roomPeerPartialTargets.Swap(0); skipped != 0 {
+ 		server.log(logEvent{Level: "warn", Event: "room_peer_udp_partial_targets_summary", Result: fmt.Sprintf("skipped_target_copies_%d", skipped), Network: "udp", LocalAddress: local})
+ 	}
++	if summary, ok := server.requestLimitSummary(); ok {
++		server.log(logEvent{Level: "warn", Event: "request_limit_summary", Result: summary, Network: "udp", LocalAddress: local})
++	}
+ }
+ 
+ func (server *Server) handleUDPDatagram(connection *net.UDPConn, config ListenerConfig, local string, packet udpReceivedPacket) {
+@@ -370,6 +373,13 @@ func (server *Server) handleUDPDatagram(connection *net.UDPConn, config Listener
+ 	if server.ipBanActive(remote.String(), time.Now()) {
+ 		return
+ 	}
++	// Per-endpoint UDP budget: one abusive source (or a spoofed rotation)
++	// cannot consume another player's allowance, and a shared NAT address is
++	// never implicated for one member. Authenticated players keep their
++	// existing per-account gameplay budget downstream.
++	if !server.allowUDPSource(remote, time.Now()) {
++		return
++	}
+ 	if n > server.config.MaxPacketSize {
+ 		server.recordRoomPeerUDPRejection(roomPeerUDPRejectOversizedDatagram, logEvent{Level: "warn", Event: "datagram_rejected", ConnectionID: id, MessageLength: n, Result: "over_limit", Network: "udp", LocalAddress: local, RemoteAddress: remote.String()})
+ 		return

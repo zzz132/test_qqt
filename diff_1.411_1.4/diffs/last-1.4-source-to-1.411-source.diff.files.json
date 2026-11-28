@@ -1,0 +1,884 @@
+[
+  {
+    "path": "CLIENT_BUILD",
+    "status": "modified",
+    "before_blob": "b8626c4cff2849624fb67f87cd0ad72b163671ad",
+    "after_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d"
+  },
+  {
+    "path": "README.md",
+    "status": "modified",
+    "before_blob": "9b29e532714c554cb670a33e59d7e47f10b602be",
+    "after_blob": "702ccecbb1fa649fc8ad0416888d89fdde12df87"
+  },
+  {
+    "path": "VERSION",
+    "status": "modified",
+    "before_blob": "149bb3c126b670ddc3fdf9dc0dd6fd1158a51836",
+    "after_blob": "75942642f37e8ad990675a5a74f37ed86932add0"
+  },
+  {
+    "path": "cmd/qqt-launcher-wpf/Client/MainWindow.xaml",
+    "status": "modified",
+    "before_blob": "1f63cbff70f2dd3a1378c0c04930074b045ed017",
+    "after_blob": "dba8dc2aaf50a9e388dfd1e9e5a2d90fe925a839"
+  },
+  {
+    "path": "cmd/qqt-launcher-wpf/Client/MainWindow.xaml.cs",
+    "status": "modified",
+    "before_blob": "020591519e33f7e3d526320b627f8fad5484c009",
+    "after_blob": "77edc345b69b8417507de19b9c6093e810e81e7d"
+  },
+  {
+    "path": "cmd/qqt-launcher-wpf/Client/Properties/AssemblyInfo.cs",
+    "status": "modified",
+    "before_blob": "6c4f9f199ab906c84df3ebdd419cdf0a60165159",
+    "after_blob": "9c24f86cbb6cc5ff9e51e1d986599d6bba8d0e78"
+  },
+  {
+    "path": "cmd/qqt-launcher-wpf/Client/QQTang.ClientLauncher.csproj",
+    "status": "modified",
+    "before_blob": "bf4b5acdd2f4740f39fc5a7d33e996b801c82a5f",
+    "after_blob": "f7b538c2da2c95138fab815cb7defe73e75fc0e0"
+  },
+  {
+    "path": "cmd/qqt-launcher-wpf/Server/MainWindow.xaml",
+    "status": "modified",
+    "before_blob": "9b5e48b8485ae972f5584e1e7d9d444fbb6bd34c",
+    "after_blob": "f09c51fab8045c594fafbbac3170c9191ec58633"
+  },
+  {
+    "path": "cmd/qqt-launcher-wpf/Server/Properties/AssemblyInfo.cs",
+    "status": "modified",
+    "before_blob": "a10f131adc1974e9e0e647a55fb24c59da37606d",
+    "after_blob": "9b69acfc9f496b5345f301620e526f011553df6e"
+  },
+  {
+    "path": "cmd/qqt-login-immediate/authenticated_order.go",
+    "status": "modified",
+    "before_blob": "d67689d306e8ee37d8f9091e08959c63505b2ff8",
+    "after_blob": "7d27a69fcfa8fb5323497f5ac35162b980697a66"
+  },
+  {
+    "path": "cmd/qqt-login-immediate/disconnect_decision.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "f6be139b400707f8e8b229e958416dfce0d33d38"
+  },
+  {
+    "path": "cmd/qqt-login-immediate/disconnect_decision_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "0932a70a8629ea1b5b83770d42621e46737810d4"
+  },
+  {
+    "path": "cmd/qqt-login-immediate/disconnect_monitor_windows.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "be5a7ee5b44874caedb218b9061d53bbdbfbc3ad"
+  },
+  {
+    "path": "cmd/qqt-login-immediate/disconnect_monitor_windows_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "f876490772b5d8f861abef205fda58bae64036f3"
+  },
+  {
+    "path": "cmd/qqt-login-immediate/main.go",
+    "status": "modified",
+    "before_blob": "d75c4bb8678411dd37ac03f221b2ccfa6ab6b730",
+    "after_blob": "6a82d15bbbf14c15785597c84c1cb2a11b48699e"
+  },
+  {
+    "path": "cmd/qqt-login-immediate/main_test.go",
+    "status": "modified",
+    "before_blob": "18b1429be70efb4fca9f7abaff615cdbaa0777d2",
+    "after_blob": "e38321a509decccfdb1cf59cb94ab499991bd017"
+  },
+  {
+    "path": "cmd/qqt-login-immediate/s12_authenticated_order_test.go",
+    "status": "modified",
+    "before_blob": "da096d181ddd3ca4afa2c80d454bbeb39866324b",
+    "after_blob": "7893a1ded3d27120672734406a33c4a8c7684132"
+  },
+  {
+    "path": "cmd/qqt-st-layout/main.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "ba23cb39fe6266ca6c2f8347100c80362b31826f"
+  },
+  {
+    "path": "internal/accountauth/protocol.go",
+    "status": "modified",
+    "before_blob": "e4d3156f661063145c82fda1cfc1c90ed1ee012e",
+    "after_blob": "708d22639b1fddbcd19b1e18262ee2b572d0f1e7"
+  },
+  {
+    "path": "internal/accountauth/shop_extension.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "6e9ef5cd392206015fdb8547dd2757ee076d8fb5"
+  },
+  {
+    "path": "internal/accountauth/shop_extension_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "11299c27c1e6a3cb7158caecef2687b16fea939a"
+  },
+  {
+    "path": "internal/clientmodulepolicy/catalog-20261018.json",
+    "status": "modified",
+    "before_blob": "2ec1d3c197613a3c91da347e484df1f69eebf2fe",
+    "after_blob": "f6e88cd2823a8765f6aa3481a98838e267afcc5f"
+  },
+  {
+    "path": "internal/disconnectconfirm/protocol.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "4f5c66455b43bc0f83ee82c25b436fcc44e80694"
+  },
+  {
+    "path": "internal/disconnectconfirm/protocol_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "15e9cb389344cd417ef26939367c3cf13a80cc25"
+  },
+  {
+    "path": "internal/game/securityaudit/minimum_victory.go",
+    "status": "modified",
+    "before_blob": "77204cc243a563fadc9b89faa7a72ea4a5edd302",
+    "after_blob": "7843bd8aa12d85a5dee4f71b1b3c8f4924310de4"
+  },
+  {
+    "path": "internal/game/securityaudit/minimum_victory_test.go",
+    "status": "modified",
+    "before_blob": "055631ae0ef1c36d230c90ef4a14d3120cb2e4ae",
+    "after_blob": "774d6193bcb5a4363416916ed14169e7691f25f7"
+  },
+  {
+    "path": "internal/game/securityaudit/qqt1_adventure_policy.go",
+    "status": "modified",
+    "before_blob": "87a89ff03f2de3da8d0b9128ca99bc48a1e17b8d",
+    "after_blob": "c71533e96052c23b77d3a7f5d87983be053385f5"
+  },
+  {
+    "path": "internal/launcherapp/login_notice_windows.go",
+    "status": "modified",
+    "before_blob": "351b29df37cfd42a9d75195f69a1caa8c439c891",
+    "after_blob": "98b3af8c5dd10519a8899133253b408a84a1ece5"
+  },
+  {
+    "path": "internal/launcherapp/login_notice_windows_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "5f615537beee3db03ebc089d74d744db93b980e8"
+  },
+  {
+    "path": "internal/launchercompat/version.go",
+    "status": "modified",
+    "before_blob": "6e664f1b82b133e649ec347e901ac03b87d3f736",
+    "after_blob": "508bfb3e175418554e05dca16e7cfc81f8734133"
+  },
+  {
+    "path": "internal/protocol/game/shop_auth.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "41e939aa4a34401c42afa6a560589e7bed81e97e"
+  },
+  {
+    "path": "internal/server/application/activities.go",
+    "status": "modified",
+    "before_blob": "1d6ccaedfafa925811fbc418005fa7e1a1f9e84c",
+    "after_blob": "79440ec479f50191abbaea1ede00149364a4908b"
+  },
+  {
+    "path": "internal/server/application/guarded_purchase_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "c503619bcfc171ac20c85ca1a6d7255a628aa3b4"
+  },
+  {
+    "path": "internal/server/application/player_service.go",
+    "status": "modified",
+    "before_blob": "e6dee39ad4d6564fbfc2fa284317864814c50ef6",
+    "after_blob": "ed0c78e56f64b48cba1fc355745851e497be0ec8"
+  },
+  {
+    "path": "internal/server/application/profile_snapshot.go",
+    "status": "modified",
+    "before_blob": "fa5e3bc18ee9aca68c61ea749de1672a7ff8f726",
+    "after_blob": "a1f45ef186bffc701a4a5f3cfce84e5d519b0907"
+  },
+  {
+    "path": "internal/server/application/public_profile_snapshot_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "93b09cbde12d0f408bf8cc375f9be7cade277300"
+  },
+  {
+    "path": "internal/server/persistence/activities_actions.go",
+    "status": "modified",
+    "before_blob": "1aa43f242fe6c510c2642cfe157a6b31d3e3c5b4",
+    "after_blob": "68f6224d77a9d6751ad039e58bec7d7719034860"
+  },
+  {
+    "path": "internal/server/persistence/activities_scene_pickup_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "568ead150c6f4ef4520a25cbbcade72a482553ae"
+  },
+  {
+    "path": "internal/server/persistence/inventory_craft.go",
+    "status": "modified",
+    "before_blob": "55bb3b300fda0d7abf47feb2bf7a20d6efcee08a",
+    "after_blob": "68a0fba411b021ead89651977e74371e1c8ec088"
+  },
+  {
+    "path": "internal/server/persistence/inventory_reads.go",
+    "status": "modified",
+    "before_blob": "7c3b3eab9b6a01af904c7ee21d2c127a1160de89",
+    "after_blob": "f0fcb9c04aeb7527b0ae7155ce245ff576377bc2"
+  },
+  {
+    "path": "internal/server/persistence/inventory_reads_test.go",
+    "status": "modified",
+    "before_blob": "75352214e41d4594ec13b8d0ea1f843466f87977",
+    "after_blob": "1fc3eac341a4834c0405784c3b12f66cf5bdf09c"
+  },
+  {
+    "path": "internal/server/probe/activities_adventure.go",
+    "status": "modified",
+    "before_blob": "d5ffd2d661f2363ec3561bfd0948a839ece44cbb",
+    "after_blob": "9e5162256ca3797cebd017cf90c4e42cc18f2b32"
+  },
+  {
+    "path": "internal/server/probe/activities_adventure_star_production_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "88084054583c00883d97a5d4179c0f5d23d3df2b"
+  },
+  {
+    "path": "internal/server/probe/activities_adventure_star_roll_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "94218291f4d2ece7aab2f0851fa7ca02de725a30"
+  },
+  {
+    "path": "internal/server/probe/activities_match.go",
+    "status": "modified",
+    "before_blob": "fb732abe128b5f844c51d7eda92eea6b78d9d384",
+    "after_blob": "dc6b6839cb1e5be8db2fc72859200c421b71bfc9"
+  },
+  {
+    "path": "internal/server/probe/adventure_balance_refresh.go",
+    "status": "modified",
+    "before_blob": "578d1dd40b860ac722634e39db42e49f9f9d4521",
+    "after_blob": "017bc6cbe0169bf41b1bdf853dcdae454951de32"
+  },
+  {
+    "path": "internal/server/probe/adventure_security.go",
+    "status": "modified",
+    "before_blob": "b80a8e893bd2fe15e8e4d248b49b23ee1ebe7a22",
+    "after_blob": "8e42030e5afd6415ae169b52441112f2c4585c34"
+  },
+  {
+    "path": "internal/server/probe/chat_dispatch.go",
+    "status": "modified",
+    "before_blob": "d6962597b0338eb2edfa1bc3ad972e87643036f1",
+    "after_blob": "afcdf59a3e70fcabf30975ba7a0624c1faa26793"
+  },
+  {
+    "path": "internal/server/probe/chat_dispatch_test.go",
+    "status": "modified",
+    "before_blob": "90ff189ff11e9b59c3e1700004ec5840fb18550e",
+    "after_blob": "41cb35bac45e0056fce82c17dbdc9e30d4ae68cd"
+  },
+  {
+    "path": "internal/server/probe/currency_refresh.go",
+    "status": "modified",
+    "before_blob": "197225535e366a0b06798438a4624c11c135ff04",
+    "after_blob": "99f189ca23675c0dd94a777b95e91f9ca0080427"
+  },
+  {
+    "path": "internal/server/probe/district_login.go",
+    "status": "modified",
+    "before_blob": "2410753ae6df76ec6f2143b4f64a72b7af046d5c",
+    "after_blob": "cb2f0872899f42d407e1759fccbf029f665f48ee"
+  },
+  {
+    "path": "internal/server/probe/district_login_test.go",
+    "status": "modified",
+    "before_blob": "54ffef7b808b5f1e5d077510895d8b66e81d8617",
+    "after_blob": "9dd019b678819e631d9e9f28e27c81a1d59caa4b"
+  },
+  {
+    "path": "internal/server/probe/friend_tracking_test.go",
+    "status": "modified",
+    "before_blob": "ce150c5c100d469aff8bfef43e6442a9cb61519a",
+    "after_blob": "7ce459739eb103c01990f9181548a7635cec874e"
+  },
+  {
+    "path": "internal/server/probe/gm_bans.go",
+    "status": "modified",
+    "before_blob": "f08ecf6d69a9741f4df5727dc37bc026720751e0",
+    "after_blob": "4a656477025adb880826a96316537f40db736d8d"
+  },
+  {
+    "path": "internal/server/probe/gm_collections.go",
+    "status": "modified",
+    "before_blob": "23a4a57d18dcd40d8ce878383f946029194850cf",
+    "after_blob": "b411be7c777dcaad56b1c5799128c223bb43ce53"
+  },
+  {
+    "path": "internal/server/probe/inventory_optimization_test.go",
+    "status": "modified",
+    "before_blob": "c9dec063ef6c1725187e450ced4cf112f8c67f1c",
+    "after_blob": "c960805eae6442c29b8b97b37e055623ec30b663"
+  },
+  {
+    "path": "internal/server/probe/live_sessions.go",
+    "status": "modified",
+    "before_blob": "1e5e0fe8b19a75a706e51b50cbcdc934ee149ff4",
+    "after_blob": "b85b82978b41fbad76e035e16e91d76cbdfc0ec7"
+  },
+  {
+    "path": "internal/server/probe/minimum_victory_time_test.go",
+    "status": "modified",
+    "before_blob": "1062e1511a6df02404f8adefe0db06e80b0f654b",
+    "after_blob": "bfed82cf63477eaf8d4a75c0329d7f00dcbd7b31"
+  },
+  {
+    "path": "internal/server/probe/patrol.go",
+    "status": "modified",
+    "before_blob": "951084b7004c7ba09aa0b9a2b2e4c55bd1940893",
+    "after_blob": "f7256d86342797b27bf32c67bfc97c81c6a6b06e"
+  },
+  {
+    "path": "internal/server/probe/server.go",
+    "status": "modified",
+    "before_blob": "8680e46fe9dfd9d4b8050852a21109d25a120902",
+    "after_blob": "83549d929807ace1a263e5821f1c4fd04c5dce5c"
+  },
+  {
+    "path": "internal/server/probe/shop.go",
+    "status": "modified",
+    "before_blob": "c6bcea6f2cae5be4aa7d1caa2640cbc582aad5a0",
+    "after_blob": "0ab078dfb05a6dfaaeb7383350ddea15ad7ec321"
+  },
+  {
+    "path": "internal/server/probe/shop_auth.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "7d51a85163df6894270ca9868eceab37842fbfc4"
+  },
+  {
+    "path": "internal/server/probe/shop_auth_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "943df3d0b3c2bf4f029e96475aa72551509e0235"
+  },
+  {
+    "path": "internal/server/probe/signed_account_request.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "cefc250705744a42ab83dad2eb6c2bdec82716b3"
+  },
+  {
+    "path": "internal/server/probe/signed_account_request_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "10e3d34ddae3a81554ff2e0dc4d42b1d2305f63c"
+  },
+  {
+    "path": "internal/server/probe/spectator_legacy_test.go",
+    "status": "modified",
+    "before_blob": "9f32f8dc823ceab113943506c47dbfb866304cda",
+    "after_blob": "356c9cd01bf2cd02a95c5a4ace5084ec30e56e34"
+  },
+  {
+    "path": "internal/server/probe/staff_mute.go",
+    "status": "modified",
+    "before_blob": "bd12aa5fed39338c004dd773319fa86c1d14d04f",
+    "after_blob": "f5a3f35819869ba1904ecab663fea1ee9f80d88a"
+  },
+  {
+    "path": "internal/server/probe/staff_mute_test.go",
+    "status": "modified",
+    "before_blob": "fe78dde796c9789fb6bba3d549738498dcc79115",
+    "after_blob": "445cb2d76eba40e17d4b81bd99e15cec82b09bd9"
+  },
+  {
+    "path": "internal/server/probe/tcp_idle_probe_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "94b670194b4770c7ac02e74d327d8604faa42e56"
+  },
+  {
+    "path": "internal/server/probe/tcp_ingress.go",
+    "status": "modified",
+    "before_blob": "8005cb0a89b201a36dc96564665cf6a880836941",
+    "after_blob": "0c9578e494800300c17b71816da016a1f85686fb"
+  },
+  {
+    "path": "internal/server/probe/tcp_sender.go",
+    "status": "modified",
+    "before_blob": "9ba932747b10f9ad1c423c6d89cd339bd50cf0d6",
+    "after_blob": "d55422cf01d53763e38724ebd2a1daa1e36deebc"
+  },
+  {
+    "path": "internal/shopauth/native_vector_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "40ddd8427275cdc7941a23dcd3d90898bcb2629e"
+  },
+  {
+    "path": "internal/shopauth/proof.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "1930678ccaa8e47086a00076f9f0ca191934b109"
+  },
+  {
+    "path": "internal/shopauth/proof_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "77ec28a9f3a74afe79db400335d492477abc9776"
+  },
+  {
+    "path": "internal/tooling/clientpatch/st_login_error.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "0463418f77d06bc752cdfbdae091c59e4f80dd02"
+  },
+  {
+    "path": "internal/tooling/clientpatch/st_login_error_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "8ddd5a239c46bf6527720c87020aeab140dcf751"
+  },
+  {
+    "path": "internal/tooling/winlaunch/shop_quiesce_windows.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "cbbaf9bff07ea98504ccd3940c97712495789c3b"
+  },
+  {
+    "path": "internal/tooling/winlaunch/shop_quiesce_windows_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "23e12446b8a704ebef054ce6caa7a271113b0cdd"
+  },
+  {
+    "path": "internal/tooling/winlaunch/shop_session_windows.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "1025bc1101dd4ef015c9661649536b07f6020b6c"
+  },
+  {
+    "path": "internal/tooling/winlaunch/shop_session_windows_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "6544f549a242898772419924c46803b208397571"
+  },
+  {
+    "path": "native/qqt-features-adapted/features.cpp",
+    "status": "modified",
+    "before_blob": "35e9d135f3907acbd0e66c98a06c0167167522b6",
+    "after_blob": "d505e4061b556dab13ef5b6c4972a5680d1c542a"
+  },
+  {
+    "path": "native/qqt-features-adapted/npc_prediction_test.cpp",
+    "status": "modified",
+    "before_blob": "9a926d26ccc10568c8eeb6c8be940a4941785710",
+    "after_blob": "9a3efc583c35101d27f13edc66ba0c4b459db4cf"
+  },
+  {
+    "path": "native/qqt-features-adapted/practice_checkpoint_blocks_test.cpp",
+    "status": "modified",
+    "before_blob": "929d8185c01e61fa7a21824183ed0fdf165dce07",
+    "after_blob": "1b9cf9b54ff722000a12e8d9cdccdf0fcd0f78b5"
+  },
+  {
+    "path": "native/qqt-features-adapted/practice_checkpoint_native.h",
+    "status": "modified",
+    "before_blob": "1ea6ad3fe9c8e21bbf0bb46814d607cfe9aacc59",
+    "after_blob": "dd55b3da93ea186a0ffc429879ddfc05baac78f2"
+  },
+  {
+    "path": "native/qqt-features-adapted/practice_checkpoint_package.h",
+    "status": "modified",
+    "before_blob": "e5c68920615d5ab1c06b44b4207a437b36316fd2",
+    "after_blob": "b5290b3ff70ae9834a1001022663916cb0d8beba"
+  },
+  {
+    "path": "native/qqt-features-adapted/practice_frame_timing.h",
+    "status": "modified",
+    "before_blob": "c60b3813b0bb914650db35f1208a2f37e95ed372",
+    "after_blob": "cb15e4af8f0c22cdb476f27bbcf44e4d4084951d"
+  },
+  {
+    "path": "native/qqt-features-adapted/practice_frame_timing_test.cpp",
+    "status": "modified",
+    "before_blob": "e7462926432ce9b08e496d2d3189001efb9ece46",
+    "after_blob": "7ed0759525f96ba27a6db1e3c88448b244aa42f9"
+  },
+  {
+    "path": "native/qqt-features-adapted/world_damage_cadence.h",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "2638b06509b52f4953bc649f18e740d941a01b1f"
+  },
+  {
+    "path": "native/qqt-features-adapted/world_damage_cadence_test.cpp",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "fd3058b460366679a7014b5372fc49050e85d90f"
+  },
+  {
+    "path": "native/qqt-features-adapted/world_damage_routes_test.cpp",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "397fc1e6415e64ede0e23fa9ff1e8cc1dd03d181"
+  },
+  {
+    "path": "native/qqt-features/activity_pickup_bridge.h",
+    "status": "modified",
+    "before_blob": "7d7d9b5e3ece4cccc72766bff2de4880a5348c3f",
+    "after_blob": "b75737ba2c4b43d28f56b6d694e50354a5031857"
+  },
+  {
+    "path": "native/qqt-features/activity_pickups.h",
+    "status": "modified",
+    "before_blob": "73d097f2e1cae31f1a3a0616a2534ccc76d232b0",
+    "after_blob": "70439e4c06f9e6808130435e06ac87cc78885e68"
+  },
+  {
+    "path": "native/qqt-features/adventure_notices.h",
+    "status": "modified",
+    "before_blob": "7085ad53065eb18205f66da49ab27e54ddb27d51",
+    "after_blob": "976a0fd5ed60d8df2b2ca2b30769035181158f4a"
+  },
+  {
+    "path": "native/qqt-features/adventure_player_regions.h",
+    "status": "modified",
+    "before_blob": "4ffb2d7fb8eb08476de64bd58730e3ded422cff5",
+    "after_blob": "3865af5e53359cef594cebb0537858126ee309f3"
+  },
+  {
+    "path": "native/qqt-features/adventure_player_regions_test.cpp",
+    "status": "modified",
+    "before_blob": "b98cb4b9730c54355c277a6e7eb3fd71aeae61dc",
+    "after_blob": "9ca4406343112a2d4da5a9428139243427963f50"
+  },
+  {
+    "path": "native/qqt-features/disconnect_confirmation.h",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "ab06b345d367b1cffc1e396622a44a40c1790edc"
+  },
+  {
+    "path": "native/qqt-features/display_build.h",
+    "status": "modified",
+    "before_blob": "4d1516089f8c70c358fbbcee2e9016d2f7890b9a",
+    "after_blob": "87044b039081b6e2efa81717eb538041f3690629"
+  },
+  {
+    "path": "native/qqt-features/feature_commands.h",
+    "status": "modified",
+    "before_blob": "66bf56ecfa40582086cd6f1492b4364d50de28e7",
+    "after_blob": "c9e5ce4aecf6c218db338746db3be6803a094149"
+  },
+  {
+    "path": "native/qqt-features/features.cpp",
+    "status": "modified",
+    "before_blob": "c9a220b61a313048174c10e623857821dedc8fb6",
+    "after_blob": "69cde9d92e190bbfeab1abb80753e3fc9041e9bb"
+  },
+  {
+    "path": "native/qqt-features/native_recording.h",
+    "status": "modified",
+    "before_blob": "0a47714ccaff242e08f452b7548528b502c68818",
+    "after_blob": "a7e1aff909bf083b042e03dac99f15cb08c24de1"
+  },
+  {
+    "path": "native/qqt-features/npc_spawn_immunity.h",
+    "status": "modified",
+    "before_blob": "c5c1ac0255fab372d1cbc251950e1d150ba5e781",
+    "after_blob": "ad24b1b68dc676f03587bfc2530729c0e930c475"
+  },
+  {
+    "path": "native/qqt-features/npc_spawn_immunity_test.cpp",
+    "status": "modified",
+    "before_blob": "7f4f3a79e8d45878aeb4c096aae6eb469ae1428f",
+    "after_blob": "3b0d31cf00b3555737f8e06b862db532ba023ce1"
+  },
+  {
+    "path": "native/qqt-features/petrification_native.h",
+    "status": "modified",
+    "before_blob": "be306996ad93c767f48c3ac47b34dd25a6701e9a",
+    "after_blob": "e6ec716efb558759f38504aff8dde9042e09481e"
+  },
+  {
+    "path": "native/qqt-features/petrification_test.cpp",
+    "status": "modified",
+    "before_blob": "bad6e6b0e191d8b011677f50dd7dc3a724219d59",
+    "after_blob": "27439caa72b86b72157abc42e964529f3d77c978"
+  },
+  {
+    "path": "native/qqt-features/pickup_diagnostics.h",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "837b161c78ac42cd6a4b14a5cb04c7e241f2a035"
+  },
+  {
+    "path": "native/qqt-features/pickup_retry_test.cpp",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "4988b18b57d0ca741ca3cd856b7b3c0339ad757a"
+  },
+  {
+    "path": "native/qqt-features/scene_publisher.h",
+    "status": "modified",
+    "before_blob": "b9d1d355f1aab04c333f2754a37c98c4657c5a78",
+    "after_blob": "d727e7025f9e562d4bca1346fae829447e1a4467"
+  },
+  {
+    "path": "native/qqt-scale/native_size_button.h",
+    "status": "modified",
+    "before_blob": "8a91b4831ce97fd68819adb3a45e15ddb1bf1d9a",
+    "after_blob": "44ee4d284cbe660a32044efc7f429a866151545a"
+  },
+  {
+    "path": "native/qqt-shop-auth/authenticated_request.h",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "2c21f1de28e3a20d0f54e9f63c57ed6e75d32c30"
+  },
+  {
+    "path": "native/qqt-shop-auth/frame_native_test.cpp",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "e1c0af01a046382e27c6824feadee9b284547be0"
+  },
+  {
+    "path": "native/qqt-shop-auth/hooks.h",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "343d5d16228fe2d33a1493ed67aa7efa25aaba1f"
+  },
+  {
+    "path": "release/1.411-client/disconnect-client/compile-ui23.cpp",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "8c28750280124b9c44c53c1d0ed8bab04f028fb5"
+  },
+  {
+    "path": "release/1.411-client/disconnect-client/patch-section.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "30d730e6beafb5feb88421d9d3eb1ef5826209ee"
+  },
+  {
+    "path": "release/1.411-client/disconnect-client/ui-lobby-delta.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "afa2e3470bbcadeab3a770052ce640e461574791"
+  },
+  {
+    "path": "release/1.411-client/disconnect-client/ui-main-delta.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "978087ec8f470692f23b771748b77286872d0739"
+  },
+  {
+    "path": "release/1.411-client/disconnect-client/ui-section-delta.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "e034b73d1b80f87284db0f56661db5a5133ad138"
+  },
+  {
+    "path": "release/1.411-client/emergency-ui-release/build.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "67ce5ab0eacd608461488e2aa72b833cd6ea2cea"
+  },
+  {
+    "path": "release/1.411-client/emergency-ui-release/build_ui23.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "0187975729a50f4c7840cd77fa57cb9ca38bc5d5"
+  },
+  {
+    "path": "release/1.411-client/full/build_launcher_baseline.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "76a4facd4f4d1699af1475e103527471f9d76b4b"
+  },
+  {
+    "path": "release/1.411-client/full/finalize_art_blocks.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "846b84729e321dd7046d89c0f0f89ab4bf001e0c"
+  },
+  {
+    "path": "release/1.411-client/full/freeze-r2.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "d09036ba2547fca17d244cfbb751e0b797d051ca"
+  },
+  {
+    "path": "release/1.411-client/full/launcher-build-1.411-args.json",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "a4ddd31be79877580b42983294f4790876ba1b9b"
+  },
+  {
+    "path": "release/1.411-client/full/launcher-build-baseline-args.json",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "8a62d1c1389aa6c21eb351d8f3fc6789977cc133"
+  },
+  {
+    "path": "release/1.411-client/full/prepare_art_helper.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "2edd74051fd149c15bc6b839852f8c5c829b1df8"
+  },
+  {
+    "path": "release/1.411-client/full/prepare_compact_template.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "a56b24cf2683485ba85f5347f439c19e259ec574"
+  },
+  {
+    "path": "release/1.411-client/full/prepare_native_plan.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "abab6a06629f13395152ad789aacebf71cec7d83"
+  },
+  {
+    "path": "release/1.411-client/full/prepare_optimized.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "0109a5981ce8cd758b22b4f5fc2cafa76793e60f"
+  },
+  {
+    "path": "release/1.411-client/full/refresh_manifest.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "6cd47434414458f25f6f8533be8e7ff0c5c4b0da"
+  },
+  {
+    "path": "release/1.411-client/full/release_1_411.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "14e392299a18273093554b7e698062b071b95cd8"
+  },
+  {
+    "path": "release/1.411-client/full/snapshot.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "7946ba8981098a83b9fc723d1e4a1e80077a8480"
+  },
+  {
+    "path": "release/1.411-client/full/templates/inno/scripts/QQTang-1.411-Test45-Optimized.iss",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "2938d871d61653ca06b83f71d892bdcd1929febd"
+  },
+  {
+    "path": "release/1.411-client/full/templates/inno/scripts/release-version.iss",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "879b959ecae7f26e135368deb734cb9cd5658b95"
+  },
+  {
+    "path": "release/1.411-client/installed-components.json",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "6ec8e33a243ddff498237681e21610028a693198"
+  },
+  {
+    "path": "release/1.411-client/quick/Quick.cs",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "ea4ba60bd03525fa9bab6fc70f0541595ca072e9"
+  },
+  {
+    "path": "release/1.411-client/quick/build.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "189dfbd1be5527f305f0ec37a3e61eebe9d44a8d"
+  },
+  {
+    "path": "release/1.411-client/quick/quick.iss",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "0e1bbe97f021d560e749236012cc452b34605232"
+  },
+  {
+    "path": "release/1.411-client/release-pair/catalog.json",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "f6e88cd2823a8765f6aa3481a98838e267afcc5f"
+  },
+  {
+    "path": "release/1.411-client/release-pair/overlay.json",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "63e9a8b611991d445708a80d84291f73b4b8f191"
+  },
+  {
+    "path": "release/1.411-client/release_pair.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "44314ed9f72c9d4b35ff2697b65e9a0d5ca05874"
+  },
+  {
+    "path": "release/1.411-client/source-inputs.json",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "cd7f02e01d88876d85d964cf0ba7abc57730992a"
+  },
+  {
+    "path": "release/README-1.411.md",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "e696830e148e0db91d304829d306b6624042efc2"
+  },
+  {
+    "path": "scripts/build-release.ps1",
+    "status": "modified",
+    "before_blob": "45bfdbbebe508e17dba26847e58a0c1541cfc528",
+    "after_blob": "eb1b94d6fc4deb7a41321f963b3307a33d7d373b"
+  },
+  {
+    "path": "scripts/feature-ui/adventure_tier_fragment.py",
+    "status": "modified",
+    "before_blob": "f9248e5668d79681182b32d2623fd8f83ec5b396",
+    "after_blob": "d6ea7adea894e3724b87b4c02b9083d85c4363bd"
+  },
+  {
+    "path": "scripts/feature-ui/uiSelSect.py",
+    "status": "modified",
+    "before_blob": "36b3e1ea0f36aba45021f32930c725f0b03c7b7c",
+    "after_blob": "6e925ace63561700b8bdd69dc91fee1846f77105"
+  },
+  {
+    "path": "scripts/fixtures/contest-scene-publisher.cpp",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "79839dbde77c56385c80c3851ebd73d301b61fdc"
+  },
+  {
+    "path": "scripts/test-native-adventure-player-regions.py",
+    "status": "modified",
+    "before_blob": "952c87349337f78bbccdaecd5c01f9d6b390dbc7",
+    "after_blob": "14460da8d4ba74fce83088dc1fdc05cf716c2bee"
+  },
+  {
+    "path": "scripts/test-native-npc-spawn-immunity.py",
+    "status": "modified",
+    "before_blob": "e6f00e5b2f27b414fd682f7f2331ea90bd5aef9b",
+    "after_blob": "3e1d9e9809bbb22bba35bfd8043055e8e7445eb0"
+  }
+]

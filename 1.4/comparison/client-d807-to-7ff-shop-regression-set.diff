@@ -1,0 +1,813 @@
+diff --git a/cmd/qqt-login-immediate/authenticated_order.go b/cmd/qqt-login-immediate/authenticated_order.go
+index d67689d3..0b9d89a2 100644
+--- a/cmd/qqt-login-immediate/authenticated_order.go
++++ b/cmd/qqt-login-immediate/authenticated_order.go
+@@ -27,8 +27,8 @@ func (err *adventureActivationError) Error() string {
+ 
+ func (err *adventureActivationError) Unwrap() error { return err.err }
+ 
+-func authenticateAndInstallLocalAccount(address string, credential winlaunch.LocalLoginCredential, install func(uint32, []byte) error, contentVersions ...string) (installedAuthenticatedAccount, error) {
+-	profile, authErr := authenticateLocalAccount(address, credential, contentVersions...)
++func authenticateAndInstallLocalAccount(address string, credential winlaunch.LocalLoginCredential, install func(uint32, []byte) error, opts ...shopOptions) (installedAuthenticatedAccount, error) {
++	profile, authErr := authenticateLocalAccount(address, credential, opts...)
+ 	// Preserve the existing timing: password bytes are cleared after the real
+ 	// password challenge returns, and before any native installer is called.
+ 	clear(credential.Password)
+@@ -42,6 +42,13 @@ func authenticateAndInstallLocalAccount(address string, credential winlaunch.Loc
+ 	} else {
+ 		installErr = install(credential.UIN, profile.sessionKey)
+ 	}
++	if installErr == nil && profile.ShopAuthVersion != 0 {
++		if len(opts) == 0 || opts[0].install == nil {
++			installErr = errors.New("shop installer unavailable")
++		} else {
++			installErr = opts[0].install(credential.UIN, profile.sessionKey, profile.ShopAuthServerTime)
++		}
++	}
+ 	// The installer owns/clears its separate QSA1 encoding. Clear this derived
+ 	// key before publishing the successful local gate or reporting an error.
+ 	clear(profile.sessionKey)
+diff --git a/cmd/qqt-login-immediate/main.go b/cmd/qqt-login-immediate/main.go
+index d75c4bb8..74934290 100644
+--- a/cmd/qqt-login-immediate/main.go
++++ b/cmd/qqt-login-immediate/main.go
+@@ -3,6 +3,7 @@ package main
+ import (
+ 	"bytes"
+ 	"context"
++	"crypto/hmac"
+ 	"encoding/binary"
+ 	"encoding/hex"
+ 	"encoding/json"
+@@ -12,6 +13,7 @@ import (
+ 	"io"
+ 	"net"
+ 	"os"
++	"qqtang/internal/shopauth"
+ 	"time"
+ 
+ 	"qqtang/internal/accountauth"
+@@ -22,6 +24,7 @@ import (
+ type options struct {
+ 	pid             uint32
+ 	tracePath       string
++	minShop         uint
+ 	contentVersion  string
+ 	authAddress     string
+ 	attachTimeout   time.Duration
+@@ -70,6 +73,7 @@ type immediateLoginResult struct {
+ }
+ 
+ func main() {
++	minShop := flag.Uint("shop-auth-min-version", 0, "minimum required shop authentication version")
+ 	contentVersion := flag.String("content-version", "", "installed immutable resource release")
+ 	pid := flag.Uint("pid", 0, "target Client.exe process ID")
+ 	tracePath := flag.String("trace", "", "verified SSO trace containing one complete failed 0x1980 payload")
+@@ -114,7 +118,7 @@ func main() {
+ 		os.Exit(2)
+ 	}
+ 	result, runErr := run(options{
+-		contentVersion: *contentVersion, pid: uint32(*pid), tracePath: *tracePath, authAddress: *authAddress,
++		minShop: *minShop, contentVersion: *contentVersion, pid: uint32(*pid), tracePath: *tracePath, authAddress: *authAddress,
+ 		attachTimeout: *attachTimeout, clickTimeout: *clickTimeout,
+ 		postLoadDelay: *postLoadDelay, deliveryTimeout: *deliveryTimeout,
+ 		lobbyTimeout: *lobbyTimeout,
+@@ -163,6 +167,11 @@ func run(config options) (result immediateLoginResult, runErr error) {
+ 		return result, err
+ 	}
+ 
++	shopInstaller, err := winlaunch.OpenShopSessionInstaller(config.pid)
++	if err != nil {
++		return fail(fmt.Errorf("pin local startup client: %w", err))
++	}
++	defer shopInstaller.Close()
+ 	copyDataID, failurePayload, err := loadFailurePayload(config.tracePath)
+ 	if err != nil {
+ 		return fail(err)
+@@ -226,8 +235,13 @@ func run(config options) (result immediateLoginResult, runErr error) {
+ 		var authErr error
+ 		authenticatedProfile, authErr = authenticateAndInstallLocalAccount(config.authAddress, credential,
+ 			func(uin uint32, key []byte) error {
++				if err := shopInstaller.VerifyKeyReceiver(config.attachTimeout); err != nil {
++					return err
++				}
+ 				return winlaunch.InstallAdventureSession(config.pid, uin, key, config.attachTimeout)
+-			}, config.contentVersion)
++			}, shopOptions{content: config.contentVersion, minimum: config.minShop, install: func(uin uint32, key []byte, t int64) error {
++				return shopInstaller.Install(uin, key, t, config.attachTimeout)
++			}})
+ 		var activationErr *adventureActivationError
+ 		if errors.As(authErr, &activationErr) {
+ 			return fail(authErr)
+@@ -408,22 +422,29 @@ type authenticatedAccount struct {
+ 	sessionKey []byte // private memory only; never serialized or logged
+ }
+ 
+-func authenticateLocalAccount(address string, credential winlaunch.LocalLoginCredential, contentVersions ...string) (authenticatedAccount, error) {
++func authenticateLocalAccount(address string, credential winlaunch.LocalLoginCredential, opts ...shopOptions) (authenticatedAccount, error) {
+ 	if credential.UIN == 0 || len(credential.Password) == 0 {
+ 		return authenticatedAccount{}, fmt.Errorf("captured credential is empty")
+ 	}
++	var o shopOptions
++	if len(opts) > 0 {
++		o = opts[0]
++	}
++	version, err := probeShopVersion(address)
++	if err != nil {
++		return authenticatedAccount{}, err
++	}
++	if uint(version) < o.minimum {
++		return authenticatedAccount{}, errors.New("required shop authentication unavailable")
++	}
+ 	connection, err := net.DialTimeout("tcp", address, 5*time.Second)
+ 	if err != nil {
+ 		return authenticatedAccount{}, fmt.Errorf("connect %s: %w", address, err)
+ 	}
+ 	defer connection.Close()
+ 	_ = connection.SetDeadline(time.Now().Add(15 * time.Second))
+-	contentVersion := ""
+-	if len(contentVersions) > 0 {
+-		contentVersion = contentVersions[0]
+-	}
+ 	hello, err := accountauth.Marshal(accountauth.Message{
+-		ContentVersion:  contentVersion,
++		ContentVersion: o.content, ShopAuthVersion: version,
+ 		Type:            accountauth.MessageHello,
+ 		UIN:             credential.UIN,
+ 		LauncherVersion: launchercompat.CurrentVersion,
+@@ -444,6 +465,9 @@ func authenticateLocalAccount(address string, credential winlaunch.LocalLoginCre
+ 	if challenge.Type != accountauth.MessageChallenge || challenge.UIN != credential.UIN {
+ 		return authenticatedAccount{}, fmt.Errorf("server returned an invalid password challenge")
+ 	}
++	if challenge.ShopAuthVersion != version || (version != 0 && challenge.ShopAuthServerTime <= 0) {
++		return authenticatedAccount{}, errors.New("invalid shop challenge")
++	}
+ 	if challenge.Iterations < 100_000 || challenge.Iterations > 2_000_000 || len(challenge.Salt) < accountauth.SaltSize || len(challenge.Salt) > 64 || len(challenge.Nonce) != accountauth.NonceSize {
+ 		return authenticatedAccount{}, fmt.Errorf("server returned unsafe password challenge parameters")
+ 	}
+@@ -452,7 +476,14 @@ func authenticateLocalAccount(address string, credential winlaunch.LocalLoginCre
+ 		return authenticatedAccount{}, err
+ 	}
+ 	defer clear(sessionKey)
+-	proof, err := accountauth.Marshal(accountauth.Message{Type: accountauth.MessageProof, UIN: credential.UIN, Proof: proofBytes})
++	msg := accountauth.Message{Type: accountauth.MessageProof, UIN: credential.UIN, Proof: proofBytes, ShopAuthVersion: version, ShopAuthServerTime: challenge.ShopAuthServerTime}
++	if version != 0 {
++		msg.ShopAuthTag, err = shopauth.NegotiationTag(sessionKey, credential.UIN, version, challenge.ShopAuthServerTime, "accept")
++		if err != nil {
++			return authenticatedAccount{}, err
++		}
++	}
++	proof, err := accountauth.Marshal(msg)
+ 	clear(proofBytes)
+ 	if err != nil {
+ 		return authenticatedAccount{}, err
+@@ -473,6 +504,15 @@ func authenticateLocalAccount(address string, credential winlaunch.LocalLoginCre
+ 		}
+ 		return authenticatedAccount{}, errors.New(result.Reason)
+ 	}
++	if result.ShopAuthVersion != version {
++		return authenticatedAccount{}, errors.New("shop negotiation version mismatch")
++	}
++	if version != 0 {
++		expected, e := shopauth.NegotiationTag(sessionKey, credential.UIN, version, challenge.ShopAuthServerTime, "offer")
++		if e != nil || result.ShopAuthServerTime != challenge.ShopAuthServerTime || !hmac.Equal(expected, result.ShopAuthTag) {
++			return authenticatedAccount{}, errors.New("shop negotiation proof mismatch")
++		}
++	}
+ 	if result.Nickname == "" || result.Gender > 1 {
+ 		return authenticatedAccount{}, errors.New("server returned an invalid account profile")
+ 	}
+@@ -539,3 +579,36 @@ func writeJSON(path string, value any) error {
+ 	}
+ 	return nil
+ }
++
++type shopOptions struct {
++	content string
++	minimum uint
++	install func(uint32, []byte, int64) error
++}
++
++func probeShopVersion(address string) (uint32, error) {
++	c, e := net.DialTimeout("tcp", address, 3*time.Second)
++	if e != nil {
++		return 0, e
++	}
++	defer c.Close()
++	c.SetDeadline(time.Now().Add(3 * time.Second))
++	b, e := accountauth.Marshal(accountauth.Message{Type: accountauth.MessageCompatibility, LauncherVersion: launchercompat.CurrentVersion | shopauth.CapabilityProbeFlag})
++	if e != nil {
++		return 0, e
++	}
++	if _, e = c.Write(b); e != nil {
++		return 0, e
++	}
++	r, e := readAuthMessage(c)
++	if e != nil {
++		return 0, e
++	}
++	if r.Type != accountauth.MessageResult {
++		return 0, errors.New("invalid shop capability response")
++	}
++	if r.Reason == shopauth.CapabilityReason {
++		return 1, nil
++	}
++	return 0, nil
++}
+diff --git a/cmd/qqt-login-immediate/main_test.go b/cmd/qqt-login-immediate/main_test.go
+index 18b1429b..e38321a5 100644
+--- a/cmd/qqt-login-immediate/main_test.go
++++ b/cmd/qqt-login-immediate/main_test.go
+@@ -3,6 +3,7 @@ package main
+ import (
+ 	"bytes"
+ 	"encoding/json"
++	"fmt"
+ 	"net"
+ 	"os"
+ 	"path/filepath"
+@@ -10,6 +11,8 @@ import (
+ 	"time"
+ 
+ 	"qqtang/internal/accountauth"
++	"qqtang/internal/launchercompat"
++	"qqtang/internal/shopauth"
+ 	"qqtang/internal/tooling/winlaunch"
+ )
+ 
+@@ -18,8 +21,12 @@ func TestAuthenticateLocalAccountChallengeResponse(t *testing.T) {
+ 		name     string
+ 		password string
+ 		wantOK   bool
++		version  uint32
++		badTag   bool
+ 	}{
+ 		{name: "correct", password: accountauth.DefaultPassword, wantOK: true},
++		{name: "signed", password: accountauth.DefaultPassword, wantOK: true, version: 1},
++		{name: "tampered", password: accountauth.DefaultPassword, version: 1, badTag: true},
+ 		{name: "wrong", password: "654321", wantOK: false},
+ 	} {
+ 		t.Run(test.name, func(t *testing.T) {
+@@ -36,7 +43,7 @@ func TestAuthenticateLocalAccountChallengeResponse(t *testing.T) {
+ 			serverErr := make(chan error, 1)
+ 			serverKeys := make(chan []byte, 1)
+ 			go func() {
+-				connection, acceptErr := listener.Accept()
++				connection, acceptErr := acceptProbeVersion(listener, test.version)
+ 				if acceptErr != nil {
+ 					serverErr <- acceptErr
+ 					return
+@@ -47,7 +54,15 @@ func TestAuthenticateLocalAccountChallengeResponse(t *testing.T) {
+ 					serverErr <- readErr
+ 					return
+ 				}
+-				challenge, marshalErr := accountauth.Marshal(accountauth.Message{Type: accountauth.MessageChallenge, UIN: hello.UIN, Iterations: verifier.Iterations, Salt: verifier.Salt, Nonce: nonce})
++				if hello.ShopAuthVersion != test.version {
++					serverErr <- fmt.Errorf("unexpected Hello version")
++					return
++				}
++				var epoch int64
++				if test.version != 0 {
++					epoch = 1234567890
++				}
++				challenge, marshalErr := accountauth.Marshal(accountauth.Message{Type: accountauth.MessageChallenge, ShopAuthVersion: test.version, ShopAuthServerTime: epoch, UIN: hello.UIN, Iterations: verifier.Iterations, Salt: verifier.Salt, Nonce: nonce})
+ 				if marshalErr != nil {
+ 					serverErr <- marshalErr
+ 					return
+@@ -65,6 +80,19 @@ func TestAuthenticateLocalAccountChallengeResponse(t *testing.T) {
+ 				serverKeys <- sessionKey
+ 				message := accountauth.Message{Type: accountauth.MessageResult, Accepted: accepted, Reason: "账号或密码错误"}
+ 				if accepted {
++					if test.version != 0 {
++						accept, _ := shopauth.NegotiationTag(sessionKey, hello.UIN, 1, epoch, "accept")
++						if proof.ShopAuthServerTime != epoch || proof.ShopAuthVersion != 1 || !bytes.Equal(proof.ShopAuthTag, accept) {
++							serverErr <- fmt.Errorf("invalid client acceptance")
++							return
++						}
++						message.ShopAuthVersion = 1
++						message.ShopAuthServerTime = epoch
++						message.ShopAuthTag, _ = shopauth.NegotiationTag(sessionKey, hello.UIN, 1, epoch, "offer")
++						if test.badTag {
++							message.ShopAuthTag[0] ^= 1
++						}
++					}
+ 					message.Nickname = "权威昵称"
+ 					message.Gender = 1
+ 				}
+@@ -89,7 +117,7 @@ func TestAuthenticateLocalAccountChallengeResponse(t *testing.T) {
+ 			if test.wantOK && (len(profile.sessionKey) != 32 || !bytes.Equal(profile.sessionKey, serverKey)) {
+ 				t.Fatal("launcher and server did not derive the same private session key")
+ 			}
+-			if !test.wantOK && (len(profile.sessionKey) != 0 || len(serverKey) != 0) {
++			if !test.wantOK && (len(profile.sessionKey) != 0 || (!test.badTag && len(serverKey) != 0)) {
+ 				t.Fatal("rejected authentication retained a session key")
+ 			}
+ 			if test.wantOK && (profile.Nickname != "权威昵称" || profile.Gender != 1) {
+@@ -149,3 +177,33 @@ func TestStableProjectSSOReplayPayload(t *testing.T) {
+ 		t.Fatalf("stable SSO payload = id 0x%X, length %d", copyDataID, len(payload))
+ 	}
+ }
++
++func acceptAfterProbe(l net.Listener) (net.Conn, error) {
++	return acceptProbeVersion(l, 0)
++}
++func acceptProbeVersion(l net.Listener, version uint32) (net.Conn, error) {
++	c, e := l.Accept()
++	if e != nil {
++		return nil, e
++	}
++	defer c.Close()
++	m, e := readAuthMessage(c)
++	if e != nil {
++		return nil, e
++	}
++	if m.Type != accountauth.MessageCompatibility || m.LauncherVersion != (launchercompat.CurrentVersion|shopauth.CapabilityProbeFlag) {
++		return nil, fmt.Errorf("expected compatibility probe")
++	}
++	reason := "legacy"
++	if version != 0 {
++		reason = shopauth.CapabilityReason
++	}
++	b, e := accountauth.Marshal(accountauth.Message{Type: accountauth.MessageResult, Reason: reason})
++	if e != nil {
++		return nil, e
++	}
++	if _, e = c.Write(b); e != nil {
++		return nil, e
++	}
++	return l.Accept()
++}
+diff --git a/cmd/qqt-login-immediate/s12_authenticated_order_test.go b/cmd/qqt-login-immediate/s12_authenticated_order_test.go
+index da096d18..7893a1de 100644
+--- a/cmd/qqt-login-immediate/s12_authenticated_order_test.go
++++ b/cmd/qqt-login-immediate/s12_authenticated_order_test.go
+@@ -17,6 +17,7 @@ import (
+ 	"os"
+ 	"path/filepath"
+ 	"reflect"
++	"strings"
+ 	"sync"
+ 	"testing"
+ 	"time"
+@@ -138,7 +139,7 @@ func s12StartOwnedAuth(t *testing.T, verifier accountauth.Verifier, invalidProfi
+ 			fixture.done <- finalErr
+ 			close(fixture.closed)
+ 		}()
+-		connection, err := listener.Accept()
++		connection, err := acceptAfterProbe(listener)
+ 		if err != nil {
+ 			finalErr = err
+ 			return
+@@ -310,7 +311,7 @@ func TestS12FreshProofMaterialPrecedesSSO(t *testing.T) {
+ 				material[8] ^= 1
+ 				events = append(events, "setter.accepted")
+ 				return nil // Inert stand-in for mandatory transport success only.
+-			}, contentVersion)
++			}, shopOptions{content: contentVersion})
+ 		fixture.finished(t)
+ 		if seen.hello.ContentVersion != contentVersion {
+ 			t.Fatal("resource version was lost between ordered authentication and Hello")
+@@ -529,14 +530,18 @@ func TestS12ProductionMainUsesOrderingAndOriginalDeliveryArguments(t *testing.T)
+ 			switch text(x.Fun) {
+ 			case "authenticateAndInstallLocalAccount":
+ 				authCalls++
+-				if len(x.Args) != 4 || text(x.Args[0]) != "config.authAddress" || text(x.Args[1]) != "credential" || text(x.Args[3]) != "config.contentVersion" {
++				if len(x.Args) != 4 || text(x.Args[0]) != "config.authAddress" || text(x.Args[1]) != "credential" || !strings.Contains(text(x.Args[3]), "config.contentVersion") {
+ 					t.Fatal("production ordering caller changed authentication arguments")
+ 				}
+ 				installer, ok := x.Args[2].(*ast.FuncLit)
+-				if !ok || len(installer.Body.List) != 1 {
++				if !ok || len(installer.Body.List) != 2 {
+ 					t.Fatal("production installer is not the exact narrow native callback")
+ 				}
+-				if text(installer.Body.List[0]) != "return winlaunch.InstallAdventureSession(config.pid, uin, key, config.attachTimeout)" {
++				validation, ok := installer.Body.List[0].(*ast.IfStmt)
++				if !ok || text(validation.Init) != "err := shopInstaller.VerifyKeyReceiver(config.attachTimeout)" || text(validation.Cond) != "err != nil" || len(validation.Body.List) != 1 || text(validation.Body.List[0]) != "return err" {
++					t.Fatal("the master key receiver must be verified before the first native setter")
++				}
++				if text(installer.Body.List[1]) != "return winlaunch.InstallAdventureSession(config.pid, uin, key, config.attachTimeout)" {
+ 					t.Fatal("production installer changed PID/key/timeout routing")
+ 				}
+ 			case "authenticateLocalAccount":
+diff --git a/native/qqt-features-adapted/features.cpp b/native/qqt-features-adapted/features.cpp
+index e0a451f9..ef5e98b6 100644
+--- a/native/qqt-features-adapted/features.cpp
++++ b/native/qqt-features-adapted/features.cpp
+@@ -78,6 +78,7 @@ extern "C" __declspec(dllexport) const QqtMemoryPatchObserverV2::Api* __cdecl QQ
+ #include "boss_score_rules.h"
+ #include "competitive_boss_contact.h"
+ #include "../qqt-adventure-security/hooks.h"
++#include "../qqt-shop-auth/hooks.h"
+ #include "../qqt-udp-recovery/hooks.h"
+ #include "../qqt-udp-recovery/retransmit.h"
+ 
+@@ -6490,13 +6491,29 @@ static PyMethodDef methods[] = {
+     QQT_MATCH_START_METHODS
+     {nullptr, nullptr, 0, nullptr}
+ };
++extern "C" __declspec(dllexport) int __cdecl QqtShopFrame(const void* st,void* output,uint32_t* outputLength,const unsigned char* body,uint32_t length,
++        uint32_t command,uint32_t unknown,uint32_t sequence,uint32_t routeHi,uint32_t routeLo,uint32_t marker,uint32_t section) {
++    return QqtShopAuth::Frame(st,output,outputLength,body,length,command,unknown,sequence,routeHi,routeLo,marker,section);
++}
++namespace {
++struct ShopSessionBinding {
++    uint64_t Now() const { return GetTickCount64(); }
++    bool Prepare() const { return QqtShopAuth::Prepare(&QqtShopFrame); }
++    bool Finish(bool accepted) const { return QqtShopAuth::Finish(accepted); }
++};
++QqtShopAuth::SessionTransactions<ShopSessionBinding>& shopTransactions() {
++    static QqtShopAuth::SessionTransactions<ShopSessionBinding> value(QqtShopAuth::Adapter::Instance());
++    return value;
++}
++}
+ // A fresh password-verified login installs this transient key before native
+ // SSO success. It is never exposed to Python, a file, or diagnostic output.
+ extern "C" __declspec(dllexport) DWORD __stdcall QqtInstallAdventureSession(void* material) {
+-    if (!material) { QqtMemoryRuntime::CloseMaterial(); return 0; }
++    if (!material) { shopTransactions().BeginLogin(0,nullptr); QqtMemoryRuntime::CloseMaterial(); return 0; }
+     auto copy = *static_cast<QqtAdventureSecurity::SessionMaterial*>(material);
+     SecureZeroMemory(material, sizeof(copy));
+-    if (!identifyClient()) { QqtMemoryRuntime::CloseMaterial(); SecureZeroMemory(&copy, sizeof(copy)); return 0; }
++    const auto generation=shopTransactions().BeginLogin(copy.uin,copy.identity);
++    if (!identifyClient()) { shopTransactions().EndLogin(generation,false); QqtMemoryRuntime::CloseMaterial(); SecureZeroMemory(&copy, sizeof(copy)); return 0; }
+     auto& hooks = QqtAdventureSecurity::NativeHooks::Instance();
+ #ifdef QQT_ADVENTURE_SECURITY_TEST
+     const DWORD result = hooks.Install(adventureFixtureClient) && hooks.adapter.SetSession(copy) ? 1 : 0;
+@@ -6506,10 +6523,30 @@ extern "C" __declspec(dllexport) DWORD __stdcall QqtInstallAdventureSession(void
+     if (result) QqtUDPRecovery::Retransmit::Instance().Install();
+ #endif
+     QqtMemoryRuntime::InstallSession(copy,result!=0);
++    shopTransactions().EndLogin(generation,result!=0);
+     SecureZeroMemory(&copy, sizeof(copy));
+     return result;
+ }
+ 
++extern "C" __declspec(dllexport) DWORD __stdcall QqtFinalizeShopSession(void* material) {
++    if(!material)return 0;
++    auto copy=*static_cast<QqtShopAuth::FinishMaterial*>(material);
++    SecureZeroMemory(material,sizeof(copy));
++    DWORD result=0;
++    try { result=shopTransactions().Finalize(copy)?1:0; } catch (...) {}
++    SecureZeroMemory(&copy,sizeof(copy));
++    return result;
++}
++extern "C" __declspec(dllexport) DWORD __stdcall QqtInstallShopSession(void* material) {
++    if(!material)return 0;
++    auto copy=*static_cast<QqtShopAuth::SessionMaterial*>(material);
++    SecureZeroMemory(material,sizeof(copy));
++    DWORD result=0;
++    try { result=identifyClient() && shopTransactions().Stage(copy)?1:0; } catch (...) {}
++    SecureZeroMemory(&copy,sizeof(copy));
++    return result;
++}
++
+ static qqt_practice_frame_timing::FrameScope gameplayFrameScope() {
+     using Scope = qqt_practice_frame_timing::FrameScope;
+     if (!supported) return Scope::Interface;
+diff --git a/native/qqt-shop-auth/authenticated_request.h b/native/qqt-shop-auth/authenticated_request.h
+new file mode 100644
+index 00000000..2c21f1de
+--- /dev/null
++++ b/native/qqt-shop-auth/authenticated_request.h
+@@ -0,0 +1,156 @@
++#pragma once
++#ifndef WIN32_LEAN_AND_MEAN
++#define WIN32_LEAN_AND_MEAN
++#endif
++#ifndef NOMINMAX
++#define NOMINMAX
++#endif
++#include <windows.h>
++#include <bcrypt.h>
++#include <array>
++#include <vector>
++#include <cstdint>
++#include <cstring>
++#include <limits>
++#include <unordered_set>
++namespace QqtShopAuth {
++#pragma pack(push,1)
++struct SessionMaterial { uint32_t magic,uin; unsigned char key[32],identity[16]; int64_t serverUnix; uint64_t transaction; };
++struct FinishMaterial { uint32_t magic,accepted; unsigned char identity[16]; uint64_t transaction; };
++#pragma pack(pop)
++static_assert(sizeof(SessionMaterial)==72,"shop bridge ABI");
++static_assert(sizeof(FinishMaterial)==32,"shop finish ABI");
++inline bool Hmac(const unsigned char* key,const unsigned char* bytes,size_t size,unsigned char* out) {
++    BCRYPT_ALG_HANDLE alg=nullptr; BCRYPT_HASH_HANDLE hash=nullptr; DWORD n=0,got=0;
++    if(BCryptOpenAlgorithmProvider(&alg,BCRYPT_SHA256_ALGORITHM,nullptr,BCRYPT_ALG_HANDLE_HMAC_FLAG)<0)return false;
++    if(BCryptGetProperty(alg,BCRYPT_OBJECT_LENGTH,reinterpret_cast<PUCHAR>(&n),sizeof(n),&got,0)<0){BCryptCloseAlgorithmProvider(alg,0);return false;}
++    std::vector<unsigned char> object(n);bool ok=false;
++    if(BCryptCreateHash(alg,&hash,object.data(),n,const_cast<PUCHAR>(key),32,0)>=0){
++        ok=BCryptHashData(hash,const_cast<PUCHAR>(bytes),static_cast<ULONG>(size),0)>=0&&BCryptFinishHash(hash,out,32,0)>=0;
++        BCryptDestroyHash(hash);
++    }
++    SecureZeroMemory(object.data(),object.size());BCryptCloseAlgorithmProvider(alg,0);return ok;
++}
++inline void BE(unsigned char* p,uint64_t n,unsigned count){for(unsigned i=0;i<count;++i)p[count-1-i]=static_cast<unsigned char>(n>>(i*8));}
++inline uint32_t Read32(const unsigned char* p){return uint32_t(p[0])<<24|uint32_t(p[1])<<16|uint32_t(p[2])<<8|p[3];}
++inline bool Eligible(uint32_t command){switch(command){case 0x0266:case 0x035e:case 0x035c:case 0x0259:case 0x008b:case 0x0085:return true;default:return false;}}
++class Lock final {
++    SRWLOCK* lock_;
++public:explicit Lock(SRWLOCK& lock):lock_(&lock){AcquireSRWLockExclusive(lock_);}~Lock(){ReleaseSRWLockExclusive(lock_);}
++    Lock(const Lock&)=delete;Lock& operator=(const Lock&)=delete;
++};
++class Adapter {
++    SRWLOCK lock_=SRWLOCK_INIT;uint32_t uin_=0;
++    std::array<unsigned char,16> identity_{};std::array<unsigned char,32> key_{};
++    uint64_t counter_=0,tick_=0;int64_t serverUnix_=0;bool active_=false;
++public:
++    static Adapter& Instance(){static Adapter value;return value;}
++    void Close(){Lock held(lock_);SecureZeroMemory(key_.data(),key_.size());identity_={};uin_=0;active_=false;}
++    void RetainOnly(uint32_t uin,const unsigned char* identity){Lock held(lock_);if(active_&&(uin_!=uin||!identity||std::memcmp(identity_.data(),identity,16))){SecureZeroMemory(key_.data(),key_.size());identity_={};uin_=0;active_=false;}}
++    bool SetSession(const SessionMaterial& m){
++        unsigned char nonzero=0;for(auto c:m.identity)nonzero|=c;
++        if(m.magic!=0x31534851||!m.uin||!nonzero||m.serverUnix<=0)return false;
++        const char label[]="QQTang shop proof key v1";std::array<unsigned char,32> key{};
++        if(!Hmac(m.key,reinterpret_cast<const unsigned char*>(label),sizeof(label),key.data()))return false;
++        Lock held(lock_);
++        if(active_&&!std::memcmp(identity_.data(),m.identity,16)){const bool same=uin_==m.uin&&key_==key;SecureZeroMemory(key.data(),key.size());return same;}
++        SecureZeroMemory(key_.data(),key_.size());key_=key;uin_=m.uin;std::memcpy(identity_.data(),m.identity,16);
++        counter_=0;tick_=GetTickCount64();serverUnix_=m.serverUnix;active_=true;SecureZeroMemory(key.data(),key.size());return true;
++    }
++    // The exact complete TDR payload and header enter before native QQTEA.
++    bool Rewrite(unsigned char* body,uint32_t* length,const unsigned char* inner,uint32_t kind){
++        Lock held(lock_);if(!active_)return true;if(!body||!length||!inner)return false;
++        const uint16_t command=uint16_t(inner[0])<<8|inner[1];
++        if(!Eligible(command)||*length<4||Read32(body)!=uin_)return true;
++        if(*length>0x7f2-72||!kind||counter_==std::numeric_limits<uint64_t>::max()){*length=0;return false;}
++        unsigned char header[40]={'Q','S','H','1'};std::memcpy(header+4,identity_.data(),16);BE(header+20,++counter_,8);
++        BE(header+28,serverUnix_+(GetTickCount64()-tick_)/1000+30,8);BE(header+36,kind,4);
++        const char domain[]="QQTang shop request v1";
++        std::vector<unsigned char> input(reinterpret_cast<const unsigned char*>(domain),reinterpret_cast<const unsigned char*>(domain)+sizeof(domain));
++        input.insert(input.end(),header,header+40);unsigned char binding[22]{};
++        BE(binding,uin_,4);std::memcpy(binding+4,inner,14);BE(binding+18,*length,4);
++        input.insert(input.end(),binding,binding+22);input.insert(input.end(),body,body+*length);
++        unsigned char tag[32]{};if(!Hmac(key_.data(),input.data(),input.size(),tag)){*length=0;return false;}
++        std::memcpy(body+*length,header,40);std::memcpy(body+*length+40,tag,32);*length+=72;
++        SecureZeroMemory(tag,sizeof(tag));return true;
++    }
++};
++// Serializes login changes, preparation, and publication of signing material.
++// Binding supplies the existing readiness check. The session itself only becomes
++// usable after a matching, unexpired commit under the current verified login.
++template<class Binding>
++class SessionTransactions {
++    SRWLOCK lock_=SRWLOCK_INIT;
++    Adapter& adapter_;
++    Binding binding_;
++    uint32_t loginUin_=0;
++    std::array<unsigned char,16> loginIdentity_{};
++    bool loginVerified_=false;
++    uint64_t loginGeneration_=0, committed_=0, stagedAt_=0;
++    SessionMaterial staged_{};
++    // Keep used tickets until this login ends so cancelled requests cannot be replayed.
++    std::unordered_set<uint64_t> seen_;
++    static constexpr uint64_t lifetimeMs=60000;
++
++    void Discard() {
++        if(!staged_.transaction)return;
++        SecureZeroMemory(&staged_,sizeof(staged_));
++        binding_.Finish(false);
++    }
++    void Expire(uint64_t now) {
++        if(staged_.transaction && now-stagedAt_>=lifetimeMs)Discard();
++    }
++    void ClearLogin() {
++        Discard();adapter_.Close();
++        loginUin_=0;loginIdentity_={};loginVerified_=false;committed_=0;seen_.clear();
++    }
++public:
++    explicit SessionTransactions(Adapter& adapter):adapter_(adapter){}
++    uint64_t BeginLogin(uint32_t uin,const unsigned char* identity) {
++        Lock held(lock_);
++        ++loginGeneration_;
++        if(!uin||!identity){ClearLogin();return loginGeneration_;}
++        if(uin!=loginUin_||std::memcmp(identity,loginIdentity_.data(),16)){
++            ClearLogin();loginUin_=uin;std::memcpy(loginIdentity_.data(),identity,16);
++        }
++        loginVerified_=false;
++        return loginGeneration_;
++    }
++    void EndLogin(uint64_t generation,bool success) {
++        Lock held(lock_);
++        if(generation!=loginGeneration_)return;
++        if(!success){ClearLogin();return;}
++        loginVerified_=loginUin_!=0;
++    }
++    bool Stage(const SessionMaterial& m) {
++        Lock held(lock_);const uint64_t now=binding_.Now();Expire(now);
++        if(!loginVerified_ || m.magic!=0x31534851 || m.uin!=loginUin_ ||
++           m.serverUnix<=0 || !m.transaction || staged_.transaction ||
++           std::memcmp(m.identity,loginIdentity_.data(),16))return false;
++        const char identityDomain[]="QQTang adventure session id v1";
++        unsigned char derived[32]{};
++        const bool matches=Hmac(m.key,reinterpret_cast<const unsigned char*>(identityDomain),
++                                sizeof(identityDomain),derived) && !std::memcmp(derived,m.identity,16);
++        SecureZeroMemory(derived,sizeof(derived));
++        if(!matches || !seen_.insert(m.transaction).second)return false;
++        if(!binding_.Prepare())return false;
++        staged_=m;stagedAt_=now;
++        return true;
++    }
++    bool Finalize(const FinishMaterial& f) {
++        Lock held(lock_);Expire(binding_.Now());
++        if(f.magic!=0x31534651 || !f.transaction || f.accepted>1)return false;
++        const bool sameIdentity=loginUin_ && !std::memcmp(f.identity,loginIdentity_.data(),16);
++        const bool mine=sameIdentity && staged_.transaction==f.transaction;
++        if(!f.accepted){if(mine)Discard();return true;}
++        if(!loginVerified_||!sameIdentity)return false;
++        if(committed_==f.transaction)return true;
++        if(!mine)return false;
++        struct Wipe { SessionMaterial& material;~Wipe(){SecureZeroMemory(&material,sizeof(material));} } wipe{staged_};
++        if(!binding_.Finish(true)||!adapter_.SetSession(staged_))return false;
++        committed_=f.transaction;
++        return true;
++    }
++};
++
++}
+diff --git a/native/qqt-shop-auth/frame_native_test.cpp b/native/qqt-shop-auth/frame_native_test.cpp
+new file mode 100644
+index 00000000..e1c0af01
+--- /dev/null
++++ b/native/qqt-shop-auth/frame_native_test.cpp
+@@ -0,0 +1,116 @@
++#include "hooks.h"
++#include <cassert>
++#include <cstdio>
++
++using namespace QqtShopAuth;
++static std::vector<unsigned char> captured;
++static std::array<unsigned char,14> capturedHeader{};
++static unsigned calls=0;
++static const void* expectedST=reinterpret_cast<void*>(0x1234);
++static int __cdecl Capture(const void* st,void* output,uint32_t* outLength,const unsigned char* body,uint32_t length,
++        uint32_t command,uint32_t unknown,uint32_t sequence,uint32_t routeHi,uint32_t routeLo,uint32_t marker,uint32_t section){
++    assert(st==expectedST&&output==reinterpret_cast<void*>(0x5678));
++    captured.assign(body,body+length);capturedHeader=InnerHeader(command,unknown,sequence,routeHi,routeLo,marker,section);
++    if(outLength)*outLength=length;++calls;return 91;
++}
++static uint64_t Number(const unsigned char* b){uint64_t n=0;for(unsigned i=0;i<8;++i)n=n*256+b[i];return n;}
++struct SessionBindingFixture {
++    static inline uint64_t clock=1000;
++    static inline bool ready=true;
++    uint64_t Now() const { return clock; }
++    bool Prepare() const { return true; }
++    bool Finish(bool accepted) const { return accepted && ready; }
++};
++
++static void TestTransactions(){
++    Adapter adapter;
++    SessionTransactions<SessionBindingFixture> tx(adapter);
++    SessionMaterial m{};
++    m.magic=0x31534851;m.uin=1000001;m.serverUnix=1795590000;m.transaction=1;
++    auto setKey=[](SessionMaterial& material,unsigned char value){
++        std::memset(material.key,value,sizeof(material.key));
++        unsigned char hash[32]{};const char label[]="QQTang adventure session id v1";
++        assert(Hmac(material.key,reinterpret_cast<const unsigned char*>(label),sizeof(label),hash));
++        std::memcpy(material.identity,hash,16);
++    };
++    setKey(m,0x31);
++    auto finish=[&](const SessionMaterial& material,bool accepted){
++        FinishMaterial f{0x31534651,uint32_t(accepted),{},material.transaction};
++        std::memcpy(f.identity,material.identity,16);return tx.Finalize(f);
++    };
++    auto counter=[&](){
++        std::array<unsigned char,76> body{};BE(body.data(),m.uin,4);uint32_t length=4;
++        auto h=InnerHeader(0x35e,0,0,0,1,1,1);
++        assert(adapter.Rewrite(body.data(),&length,h.data(),0x35e));
++        return length==4?uint64_t(0):Number(body.data()+4+20);
++    };
++    assert(!tx.Stage(m));
++    auto generation=tx.BeginLogin(m.uin,m.identity);
++    assert(!tx.Stage(m));tx.EndLogin(generation,true);
++    assert(tx.Stage(m)&&counter()==0);
++    auto conflict=m;conflict.transaction=2;
++    assert(!tx.Stage(conflict)&&!finish(conflict,true)&&finish(conflict,false));
++    auto foreign=m;setKey(foreign,0x32);
++    assert(!finish(foreign,true)&&finish(foreign,false));
++    assert(finish(m,true)&&finish(m,true)&&counter()==1);
++    assert(finish(m,false)&&counter()==2);
++    assert(tx.Stage(conflict)&&finish(conflict,false)&&finish(conflict,false));
++    assert(!finish(conflict,true)&&!tx.Stage(conflict)&&counter()==3);
++    conflict.transaction++;
++    assert(tx.Stage(conflict)&&finish(conflict,true)&&counter()==4);
++    assert(!finish(m,true)&&finish(m,false)&&counter()==5);
++    auto wrongKey=conflict;wrongKey.transaction++;wrongKey.key[0]^=1;
++    assert(!tx.Stage(wrongKey)&&!finish(wrongKey,true)&&counter()==6);
++    auto expired=m;expired.transaction=5;
++    assert(tx.Stage(expired));SessionBindingFixture::clock+=60000;
++    assert(!finish(expired,true)&&!tx.Stage(expired)&&counter()==7);
++    auto failed=m;failed.transaction=6;SessionBindingFixture::ready=false;
++    assert(tx.Stage(failed)&&!finish(failed,true)&&counter()==8);
++    SessionBindingFixture::ready=true;
++    auto waiting=m;waiting.transaction=7;assert(tx.Stage(waiting));
++    generation=tx.BeginLogin(foreign.uin,foreign.identity);tx.EndLogin(generation,true);
++    assert(!finish(waiting,true)&&!tx.Stage(waiting)&&counter()==0);
++    assert(tx.Stage(foreign));tx.BeginLogin(0,nullptr);
++    assert(!finish(foreign,true)&&!tx.Stage(foreign)&&counter()==0);
++    auto previous=tx.BeginLogin(m.uin,m.identity);
++    generation=tx.BeginLogin(foreign.uin,foreign.identity);
++    tx.EndLogin(previous,true);assert(!tx.Stage(foreign));
++    tx.EndLogin(generation,true);assert(tx.Stage(foreign)&&finish(foreign,true));
++    generation=tx.BeginLogin(foreign.uin,foreign.identity);tx.EndLogin(generation,false);
++    assert(!finish(foreign,true)&&counter()==0);
++    std::puts("PASS shop login binding, staged publication, stale finish, cancellation, expiry, failed commit, counter continuity and logout");
++}
++
++int main(int argc,char** argv){
++    TestTransactions();
++    if(argc==2 && std::strcmp(argv[1],"--transactions")==0)return 0;
++    originalFramer=&Capture;
++    SessionMaterial material{};material.magic=0x31534851;material.uin=1000001;material.serverUnix=1795590000;
++    std::memset(material.key,0x31,32);material.identity[0]=1;material.identity[1]=2;material.identity[2]=3;
++    std::array<unsigned char,20> body{};BE(body.data(),material.uin,4);BE(body.data()+4,123456,4);BE(body.data()+8,1,4);BE(body.data()+12,2,4);BE(body.data()+16,848,4);
++    uint32_t length=0;
++    // A real x86 rel32 thunk enters the production cdecl wrapper unchanged.
++    auto* thunk=static_cast<unsigned char*>(VirtualAlloc(nullptr,4096,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE));assert(thunk);
++    thunk[0]=0xe9;uint32_t rel=uint32_t(reinterpret_cast<uintptr_t>(&Frame)-reinterpret_cast<uintptr_t>(thunk+5));std::memcpy(thunk+1,&rel,4);
++    DWORD prior=0;assert(VirtualProtect(thunk,4096,PAGE_EXECUTE_READ,&prior));FlushInstructionCache(GetCurrentProcess(),thunk,5);
++    const auto frame=reinterpret_cast<Framer>(thunk);
++    auto call=[&](const unsigned char* input,uint32_t size,uint32_t command=0x35e){return frame(expectedST,reinterpret_cast<void*>(0x5678),&length,input,size,command,0x1122,0x33445566,0,1,0xffff,1);};
++    assert(call(body.data(),body.size())==91&&captured.size()==body.size());
++    assert(Adapter::Instance().SetSession(material));
++    assert(call(body.data(),body.size())==91&&length==body.size()+72);
++    assert(std::memcmp(captured.data(),body.data(),body.size())==0);
++    const auto proof=body.size();assert(std::memcmp(captured.data()+proof,"QSH1",4)==0);assert(Number(captured.data()+proof+20)==1);
++    assert(capturedHeader==InnerHeader(0x35e,0x1122,0x33445566,0,1,0xffff,1));
++    std::printf("NATIVE_VECTOR ");for(auto c:captured)std::printf("%02x",c);std::puts("");
++    assert(Adapter::Instance().SetSession(material));Adapter::Instance().RetainOnly(material.uin,material.identity);
++    assert(call(body.data(),body.size())==91&&Number(captured.data()+proof+20)==2);
++    auto wrong=material;wrong.key[0]^=1;assert(!Adapter::Instance().SetSession(wrong));
++    auto foreign=body;foreign[3]^=1;assert(call(foreign.data(),foreign.size())==91&&captured.size()==foreign.size());
++    assert(call(body.data(),body.size(),0x65)==91&&captured.size()==body.size());
++    std::vector<unsigned char> huge(0x7f2-72+1);std::memcpy(huge.data(),body.data(),body.size());
++    const auto before=calls;assert(call(huge.data(),huge.size())==0&&length==0&&calls==before);
++    Adapter::Instance().RetainOnly(material.uin+1,material.identity);assert(call(body.data(),body.size())==91&&captured.size()==body.size());
++    assert(Adapter::Instance().SetSession(material));Adapter::Instance().Close();assert(call(body.data(),body.size())==91&&captured.size()==body.size());
++    assert(VirtualFree(thunk,0,MEM_RELEASE));
++    std::puts("PASS x86 cdecl twelve-argument framer, exact header, payload, owner scope, replay counter, idempotence and capacity");
++}
+diff --git a/native/qqt-shop-auth/hooks.h b/native/qqt-shop-auth/hooks.h
+new file mode 100644
+index 00000000..343d5d16
+--- /dev/null
++++ b/native/qqt-shop-auth/hooks.h
+@@ -0,0 +1,57 @@
++#pragma once
++#include "authenticated_request.h"
++#include <atomic>
++#include "../qqt-features/memory_patch_observer_win32_v2.h"
++namespace QqtShopAuth {
++// Verified cdecl: all callers remove 0x30 bytes. The thunk 1e4c jumps to ba3f.
++// Arguments 6..12 construct the exact 14-byte header before QQTEA encryption.
++using Framer=int(__cdecl*)(const void*,void*,uint32_t*,const unsigned char*,uint32_t,uint32_t,uint32_t,uint32_t,uint32_t,uint32_t,uint32_t,uint32_t);
++inline std::atomic<Framer> originalFramer{nullptr};
++inline std::array<unsigned char,14> InnerHeader(uint32_t command,uint32_t unknown,uint32_t sequence,uint32_t routeHi,uint32_t routeLo,uint32_t marker,uint32_t section){
++    std::array<unsigned char,14> h{};BE(h.data(),command,2);BE(h.data()+2,unknown,2);BE(h.data()+4,sequence,4);
++    h[8]=static_cast<unsigned char>(routeHi);h[9]=static_cast<unsigned char>(routeLo);BE(h.data()+10,marker,2);BE(h.data()+12,section,2);return h;
++}
++inline int __cdecl Frame(const void* st,void* output,uint32_t* outputLength,const unsigned char* body,uint32_t length,uint32_t command,uint32_t unknown,uint32_t sequence,uint32_t routeHi,uint32_t routeLo,uint32_t marker,uint32_t section){
++    const auto original=originalFramer.load(std::memory_order_acquire);if(!original)return 0;
++    if(!Eligible(command))return original(st,output,outputLength,body,length,command,unknown,sequence,routeHi,routeLo,marker,section);
++    try {
++        if(!body||length>0x7f2)return 0;
++        std::vector<unsigned char> signedBody(length+72);std::memcpy(signedBody.data(),body,length);
++        const auto inner=InnerHeader(command,unknown,sequence,routeHi,routeLo,marker,section);
++        // Authentication kind is the executed wire command at this generic
++        // boundary; no native descriptor layout or schema is guessed.
++        if(!Adapter::Instance().Rewrite(signedBody.data(),&length,inner.data(),command)){if(outputLength)*outputLength=0;return 0;}
++        return original(st,output,outputLength,signedBody.data(),length,command,unknown,sequence,routeHi,routeLo,marker,section);
++    }catch(...){if(outputLength)*outputLength=0;return 0;}
++}
++inline SRWLOCK installLock=SRWLOCK_INIT;
++inline QqtMemoryPatchObservationV2::WriteGuard* pendingWrite=nullptr;
++inline unsigned char* hookEntry=nullptr;
++inline std::array<unsigned char,5> intendedPatch{};
++// Native preparation allocates and records intent while normal threads run.
++// The external login helper performs the five-byte write with every current
++// client thread suspended, then calls Finish after all threads are resumed.
++inline bool Prepare(Framer target){
++    Lock held(installLock);if(pendingWrite||!target)return false;
++    auto* module=reinterpret_cast<unsigned char*>(GetModuleHandleW(L"NetCenter.dll"));if(!module)return false;
++    auto* dos=reinterpret_cast<IMAGE_DOS_HEADER*>(module);if(dos->e_magic!=IMAGE_DOS_SIGNATURE||dos->e_lfanew<=0||dos->e_lfanew>4096)return false;
++    auto* nt=reinterpret_cast<IMAGE_NT_HEADERS32*>(module+dos->e_lfanew);
++    if(nt->Signature!=IMAGE_NT_SIGNATURE||nt->OptionalHeader.Magic!=IMAGE_NT_OPTIONAL_HDR32_MAGIC||nt->OptionalHeader.SizeOfImage<0xbb00)return false;
++    auto* entry=module+0x1e4c;int32_t relative=0;std::memcpy(&relative,entry+1,4);
++    constexpr unsigned char signature[]={0x55,0x8b,0xec,0x81,0xec,0x10,0x08,0,0,0x83,0x7d,0x14,0,0x56,0x57};
++    if(entry[0]!=0xe9||std::memcmp(module+0xba3f,signature,sizeof(signature)))return false;
++    const auto destination=entry+5+relative;
++    if(destination!=module+0xba3f&&destination!=reinterpret_cast<unsigned char*>(target))return false;
++    intendedPatch={0xe9,0,0,0,0};const uint32_t displacement=static_cast<uint32_t>(reinterpret_cast<uintptr_t>(target)-reinterpret_cast<uintptr_t>(entry+5));std::memcpy(intendedPatch.data()+1,&displacement,4);
++    hookEntry=entry;originalFramer.store(reinterpret_cast<Framer>(module+0xba3f),std::memory_order_release);
++    if(destination==reinterpret_cast<unsigned char*>(target))return true;
++    pendingWrite=new QqtMemoryPatchObservationV2::WriteGuard(2,entry,intendedPatch.data(),intendedPatch.size());
++    return true;
++}
++inline bool Finish(bool accepted){
++    Lock held(installLock);
++    const bool actual=accepted&&hookEntry&&std::memcmp(hookEntry,intendedPatch.data(),intendedPatch.size())==0;
++    if(pendingWrite){pendingWrite->Complete(actual);delete pendingWrite;pendingWrite=nullptr;}
++    return actual;
++}
++}

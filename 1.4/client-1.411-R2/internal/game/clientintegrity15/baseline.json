@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "policy": "integrity15-20261024-single-byte-v1",
+  "point_count": 15,
+  "scope": "Only the 15 requested single byte addresses. Adjacent instruction bytes are context only.",
+  "modules": [
+    {
+      "id": 1,
+      "name": "Client.exe",
+      "sha256": "dd27a8b2cb866a167dfa26342e5a019881268593843368156fe35eed088d2d68",
+      "preferred_base": 4194304,
+      "timestamp": 1423136074,
+      "image_size": 14041088
+    },
+    {
+      "id": 2,
+      "name": "QQTSection.dll",
+      "sha256": "bf63b0c613b7da85bbbebddcf80fd7b34f3eb8d72aa74b3f57f028af3d970272",
+      "preferred_base": 268435456,
+      "timestamp": 1380785114,
+      "image_size": 528384
+    }
+  ],
+  "points": [
+    {
+      "id": 1,
+      "module": 1,
+      "rva": 2167717,
+      "width": 1,
+      "expected": "75",
+      "kind": "code_byte",
+      "punitive_baseline_verified": true
+    },
+    {
+      "id": 2,
+      "module": 1,
+      "rva": 1801765,
+      "width": 1,
+      "expected": "32",
+      "kind": "code_byte",
+      "punitive_baseline_verified": true
+    },
+    {
+      "id": 3,
+      "module": 1,
+      "rva": 1801806,
+      "width": 1,
+      "expected": "74",
+      "kind": "code_byte",
+      "punitive_baseline_verified": true
+    },
+    {
+      "id": 4,
+      "module": 1,
+      "rva": 2165829,
+      "width": 1,
+      "expected": "0f",
+      "kind": "code_byte",
+      "punitive_baseline_verified": true
+    },
+    {
+      "id": 5,
+      "module": 1,
+      "rva": 1757632,
+      "width": 1,
+      "expected": "7e",
+      "kind": "code_byte",
+      "punitive_baseline_verified": true
+    },
+    {
+      "id": 6,
+      "module": 1,
+      "rva": 2146730,
+      "width": 1,
+      "expected": "0f",
+      "kind": "code_byte",
+      "punitive_baseline_verified": true
+    },
+    {
+      "id": 7,
+      "module": 1,
+      "rva": 1821001,
+      "width": 1,
+      "expected": "32",
+      "kind": "code_byte",
+      "punitive_baseline_verified": true
+    },
+    {
+      "id": 8,
+      "module": 1,
+      "rva": 4223420,
+      "width": 1,
+      "expected": "00",
+      "kind": "writable_unresolved",
+      "punitive_baseline_verified": false
+    },
+    {
+      "id": 9,
+      "module": 1,
+      "rva": 1719472,
+      "width": 1,
+      "expected": "6a",
+      "kind": "code_byte",
+      "punitive_baseline_verified": true
+    },
+    {
+      "id": 10,
+      "module": 1,
+      "rva": 191841,
+      "width": 1,
+      "expected": "2b",
+      "kind": "code_byte",
+      "punitive_baseline_verified": true
+    },
+    {
+      "id": 11,
+      "module": 1,
+      "rva": 1745125,
+      "width": 1,
+      "expected": "34",
+      "kind": "code_byte",
+      "punitive_baseline_verified": true
+    },
+    {
+      "id": 12,
+      "module": 1,
+      "rva": 2115215,
+      "width": 1,
+      "expected": "74",
+      "kind": "code_byte",
+      "punitive_baseline_verified": true
+    },
+    {
+      "id": 13,
+      "module": 1,
+      "rva": 1887478,
+      "width": 1,
+      "expected": "0f",
+      "kind": "code_byte",
+      "punitive_baseline_verified": true
+    },
+    {
+      "id": 14,
+      "module": 1,
+      "rva": 2165983,
+      "width": 1,
+      "expected": "0f",
+      "kind": "code_byte",
+      "punitive_baseline_verified": true
+    },
+    {
+      "id": 15,
+      "module": 2,
+      "rva": 43630,
+      "width": 1,
+      "expected": "7e",
+      "kind": "code_byte",
+      "punitive_baseline_verified": true
+    }
+  ]
+}

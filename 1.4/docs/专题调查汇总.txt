@@ -1,0 +1,60 @@
+多人卡顿源码专题导读（整理于2026-11-27）
+
+证据口径与阅读顺序
+本文提炼既有本地分析，未重新核验产品/在线服务器或读取原始日志。以下日期除明确说明外均为原文日期，数值均转述其合成或脱敏结果。源码行号是对应原基线定位提示，包内物化/换行可能改变行号，优先按函数名查。
+S=服务端5a097644；O=在S上实际应用ED9产品覆盖层后的有效源码；C=正式R2客户端7ff78902加配对修正。服务端P前缀均为internal/server/probe/，客户端N为native/qqt-features/，F为native/qqt-features-adapted/features.cpp。两份1.3源码基线是6a624cde、80e5cd04，均VERSION=1.3.0.0，不用1.31或农场现版代替。玩家历史1.3及实际1.411完整二进制绑定仍缺，源码比较不等于现场A/B。
+指定ED9 SHA256为ed9fefcb8afa6b2195da792c7ac92e5ab792f20f3e03581e708a1e0fd426d5a2，仅作历史/对照基线。最新《当前收窄结论.md》另记后续六账号私测候选7dd6已部署，本任务未现场复核，不据此声称43当前在线/停服、仍ED9或已修复。
+
+一、当前事实与嫌疑排序
+人数多更明显，但双人且无活动发放图也会卡；卡泡、怪不死、拾取迟及不同接收端状态分叉。最新用户说聊天/房间/结算不卡，TCP性能次要；无系统VirtualAI参赛者，Boss怪不算VirtualAI。辅机响应退化有用户按键精灵测试反馈，缺动作起止点/数值，不能改写为网络RTT。9900K的具体硬件角色未绑定。
+用户把开始/加重关联到商城修复后的客户端更新。因此优先追实际三文件变更集，以及UDP整批校验、发送者归属、目标筛选、写出后的到达。历史保留窗有症状粗关联，97份已完成UDP报告handler/queue最高约30.15ms、反压0；source/total未见拒绝类别。持续数秒消费者堵塞、全区UDP令牌耗尽权重下调，不覆盖未返回handler/其它时段/其它监听，也不能反证网络交付正常。
+出处：2026-11-27《UDP相对1.3继续追查-20261127/当前收窄结论.md》《route-fresh-log-audit.md》；后者统计为2026-11-26 UTC14:22:04—14:39:07日志标记窗，源时钟约快107秒，不能直接等同实际墙钟。
+
+二、FAD整批门控：明确新差异，未证合法输入误拒
+0x0FAD是拾取成功通知，0x0FA5才是另一种爆炸相关事件，不能混称现场包裹。P/pickup_reward_authority.go于2026-11-14提交6a1d770b加入；在两个1.3点都不存在。P/qqt2_native_event_authority.go:155及gameplay_compatibility.go前置调用，发生在兼容开关、ordinary特例与covered早退之前。竞技Boss/PVE也执行，无活动掉落不豁免普通拾取结果。
+查validatePickupResultRelayBatch与validatePickupResultPackages：必须当前room/phase/active、当前wire，有对应battle；FAD body解析及当前裁决者reporter须通过。reporter来自原始Type2外层身份，不是body收集者；允许裁决者替辅机报告，不要求收集者等于reporter。14字节body/非零ID在旧版已有，不能称新收紧。严格解码入口已统一entry与batch的wire，勿把防御性重复校验再算一条正常UDP误拒。
+一条FAD失败，经P/room_peer_udp.go:774—783整批返回，:829原包relay未执行，同批移动/泡也可一起缺失。整批return本身旧版已有，新增是FAD可触发拒收的覆盖范围。无FAD时helper立即通过。旧ordinary竞技严格模式本来有裁决者约束；真正扩围包括Boss/PVE及兼容早退链。
+当前阶段快照与裁决者读取不是一个跨世界原子事务，可保留切换时序待证，但没有稳定同局合法裁决者必失败的静态矛盾；不能重开已证旧局尾包当当前局误拒。需首个失败固定叶类、是否含FAD、同匿名局代次的wire/裁决者切换证据，不用原始包。
+出处：2026-11-27《batch-gates.md》；主查P/pickup_reward_authority.go、qqt2_native_event_authority.go、room_peer_udp.go；协议定义internal/protocol/game/game_event.go、combat_event.go。
+
+三、owner与target：实际有拒收/跳过，直接规则并非新增
+P/room_peer_udp.go的validateLegacyUDPSender:1333—1373检查presence owner是否closed/kicked、当前身份/slot及来源规则；否则查live registry。前部:692与resolve内:1240可整批拒绝。最终no-live分支不比源端口，单纯NAT端口改变不能直接解释该叶类；Type1精确端点检查另属类别。
+resolveLegacyUDPMulticastTargets:1305—1328按当前World成员、owner身份/room/slot、presence地址/connection筛选，失败continue，仅跳对应副本；全无目标另行结束。其它目标写成不证明预期接收者进了列表。三份源码点的相关直接规则相同；上游生命周期变化仍可能使旧条件更频繁命中。
+历史窗partial=444是跳过的目标副本数，非玩家数/包数/误丢次数；包含全无目标。unauthorized摘要14322是混合kind桶，96条no-live首样例不能代表全部，更不能按样例比例外推。正常离房/换关旧列表及已关闭owner残包也能触发。缺FAD样例不排除其被共享首样例节流遮住。
+主查同文件validateLegacyUDPSender、resolveLegacyUDPMulticastTargets、qqt1UDPSourceMatches、routingPlayerID；同一匿名活局须证明目标仍合法且同时被筛掉，才能区分正确清理和误漏。出处：2026-11-27《route-fresh-log-audit.md》。
+
+四、UDP处理等待与限流：按条件保留，勿用额度代替容量
+P/udp_ingress.go:271—278每监听单消费者同步handle；4096包/4MiB队列在1.3已存在。A端探测与下行同出口，不能证明B端业务进同一入口消费者。P/room_peer_udp.go:925—984逐目标压缩/WriteToUDP后，还做统计、共享roomPeerUDPMu诊断、条件capture及同步日志，再去下个目标。Write返回成功不证明到达/应用，无写deadline也不能由读超时推handler上界。
+新增source/total guard在队列pop之后，令牌不足直接丢，不等令牌。来源键是观察到的源端点，总桶是一个Server跨监听/房间；默认2048/s、262144/s。普通TCP business40/s、burst80是每连接；compact认证输入另分类，不能将1024Hz操作或房间人数乘成40额度耗尽。room分钟输入cap=0关闭。
+invalid最多追加扣8仅限两处外层Decode失败；unauthorized/stale不追加，不能拿它们的总数推invalid耗尽。guard表正常锁内无DB/网络，满表prune才可能较宽扫描。
+另有已证摘要频次偏差：P/udp_ingress.go:354—369把requestLimitSummary置于十秒if之外，累计非零后每秒同步log；P/request_limits.go:510—528无摘要时钟。历史五分钟300条摘要证明频次，非耗时根因。O/server.go:2625—2635全局logMu Encode；rotating_log.go有64KiB缓冲及writer锁，不能称每条直接写盘。最新长堵权重下降；可审查摘要节流，但不能据此称已止卡。
+出处：2026-11-27《ingress-guards.md》及《两条主线追查-20261127/入口出口与接收边界.md》。
+
+五、断连二次确认、接替与清理
+没有逐UDP包确认两次。ready登记成功后停止周期登记；本地pending才另建一次性查询连接。query不直接改World成员、presence、目标或transportClosed，不能称查询关闭健康游戏socket。
+O/live_sessions.go的promotion在sender锁内转presence后追加disconnect令牌表扫描，可经disconnectMu→sender传播；lease持liveMu及Type1的authMu也有条件桥。P/disconnect_confirmation.go负责token表；未见持其锁做SQL/网络。实际promotion触发及时间重叠未证。
+QUR稳定3000ms维护、服务端两遍live表查找在两份1.3点都已有。5600独立内存模型380条双扫约5.5微秒；登记表4096条双扫约106微秒，不支持纯扫描本身解释秒级停顿；不是9900K/生产上界。
+新continuationUIN预筛完整合法bind路径均有发布；auxiliary/同host/moderation主要重查旧建立契约。未找到正常完整建立常态漏标。保留初次发布与departure快照重叠、首个候选末端失效不试其它候选等窄条件。promotion失败后真实departure/leave/unregister可正常清路由，不能无证认作误清新代。
+P/contest_recovery.go的projection只清三项旧game缓存，不清RoomID/liveRoomID/presence，稳定World活局保留。runtime SQL前World读锁已释放，旧头注释“持World锁跨SQL”过时。lease持liveMu条件日志可达；promotion后段runtime已释放sender，勿把SQL时长算sender持锁。
+出处：2026-11-27《continuation.md》及《disconnect-audit/结论.md》《followup/1.3对照与后台实验结论.md》。旧45约1Hz未知功能是缺disconnect分派的兼容链，ED9已有分派；未证卡顿根因，也不单独耗尽40/s。
+
+六、商城三文件与库存：整包优先，具体路径尚未定罪
+2026-11-25安装回执只替换qqtfeatures.pyd、qqt-launcher-core.exe、qqt-login-immediate.exe，不能把7ff的62提交文件全算玩家实装。d807→7ff可核原生差异限商城头/导出/登录安装事务；UDPRecovery/重传主体未改，控制器源码无改但重嵌catalog。旧服协商0不安装新签名，但仍执行新增启动接收者核验，不能说整包零影响。
+关键来源缺口：旧helper只有哈希未完整绑源；实际原生两次编译命令/环境未保留；stage快照遗漏.cpp/.ps1/CLIENT_BUILD，构建脚本相同不能证明实编宏同。缺口不是错误编译已证，更不支持直接回滚结论。
+S+ED9未接7ff新商城服务端链；已包含2026-11-24 f0库存分页/窄SQL/增量刷新及半包时钟修正。后者把新尾部半帧预算移到前帧dispatch返回后，避免服务处理扣读预算，不直接改UDP。shop辅助socket不成live owner/continuation，关闭不清游戏presence。库存页版本在TCP sender队列锁内，非UDP sender锁。
+共享主库/账号锁/日志可有条件传播；购后通知enqueue通常不等socket，失败分支可同步close/log并导致真实owner离开，尚未绑定商城或活局卡顿。禁止把“商城走TCP”当全排除，也不能把未接入签名锁算ED9每包成本。
+出处：2026-11-27《shop-bundle-diff.md》《shop-client-audit.md》《shop-server-audit.md》；查F、native/qqt-shop-auth/authenticated_request.h、cmd/qqt-login-immediate/、P/shop.go、inventory_pages.go、room_inventory.go、tcp_sender.go。
+
+七、库存复制、宠物与伤害：次要背景需具体传播边
+普通TCP尾部O/live_sessions.go在authMu内记忆身份并深拷贝Inventory/PatternPoints，不是每包读DB、不复制宠物表。本机5000合成条目约22微秒；未测全表清理/GC/争锁，不能解释秒级停顿。
+宠物照料无地图/活动/已养宠门槛：P/pet_growth.go扫描主会话TryLock后，在application/pet_growth.go账号锁下调用persistence/pet_growth.go。首token只登记；后续正elapsed，无宠物也事务SELECT+rollback，活跃宠物即使数值不变也写clock+commit。合成WAL/FULL无宠物27—44微秒，活跃未变546—601微秒；单调用均值非线上尾延迟。session.mu与UDP sender mutex独立，不可直接画等锁。
+managed-pet FAC/FAD检查只命中特定蛋/启用卡类，不是全部普通道具；当前普通探险金币直接结算，无活动空图不能假定自动领奖。活动公共位置observer仍取round短锁；别房真实claim持round等DB、同监听处理再等该锁是条件链，未现场证实。
+伤害分两类：N/contest_telemetry.h按真实Hit排队，spectator_screen.h的D消息可绕图像10Hz；探险Python伤害poll为50ms门槛且队列非空才发，350ms待ACK重试，不是world每tick必发。无VirtualAI排除AI补帧/actor桥，Boss自身伤害与结算仍独立。
+出处：《profile-clone/测量说明.md》《activity/no-drops.md》原文未标日期（所在分析目录标20261126）；2026-11-26《ordinary-tcp/audit.md》；2026-11-27《pet-care-cost/核查报告.md》。旧房间actor→AI→UDP全区堵塞桥不适用本次无AI现场。
+
+八、渲染与操作频率：保留成本模型，降为本次次线
+64/128是绘制节拍，1024是本机操作泵，world/NPC正常门控64Hz。原生普通移动有>150ms/dirty/force门控，否定1024 tick等于1024线上包；全actor聚合另有空count调用发送入口，最终上线数未证。查N/local_operation_rate.h、npc_tick_rate.h及F。
+图像10Hz独立门控，伤害D例外；GPU回读/采样在Present线程，只有JPEG/socket在worker。HD关闭仍可装母版，冷缓存同步读/上传与多人sprite/外观查表可增加主线程成本；无GIL争用测量，不能泛称Python锁根因。R2独立远端轨迹四处安装开关false，普通竞技不走练习延迟队列，不能把未装分支当原因。
+出处：2026-11-26《render/audit.md》《render/native-move.md》；2026-11-27《入口出口与接收边界.md》。本机低负载顺畅样本为不同配对母版，不能替代正式公网/全区负载验收。
+
+本包只完成源码及分析交接。候选编译/合成通过、部署回执和游戏修复须各按各自证据陈述；当前未确认唯一根因。

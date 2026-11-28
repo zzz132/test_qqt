@@ -1,0 +1,90 @@
+{
+  "schema": "qqt-server-ed9-source-v1",
+  "base_commit": "5a0976445e0e2de554967aac1b06407b5bcd7719",
+  "paired_executable_sha256": "ed9fefcb8afa6b2195da792c7ac92e5ab792f20f3e03581e708a1e0fd426d5a2",
+  "source_overlay_materialized": true,
+  "files": [
+    {
+      "path": "internal/disconnectconfirm/protocol.go",
+      "sha256_raw": "ac5ad402d3a300122746295fc065237ff7ffde83f20e2c8074aecd034590d11b",
+      "bytes": 4522,
+      "role": "product_source",
+      "git_blob_sha1": "4f5c66455b43bc0f83ee82c25b436fcc44e80694"
+    },
+    {
+      "path": "internal/disconnectconfirm/protocol_test.go",
+      "sha256_raw": "d3f13ffa3f4b8d66c6f940fe2df9b4b1d23d3d5146b8da9d2ee6e3bc361b631d",
+      "bytes": 1548,
+      "role": "test_source",
+      "git_blob_sha1": "15e9cb389344cd417ef26939367c3cf13a80cc25"
+    },
+    {
+      "path": "internal/server/probe/disconnect_confirmation.go",
+      "sha256_raw": "b004d7d194b39682445e938d3f8e3bffe5e781bbb93aa823d63e6296e26b877d",
+      "bytes": 6374,
+      "role": "product_source",
+      "git_blob_sha1": "1def0cbc42fcebe6ca8fe9288d9fd2a292a9a443"
+    },
+    {
+      "path": "internal/server/probe/disconnect_confirmation_test.go",
+      "sha256_raw": "887240434a80083bb5a3c5f2aa657e9169dad102e60e40f1e81a9b308e804819",
+      "bytes": 6212,
+      "role": "test_source",
+      "git_blob_sha1": "b7437411a9377b0e97d3abc6401a512fdbbcf994"
+    },
+    {
+      "path": "internal/server/probe/player_feature_commands.go",
+      "sha256_raw": "27b78e67a129e7636e28179ec40fd1926fa3e642acbdaf76ad76baca33c96da6",
+      "bytes": 33371,
+      "role": "product_source",
+      "git_blob_sha1": "b5be4ed63d806271204dda54c9096041f00fc416"
+    },
+    {
+      "path": "internal/server/probe/server.go",
+      "sha256_raw": "427bf4abd7b74bad7fdb67462c268f203caecfdbc535a5f9e3e5ebd0d5b91d77",
+      "bytes": 109304,
+      "role": "product_source",
+      "git_blob_sha1": "e52d6ff32e23057a226cb3d51526e472a8404684"
+    },
+    {
+      "path": "internal/server/probe/adventure_security.go",
+      "sha256_raw": "ce7db6e24bd163776f114fa2a4c3589a3abcd7f563a70a0c62436393f40800c4",
+      "bytes": 7705,
+      "role": "product_source",
+      "git_blob_sha1": "1da24db139be38097967a1f63e610191ba721010"
+    },
+    {
+      "path": "internal/server/probe/tcp_sender.go",
+      "sha256_raw": "d167b43b95e961704a4e1c24b192a428a96e98977d7a5c7345593de27e3c8d58",
+      "bytes": 11976,
+      "role": "product_source",
+      "git_blob_sha1": "a389875966085ab590a0e06773e420068a46f88a"
+    },
+    {
+      "path": "internal/server/probe/live_sessions.go",
+      "sha256_raw": "36b46a07745f2b99e04bd56baad96535a236bd2c1a8b4a1f3b06ef8ca3601811",
+      "bytes": 50186,
+      "role": "product_source",
+      "git_blob_sha1": "0af9bc2874245ddc0f51376dde585c6367b337a6"
+    },
+    {
+      "path": "internal/server/probe/gm_bans.go",
+      "sha256_raw": "bb502035fb835c0c12edc8d638c4318b5d1bd2b80cd7181b9653d70c548d396a",
+      "bytes": 4285,
+      "role": "product_source",
+      "git_blob_sha1": "795d179352d7a1137b73ab3de63052bbd1109bc1"
+    }
+  ],
+  "build": {
+    "go": "1.26.9",
+    "goos": "windows",
+    "goarch": "amd64",
+    "cgo_enabled": true,
+    "tags": [
+      "onnxruntime",
+      "qqt_release_no_halloween",
+      "qqt_release_activity14"
+    ]
+  },
+  "scope": "Source publication only. No server execution, deployment or player data included."
+}

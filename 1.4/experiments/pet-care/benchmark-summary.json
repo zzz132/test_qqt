@@ -1,0 +1,132 @@
+[
+  {
+    "case": "disk/active_changed",
+    "iterations_per_run": 200,
+    "runs": 3,
+    "ns_per_op": [
+      681514,
+      645382,
+      631578
+    ],
+    "min_us": 631.578,
+    "median_us": 645.382,
+    "max_us": 681.514
+  },
+  {
+    "case": "disk/active_no_stat_change",
+    "iterations_per_run": 200,
+    "runs": 3,
+    "ns_per_op": [
+      545940,
+      584938,
+      600922
+    ],
+    "min_us": 545.94,
+    "median_us": 584.938,
+    "max_us": 600.922
+  },
+  {
+    "case": "disk/active_zero_stats",
+    "iterations_per_run": 200,
+    "runs": 3,
+    "ns_per_op": [
+      725189,
+      653638,
+      681528
+    ],
+    "min_us": 653.638,
+    "median_us": 681.528,
+    "max_us": 725.189
+  },
+  {
+    "case": "disk/inactive_pet",
+    "iterations_per_run": 200,
+    "runs": 3,
+    "ns_per_op": [
+      28290,
+      32620,
+      27276
+    ],
+    "min_us": 27.276,
+    "median_us": 28.29,
+    "max_us": 32.62
+  },
+  {
+    "case": "disk/no_pet",
+    "iterations_per_run": 200,
+    "runs": 3,
+    "ns_per_op": [
+      33291,
+      43570,
+      27410
+    ],
+    "min_us": 27.41,
+    "median_us": 33.291,
+    "max_us": 43.57
+  },
+  {
+    "case": "memory/active_changed",
+    "iterations_per_run": 200,
+    "runs": 3,
+    "ns_per_op": [
+      111464,
+      123295,
+      138534
+    ],
+    "min_us": 111.464,
+    "median_us": 123.295,
+    "max_us": 138.534
+  },
+  {
+    "case": "memory/active_no_stat_change",
+    "iterations_per_run": 200,
+    "runs": 3,
+    "ns_per_op": [
+      69044,
+      67963,
+      68922
+    ],
+    "min_us": 67.963,
+    "median_us": 68.922,
+    "max_us": 69.044
+  },
+  {
+    "case": "memory/active_zero_stats",
+    "iterations_per_run": 200,
+    "runs": 3,
+    "ns_per_op": [
+      67228,
+      97626,
+      76546
+    ],
+    "min_us": 67.228,
+    "median_us": 76.546,
+    "max_us": 97.626
+  },
+  {
+    "case": "memory/inactive_pet",
+    "iterations_per_run": 200,
+    "runs": 3,
+    "ns_per_op": [
+      24560,
+      20839,
+      20875
+    ],
+    "min_us": 20.839,
+    "median_us": 20.875,
+    "max_us": 24.56
+  },
+  {
+    "case": "memory/no_pet",
+    "iterations_per_run": 200,
+    "runs": 3,
+    "ns_per_op": [
+      23649,
+      20044,
+      20892
+    ],
+    "min_us": 20.044,
+    "median_us": 20.892,
+    "max_us": 23.649
+  }
+]

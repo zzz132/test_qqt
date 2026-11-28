@@ -1,0 +1,3926 @@
+{
+  "schema_version": 1,
+  "canvas": [
+    56,
+    56
+  ],
+  "safe_rect": [
+    6,
+    8,
+    50,
+    50
+  ],
+  "rows": [
+    {
+      "card_item_id": 28001,
+      "pet_type_id": 25001,
+      "name": "普通的酷比",
+      "scope": "历史卡",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard1.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard1.zip::petcard1/petcard1.img",
+      "source_sha256": "1ae0bf147f248c34db7c20d0071071f38a7b27b5ce4843e0e40e1cbe46807e13",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 1,
+      "current_kind": "历史原版卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          48,
+          48
+        ],
+        "fit_scale": 0.875,
+        "slot_visible_bounds": [
+          10,
+          10,
+          52,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "f3c7722e16e9018ec7d225cefa5381f19cd9f290c5aa408e30e7694046a4b7d1",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28002,
+      "pet_type_id": 25002,
+      "name": "富有的酷比",
+      "scope": "历史卡",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard2.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard2.zip::petcard2/petcard2.img",
+      "source_sha256": "65b264a1fd731d8a18228a167bab3ec7258007f9141ddde657431234fa19b328",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 1,
+      "current_kind": "历史原版卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          48,
+          48
+        ],
+        "fit_scale": 0.875,
+        "slot_visible_bounds": [
+          10,
+          10,
+          52,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "5ca3bf6983c4a7547cb906fc17530d2856832232148bd4c89a9d13e4ee171b91",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28003,
+      "pet_type_id": 25003,
+      "name": "尊崇的酷比",
+      "scope": "历史卡",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard3.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard3.zip::petcard3/petcard3.img",
+      "source_sha256": "65b264a1fd731d8a18228a167bab3ec7258007f9141ddde657431234fa19b328",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 1,
+      "current_kind": "历史原版卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          48,
+          48
+        ],
+        "fit_scale": 0.875,
+        "slot_visible_bounds": [
+          10,
+          10,
+          52,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "5ca3bf6983c4a7547cb906fc17530d2856832232148bd4c89a9d13e4ee171b91",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28004,
+      "pet_type_id": 25036,
+      "name": "普通的米多",
+      "scope": "历史卡",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard4.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard4.zip::petcard4/petcard4.img",
+      "source_sha256": "c47f712ff026cfe62c62492d0241e014f9fe489efda38b3ea6a848ce60a993d2",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 3,
+      "current_kind": "历史原版卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          48,
+          48
+        ],
+        "fit_scale": 0.875,
+        "slot_visible_bounds": [
+          10,
+          10,
+          52,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "f3fc3ea7ce692baad06a88ddc9a3e9c68557d373c51bfc23ed83f691474bb313",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28005,
+      "pet_type_id": 25037,
+      "name": "勇敢的米多",
+      "scope": "历史卡",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard5.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard5.zip::petcard5/petcard5.img",
+      "source_sha256": "41f6d9d0a4496f34fd00feb175fc7275822e4d70e7aebfb448afdcb857cbf080",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 3,
+      "current_kind": "历史原版卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          48,
+          48
+        ],
+        "fit_scale": 0.875,
+        "slot_visible_bounds": [
+          10,
+          10,
+          52,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "5debc4fe41997f7858493ccbe8eec4ab120b0bf33cee8630e3cfffb3c3d883d5",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28006,
+      "pet_type_id": 25038,
+      "name": "勤劳米多",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard6.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard6.zip::petcard6/petcard6.img",
+      "source_sha256": "41f6d9d0a4496f34fd00feb175fc7275822e4d70e7aebfb448afdcb857cbf080",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 3,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          48,
+          48
+        ],
+        "fit_scale": 0.875,
+        "slot_visible_bounds": [
+          10,
+          10,
+          52,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "5debc4fe41997f7858493ccbe8eec4ab120b0bf33cee8630e3cfffb3c3d883d5",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28007,
+      "pet_type_id": 25106,
+      "name": "普通的小猪",
+      "scope": "历史卡",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard7.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard7.zip::petcard7/petcard7.img",
+      "source_sha256": "ef3487cc9160741890d128c848dd64c4e00ded0db999ca120891662d907ab5ce",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 7,
+      "current_kind": "历史原版卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          48,
+          48
+        ],
+        "fit_scale": 0.875,
+        "slot_visible_bounds": [
+          10,
+          10,
+          52,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "b0fae4f5810e94770dfdafe5eb39daa20ba3111e1ed57169afeff5cd6f84f380",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28008,
+      "pet_type_id": 25114,
+      "name": "布鲁斯",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard8.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard8.zip::petcard8/petcard8.img",
+      "source_sha256": "abde02242bf2573e35f32971179298fa857c418418fbc114dfb21610e955d819",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 7,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          48,
+          48
+        ],
+        "fit_scale": 0.875,
+        "slot_visible_bounds": [
+          10,
+          10,
+          52,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "1a3e85424ce5a0369186d7ddb9e862810ad5d77659639bd296cc13eede9f2146",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28009,
+      "pet_type_id": 25071,
+      "name": "普通的恶魔",
+      "scope": "历史卡",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard9.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard9.zip::petcard9/petcard9.img",
+      "source_sha256": "4a9c218f3b694c1955ff734ceb38198e4543e8ad572687d59ebf1b1919262c56",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 5,
+      "current_kind": "历史原版卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          48,
+          48
+        ],
+        "fit_scale": 0.875,
+        "slot_visible_bounds": [
+          10,
+          10,
+          52,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "cdd7a3c65b3bbfe7509275f654bffb7026f448d5bf0adf3d3a5e42a4301b1780",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28010,
+      "pet_type_id": 25072,
+      "name": "善战的恶魔",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard10.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard10.zip::petcard10/petcard10.img",
+      "source_sha256": "0e272e0a949c94223317e51f79669f1ec6fe258b2e880f06813c8d7eb45e4804",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 5,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          48,
+          48
+        ],
+        "fit_scale": 0.875,
+        "slot_visible_bounds": [
+          10,
+          10,
+          52,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "dde750b72ee294bc31991b8b0ed3a6bb6ffdf54cba08a94e200757867b308577",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28011,
+      "pet_type_id": 25073,
+      "name": "好胜的恶魔",
+      "scope": "历史卡",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard11.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard11.zip::petcard11/petcard11.img",
+      "source_sha256": "0e272e0a949c94223317e51f79669f1ec6fe258b2e880f06813c8d7eb45e4804",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 5,
+      "current_kind": "历史原版卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          48,
+          48
+        ],
+        "fit_scale": 0.875,
+        "slot_visible_bounds": [
+          10,
+          10,
+          52,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "dde750b72ee294bc31991b8b0ed3a6bb6ffdf54cba08a94e200757867b308577",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28012,
+      "pet_type_id": 25079,
+      "name": "琪琪",
+      "scope": "历史卡",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard12.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard12.zip::petcard12/petcard12.img",
+      "source_sha256": "ff98efb62742277e77916260c648278009796f8eed6e35c7a6ba8dd1b84d9dbe",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 5,
+      "current_kind": "历史原版卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          48,
+          48
+        ],
+        "fit_scale": 0.875,
+        "slot_visible_bounds": [
+          10,
+          10,
+          52,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "4744030fefe65c7bb3399891bae970347facbf8675d416c46257f19cc93a3ce2",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28013,
+      "pet_type_id": 25096,
+      "name": "恩佐",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard13.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard13.zip::petcard13/petcard13.img",
+      "source_sha256": "25f3c6eb295116d59acabb5038dfd8f63cd5aa6dea2b821e61ea6b95fe0ca5a3",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 5,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          48,
+          48
+        ],
+        "fit_scale": 0.875,
+        "slot_visible_bounds": [
+          10,
+          10,
+          52,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "c2bbaeb92574b8d4945c4322baef762620515e86bb4d014a4f695789c89e958b",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28014,
+      "pet_type_id": 25004,
+      "name": "爱情酷比",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard14.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard14.zip::petcard14/petcard14.img",
+      "source_sha256": "c4e4e332ce92aa1f3b6a4a31f77d3a431a9dcaf029b82ef39fc98b796c92aedc",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 1,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          50,
+          48
+        ],
+        "fit_scale": 0.875,
+        "slot_visible_bounds": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "a0d06912e52c73f207843113a9dd46636ae6bf5e8d37a68d9a511ed6c84ec846",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28015,
+      "pet_type_id": 25039,
+      "name": "爱情米多",
+      "scope": "历史卡",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard15.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard15.zip::petcard15/petcard15.img",
+      "source_sha256": "47f629407869eb885e8e104a2e15585dbc9f96728bc4e5312a138cb74ef71a48",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 3,
+      "current_kind": "历史原版卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          50,
+          48
+        ],
+        "fit_scale": 0.875,
+        "slot_visible_bounds": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "c8ce4a298f3ec0304b07db671cf124bafb7c57900327be1c6ccce651665648f2",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28016,
+      "pet_type_id": 25005,
+      "name": "黑暗火精灵",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard16.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard16.zip::petcard16/petcard16.img",
+      "source_sha256": "6d9d31f1e0310aa810e5e62f635f588c33cf2a263a30e082aa3676a5ebd0db17",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 9,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          56,
+          50
+        ],
+        "fit_scale": 0.78571429,
+        "slot_visible_bounds": [
+          9,
+          11,
+          53,
+          50
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "f8977201dcba2927c6c4a087622994db1e6d85ab694e6e7a3296801a3871fa4d",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28017,
+      "pet_type_id": 25006,
+      "name": "光明火精灵",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard17.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard17.zip::petcard17/petcard17.img",
+      "source_sha256": "e7c36f0155169aadd1bdd9132ba74433437215b15a7894db90f6541c592a4e48",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 11,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          56,
+          50
+        ],
+        "fit_scale": 0.78571429,
+        "slot_visible_bounds": [
+          9,
+          11,
+          53,
+          50
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "d071a40ee053d17831830248280118e40e597ddefe31139aa1a452fd079c6667",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28018,
+      "pet_type_id": 25007,
+      "name": "小菜娃",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard18.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard18.zip::petcard18/petcard18.img",
+      "source_sha256": "8bc10e039feada921630e2130c361267fa680ce64f959fbab36d3b73819c9380",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 13,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          36,
+          44
+        ],
+        "fit_scale": 0.95454545,
+        "slot_visible_bounds": [
+          14,
+          10,
+          48,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "fdb5c5df14a21daa6f97825a7b708f446e20914ec92a33e5402f93108d1a4812",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28019,
+      "pet_type_id": 25008,
+      "name": "流光龙",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard19.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard19.zip::petcard19/petcard19.img",
+      "source_sha256": "752d766c28e96c1a1544520c483eecb72ccf190affd406a5dcd4b526b31e7931",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 15,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          56,
+          49
+        ],
+        "fit_scale": 0.78571429,
+        "slot_visible_bounds": [
+          9,
+          13,
+          53,
+          50
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "9121245b91aa2910544eea25bae9219c9d679df5dcf76f234c9dd897f04f9a68",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28020,
+      "pet_type_id": 25009,
+      "name": "hello dog",
+      "scope": "历史卡",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard20.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard20.zip::petcard20/petcard20.img",
+      "source_sha256": "f54e82b4fb787c03a06ffe793e85dfa339bbf14a1b975806b190a268c673184a",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 17,
+      "current_kind": "历史原版卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          52,
+          47
+        ],
+        "fit_scale": 0.84615385,
+        "slot_visible_bounds": [
+          9,
+          11,
+          53,
+          51
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "e9a78d2166e8ef79755ec0474e3c94742791fa89dafa9041b7f2aa72565ece48",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28021,
+      "pet_type_id": 25010,
+      "name": "Q哥哥",
+      "scope": "历史卡",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard21.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard21.zip::petcard21/petcard21.img",
+      "source_sha256": "8165403d5d6e9ece7134b3609f626eaf4597bdaf00bcf3decddcde80039f2123",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 19,
+      "current_kind": "历史原版卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          44,
+          47
+        ],
+        "fit_scale": 0.89361702,
+        "slot_visible_bounds": [
+          11,
+          10,
+          50,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "cac4466fe6872a13c76789ccf99b530e5ab408558f5806208a06ef95eeeb8bc8",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28022,
+      "pet_type_id": 25011,
+      "name": "Q妹妹",
+      "scope": "历史卡",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard22.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard22.zip::petcard22/petcard22.img",
+      "source_sha256": "28fab3dc8eb2f22e48e9e93c50e02f07a25b10656859fb18d1b7257b21813ceb",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 21,
+      "current_kind": "历史原版卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          44,
+          48
+        ],
+        "fit_scale": 0.875,
+        "slot_visible_bounds": [
+          12,
+          10,
+          50,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "d1959576f721774767eb191cd48b6a4b65a5ff2d873d3bda78415f2bcf348d61",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28023,
+      "pet_type_id": 25012,
+      "name": "紫光龙",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard23.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard23.zip::petcard23/petcard23.img",
+      "source_sha256": "2465ea3e6668fe34b3250a8cbd92eaca66eedc8436eb76bca02c4787d66ce726",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 23,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          56,
+          49
+        ],
+        "fit_scale": 0.78571429,
+        "slot_visible_bounds": [
+          9,
+          13,
+          53,
+          50
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "1acb474a126a75fd81249fced4eeb1afeead51b1ffe4f80c67275496ee8c8472",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28024,
+      "pet_type_id": 25013,
+      "name": "陆行鸟",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard24.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard24.zip::petcard24/petcard24.img",
+      "source_sha256": "add9e490d08c37ea76c1cd710380355ee429918d58f8207488c8b36e19bd6eaa",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 25,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          39,
+          49
+        ],
+        "fit_scale": 0.85714286,
+        "slot_visible_bounds": [
+          14,
+          10,
+          47,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "9a1c125ae69c9543e3d586b22619eb2252a6416f6d901d3fe37e52b283d54e53",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28025,
+      "pet_type_id": 25014,
+      "name": "粉便便",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard25.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard25.zip::petcard25/petcard25.img",
+      "source_sha256": "7b5033d53bb63aab15ca962e9f782e200095dc5fe5a05030c5910c876b7f44a1",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 27,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          36,
+          53
+        ],
+        "fit_scale": 0.79245283,
+        "slot_visible_bounds": [
+          16,
+          10,
+          45,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "9583957297cafa10b29ae84aeb8d17b83400f84639d010eb9b33de5beaec068d",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28026,
+      "pet_type_id": 25015,
+      "name": "熊猫大宝",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard26.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard26.zip::petcard26/petcard26.img",
+      "source_sha256": "53ec2fea48e63aa379bf11ed9100800c5030632f90bbd229c465695b5af4f0be",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 29,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          56,
+          48
+        ],
+        "fit_scale": 0.78571429,
+        "slot_visible_bounds": [
+          9,
+          12,
+          53,
+          50
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "7b4e2f37f0ae00d560795d06530091b9d4d713f85dc71d8b37329d3e9d3f8df4",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28027,
+      "pet_type_id": 25016,
+      "name": "咪咪猫",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard27.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard27.zip::petcard27/petcard27.img",
+      "source_sha256": "5c65f6a7f99b7ef07994455b3a188d78710edb575fd0849bf8263f5384f84c4c",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 31,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          52,
+          48
+        ],
+        "fit_scale": 0.84615385,
+        "slot_visible_bounds": [
+          9,
+          10,
+          53,
+          51
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "cba25735cae9ee59ed998bc128cd845d90d4d312cbf53983b7aef7cc11aa68ed",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28028,
+      "pet_type_id": 25017,
+      "name": "爱心宝宝",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard28.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard28.zip::petcard28/petcard28.img",
+      "source_sha256": "81e7abd092fd2ccd60cd0307f30c9d4860aa3223edda9bb3130e63ba12dabe7a",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 33,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          36,
+          41
+        ],
+        "fit_scale": 1,
+        "slot_visible_bounds": [
+          13,
+          10,
+          49,
+          51
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "75882f08177fa4f0ec0d11a9ab11ea0a0f6c3bfe4c50b962d92aff1492be9e74",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28029,
+      "pet_type_id": 25018,
+      "name": "梦想宝宝",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard29.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard29.zip::petcard29/petcard29.img",
+      "source_sha256": "f2cb874ddb23ad5c913258b7f108f3fc8649a96b0e5af04478ade4d74ba29fac",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 35,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          36,
+          53
+        ],
+        "fit_scale": 0.79245283,
+        "slot_visible_bounds": [
+          16,
+          10,
+          45,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "b38d35191d555f721568a706380aad46a44f0619c7f687784aeb6080fbd2acbd",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28030,
+      "pet_type_id": 25019,
+      "name": "咪咪猫",
+      "scope": "历史卡",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard30.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard30.zip::petcard30/petcard30.img",
+      "source_sha256": "5c65f6a7f99b7ef07994455b3a188d78710edb575fd0849bf8263f5384f84c4c",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 31,
+      "current_kind": "历史原版卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          52,
+          48
+        ],
+        "fit_scale": 0.84615385,
+        "slot_visible_bounds": [
+          9,
+          10,
+          53,
+          51
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "cba25735cae9ee59ed998bc128cd845d90d4d312cbf53983b7aef7cc11aa68ed",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28031,
+      "pet_type_id": 25020,
+      "name": "圣诞麋鹿",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard31.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard31.zip::petcard31/petcard31.img",
+      "source_sha256": "32c8bd91a30b4b3a6f5a926d9421564e11ffc3c84c8d53a5d64d42ddbfae724a",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 37,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          47,
+          53
+        ],
+        "fit_scale": 0.79245283,
+        "slot_visible_bounds": [
+          12,
+          10,
+          49,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "f0ccdedc789ddf51b710b5f5c7baec32d3d4d0062549dd1412a21ed79632feb3",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28032,
+      "pet_type_id": 25021,
+      "name": "机甲蝎",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard32.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard32.zip::petcard32/petcard32.img",
+      "source_sha256": "1731f45a93dab825592fbe448bd9f4ce3c8e8d75ca5b841e96e4b7d490ffca06",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 39,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          56,
+          53
+        ],
+        "fit_scale": 0.78571429,
+        "slot_visible_bounds": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "da0fdf4519ede63d0ffe93e42f302d18419119c7473d1a0baa3ac20649566f64",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28033,
+      "pet_type_id": 25022,
+      "name": "幸运牛娃娃",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard33.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard33.zip::petcard33/petcard33.img",
+      "source_sha256": "cfa0486c74f91608115166d08ed5ecf4a7d5d526e60dfabab9d6ab8a55e2277f",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 41,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          52,
+          53
+        ],
+        "fit_scale": 0.79245283,
+        "slot_visible_bounds": [
+          10,
+          10,
+          51,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "94d27673d9cbe1b9f969c692cd4c042422820188b7c996940f79f8ecce48316f",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28034,
+      "pet_type_id": 25023,
+      "name": "丘比特",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard34.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard34.zip::petcard34/petcard34.img",
+      "source_sha256": "3f94f641460beb325f1ec553d8ca684108695d50326789fdd4dc9cb4f10a0edd",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 45,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          41,
+          46
+        ],
+        "fit_scale": 0.91304348,
+        "slot_visible_bounds": [
+          12,
+          10,
+          49,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "3641030b0f55431556f2cc3ebcde1fe698bf51afbc885a4425ebebda49eb6a50",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28035,
+      "pet_type_id": 25107,
+      "name": "可爱的小猪",
+      "scope": "历史卡",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard35.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard35.zip::petcard35/petcard35.img",
+      "source_sha256": "8b9db06460ff9b03ceb6a99492368d11c77aef3aaa08a8c4f06dd5a46737f4f3",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 7,
+      "current_kind": "历史原版卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          48,
+          48
+        ],
+        "fit_scale": 0.875,
+        "slot_visible_bounds": [
+          10,
+          10,
+          52,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "7b92603e43b8268088880cfa01dc0125c55adf107af001c25c590e1bb46ae0b4",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28036,
+      "pet_type_id": 25024,
+      "name": "旺旺狗",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard36.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard36.zip::petcard36/petcard36.img",
+      "source_sha256": "f54e82b4fb787c03a06ffe793e85dfa339bbf14a1b975806b190a268c673184a",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 17,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          52,
+          47
+        ],
+        "fit_scale": 0.84615385,
+        "slot_visible_bounds": [
+          9,
+          11,
+          53,
+          51
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "e9a78d2166e8ef79755ec0474e3c94742791fa89dafa9041b7f2aa72565ece48",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28037,
+      "pet_type_id": 25025,
+      "name": "咪咪猫",
+      "scope": "历史卡",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard37.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard37.zip::petcard37/petcard37.img",
+      "source_sha256": "5c65f6a7f99b7ef07994455b3a188d78710edb575fd0849bf8263f5384f84c4c",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 31,
+      "current_kind": "历史原版卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          52,
+          48
+        ],
+        "fit_scale": 0.84615385,
+        "slot_visible_bounds": [
+          9,
+          10,
+          53,
+          51
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "cba25735cae9ee59ed998bc128cd845d90d4d312cbf53983b7aef7cc11aa68ed",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28038,
+      "pet_type_id": 25026,
+      "name": "爱情Q哥",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard38.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard38.zip::petcard38/petcard38.img",
+      "source_sha256": "138d0a15c13a01f442bd0300583d1f6bec9d8a97d85c61f458186fa6fcee3ca3",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 19,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          56,
+          51
+        ],
+        "fit_scale": 0.78571429,
+        "slot_visible_bounds": [
+          9,
+          11,
+          53,
+          51
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "da8a33f15e6972cbf235b569e3a185dcc599ba41ade0d3b7ad6bfcd6decff363",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28039,
+      "pet_type_id": 25027,
+      "name": "爱情Q妹",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard39.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard39.zip::petcard39/petcard39.img",
+      "source_sha256": "1a5e89648ac000381a90916db548367e0a5b212ab69348576fab3b5afac4214f",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 21,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          55,
+          48
+        ],
+        "fit_scale": 0.8,
+        "slot_visible_bounds": [
+          9,
+          12,
+          53,
+          50
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "e7d98c1f6236516c23920768b2626c5ae169335853cc757663ce85cbad6cb1ee",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28040,
+      "pet_type_id": 25028,
+      "name": "No.1神兽",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard40.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard40.zip::petcard40/petcard40.img",
+      "source_sha256": "3f29873f850d0ff35f76eb2c1e2379337294225f6cab51840f2080e1ceecd0fb",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 43,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          41,
+          53
+        ],
+        "fit_scale": 0.79245283,
+        "slot_visible_bounds": [
+          15,
+          10,
+          47,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "13883785d61da5d02e3d05a0e12c99b1ee03a9cbfa68abdee9cac83133fa63dc",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28041,
+      "pet_type_id": 25029,
+      "name": "神龙",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard41.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard41.zip::petcard41/petcard41.img",
+      "source_sha256": "13259d34bee25770fc8f648bb91480bab149100c0e6d278985d6c85289a19592",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 47,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          56,
+          53
+        ],
+        "fit_scale": 0.78571429,
+        "slot_visible_bounds": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "de295d90ae7e68fc61a7b7a840fa16294996fcb5ce42e5f21307e82751a1084b",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28042,
+      "pet_type_id": 25030,
+      "name": "至尊火麒麟",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard42.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard42.zip::petcard42/petcard42.img",
+      "source_sha256": "100f0db50791f206b89b47b174175494f08bf5a72f2688e3d874761281c5e2fe",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 49,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          56,
+          53
+        ],
+        "fit_scale": 0.78571429,
+        "slot_visible_bounds": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "f928bc75b4a3371cf1de46349c3719e72d7f40e916305e6bad47a44b06ec4047",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28043,
+      "pet_type_id": 25031,
+      "name": "红包Q",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard43.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard43.zip::petcard43/petcard43.img",
+      "source_sha256": "e8a82e1e2a49b0ec789b430643c6c770b09fbfd97f81d716b573a3fbfc6ab54c",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 51,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          44,
+          53
+        ],
+        "fit_scale": 0.79245283,
+        "slot_visible_bounds": [
+          13,
+          10,
+          48,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "63a827c32d40dc1325c4dc4c2fc5bc48d398eb7938081821aa6223b47b2fb5b4",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28044,
+      "pet_type_id": 25032,
+      "name": "螃蟹",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard44.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard44.zip::petcard44/petcard44.img",
+      "source_sha256": "ca452e84fa31a2a30ddac3f8a3246114df1b46aab9d79cca94d9870558be1dd7",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 53,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          56,
+          51
+        ],
+        "fit_scale": 0.78571429,
+        "slot_visible_bounds": [
+          9,
+          11,
+          53,
+          51
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "b5ddd4b4d04a8f19e712951c468f796938e8b24c7b54769793c472b8b1f3ecba",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28045,
+      "pet_type_id": 25033,
+      "name": "饲养快女",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard45.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard45.zip::petcard45/petcard45.img",
+      "source_sha256": "56cca7b9854b927aaf9af6cb295acd372447a25c7740d52ae5201f3b3cbe9d54",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 55,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          34,
+          53
+        ],
+        "fit_scale": 0.79245283,
+        "slot_visible_bounds": [
+          17,
+          10,
+          44,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "ac7ed92e89fbea8d421d4cbc35bc4cebe07a632fcc540b1a5a9a16868ed5e4fe",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28046,
+      "pet_type_id": 25034,
+      "name": "暗夜使者",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版卡图",
+      "source_path": "res/uiRes/icon/petcard/petcard46.img",
+      "source_container": "build-assets/resource-cache/item-zips/petcard/petcard46.zip::petcard46/petcard46.img",
+      "source_sha256": "3ca6f5bbe436dad259cd59b8eb74d42a3d0d236f00ce367773ccec2249ad1ddb",
+      "source_frame": 0,
+      "front_model_id": null,
+      "current_model_id": 57,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          50,
+          29
+        ],
+        "fit_scale": 0.88,
+        "slot_visible_bounds": [
+          9,
+          18,
+          53,
+          44
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "9373736a12664111f43f7d2c2df1ff81893193f1c7e1a01dd0b134431d5fd415",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28047,
+      "pet_type_id": 25909,
+      "name": "圣诞老人",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet117_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet117.zip::pet117/pet117_stand.img",
+      "source_sha256": "1659d3889e08914329c359a6e8fb066f37584473c572148ed52c62026fdfab51",
+      "source_frame": 18,
+      "front_model_id": 117,
+      "current_model_id": 117,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          29,
+          45
+        ],
+        "fit_scale": 0.93333333,
+        "slot_visible_bounds": [
+          17,
+          10,
+          44,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "98b1f124b3ef9a6aaf67c08248f010db22e4dad0565d006e645ed5c82036d47a",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28048,
+      "pet_type_id": 25912,
+      "name": "寒光马",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet123_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet123.zip::pet123/pet123_stand.img",
+      "source_sha256": "dc00bee4ae5059570966beee5162e66a0460307336c4e5ae37f4b4c9e47b078f",
+      "source_frame": 18,
+      "front_model_id": 123,
+      "current_model_id": 123,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          33,
+          49
+        ],
+        "fit_scale": 0.85714286,
+        "slot_visible_bounds": [
+          17,
+          10,
+          45,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "b7d97dd779979fb5bcb448cf9024bdd93cdc891eea2ee37fe1e4cc24b44e1dad",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28049,
+      "pet_type_id": 25906,
+      "name": "九尾狐",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet111_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet111.zip::pet111/pet111_stand.img",
+      "source_sha256": "b1f715651c63823a3cf29aff5e7f0561a1e4a39a6cba22c8f5760535f0acd2e6",
+      "source_frame": 18,
+      "front_model_id": 111,
+      "current_model_id": 111,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          49,
+          44
+        ],
+        "fit_scale": 0.89795918,
+        "slot_visible_bounds": [
+          9,
+          11,
+          53,
+          51
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "49845ea736d11f58257d4f6616eca6d3fa70ddb2d3fae4c46104acca18e2ff7e",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28050,
+      "pet_type_id": 25042,
+      "name": "雪人",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet65_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet65.zip::pet65/pet65_stand.img",
+      "source_sha256": "c252fe4c3d9328b5c7db1212ac75b817965ccd931c767d1c8ee2b576857b3cac",
+      "source_frame": 18,
+      "front_model_id": 65,
+      "current_model_id": 65,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          47,
+          64
+        ],
+        "fit_scale": 0.65625,
+        "slot_visible_bounds": [
+          15,
+          10,
+          46,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "bf24f1dd2f3f3353af530b62ba9fbd43cccc2b50ef1427ec57ea5de364850876",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28051,
+      "pet_type_id": 25043,
+      "name": "白光虎",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet67_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet67.zip::pet67/pet67_stand.img",
+      "source_sha256": "d900e809aa84cec238aedece7f7e9a6d5c6c7551d8a8b6f732fa9b5a14ad2d45",
+      "source_frame": 18,
+      "front_model_id": 67,
+      "current_model_id": 67,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          32,
+          53
+        ],
+        "fit_scale": 0.79245283,
+        "slot_visible_bounds": [
+          18,
+          10,
+          43,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "30e2be7a8d8183e18c83a58acd722429bd3afd419185ef701442c170d390cf9a",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28052,
+      "pet_type_id": 25904,
+      "name": "海豚",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet107_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet107.zip::pet107/pet107_stand.img",
+      "source_sha256": "85daa504f8277a149b8f6969c5283f009b51ffa4db5aa6af2a0627810b93a344",
+      "source_frame": 18,
+      "front_model_id": 107,
+      "current_model_id": 107,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          37,
+          47
+        ],
+        "fit_scale": 0.89361702,
+        "slot_visible_bounds": [
+          14,
+          10,
+          47,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "62c9e3ca5a7fabcc18f08742e5484368d333b4f13aa914471a397b7e9325730d",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28053,
+      "pet_type_id": 25040,
+      "name": "嫦娥玉兔",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet61_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet61.zip::pet61/pet61_stand.img",
+      "source_sha256": "f27de19c8b0488bb0d069f2e69f035d021c5385fd0f3bcfed36103ec3eaab6dd",
+      "source_frame": 18,
+      "front_model_id": 61,
+      "current_model_id": 61,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          44,
+          67
+        ],
+        "fit_scale": 0.62686567,
+        "slot_visible_bounds": [
+          17,
+          10,
+          45,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "1c504a8dde13a0d2833d4a16d4c30951e0d3f26fa3d3f35af871af99d51388fe",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28054,
+      "pet_type_id": 25044,
+      "name": "乖乖虎",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet69_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet69.zip::pet69/pet69_stand.img",
+      "source_sha256": "58484731b241cee73620cca4e17331f7a48f523b1ffcfa256ff516f0fdf9e6d3",
+      "source_frame": 18,
+      "front_model_id": 69,
+      "current_model_id": 69,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          34,
+          37
+        ],
+        "fit_scale": 1,
+        "slot_visible_bounds": [
+          14,
+          12,
+          48,
+          49
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "0ea0dc1128779ff1ec2dce677c404398d8c7e5eff4afbdf39e7c6f84f81d8021",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28055,
+      "pet_type_id": 25050,
+      "name": "格里芬",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet81_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet81.zip::pet81/pet81_stand.img",
+      "source_sha256": "bd980e09bce7a37acb20335f1fdf877d968e45bb493bac78fb075a422c7cf414",
+      "source_frame": 18,
+      "front_model_id": 81,
+      "current_model_id": 81,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          46,
+          63
+        ],
+        "fit_scale": 0.66666667,
+        "slot_visible_bounds": [
+          15,
+          10,
+          46,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "57f0d0dc0e2bb8bd3366f4fa7a16c43ed409ccc76a696a4282553da1391f3ea8",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28056,
+      "pet_type_id": 25054,
+      "name": "肥胖龙",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet89_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet89.zip::pet89/pet89_stand.img",
+      "source_sha256": "138dba5d3536811d1509e20a43ba6f8064e701c06e05771372e5c6ea4fcd3ce4",
+      "source_frame": 18,
+      "front_model_id": 89,
+      "current_model_id": 89,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          67,
+          44
+        ],
+        "fit_scale": 0.65671642,
+        "slot_visible_bounds": [
+          9,
+          16,
+          53,
+          45
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "7ad43ca4e8ed7131151b2664d7d9bec6813376cd8d2a9ae8032889a8ac4ea8e4",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28057,
+      "pet_type_id": 25057,
+      "name": "独角兽",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet95_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet95.zip::pet95/pet95_stand.img",
+      "source_sha256": "4be5b59f926b707c3d3e1c94816798b3aeb8c647a4a249352b89a0088448184b",
+      "source_frame": 18,
+      "front_model_id": 95,
+      "current_model_id": 95,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          32,
+          37
+        ],
+        "fit_scale": 1,
+        "slot_visible_bounds": [
+          15,
+          12,
+          47,
+          49
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "d853f91e3ff311f0005f0d1fa42d61c148710ad398ac8808ac3c021a21604223",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28058,
+      "pet_type_id": 25053,
+      "name": "贵妇犬",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet87_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet87.zip::pet87/pet87_stand.img",
+      "source_sha256": "0f8b0640ca1db07355641633ba3dbc73b11e5ec17bdc3e355c7de508def6d333",
+      "source_frame": 18,
+      "front_model_id": 87,
+      "current_model_id": 87,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          42,
+          52
+        ],
+        "fit_scale": 0.80769231,
+        "slot_visible_bounds": [
+          14,
+          10,
+          48,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "f0e499be488d79be6554bebb261d7c98ded060ecce3a2d7c7771f333e3eb2b72",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28059,
+      "pet_type_id": 25913,
+      "name": "孙小圣",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet125_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet125.zip::pet125/pet125_stand.img",
+      "source_sha256": "a1d321d2fee12a1ca6b95731a91cf360b7dc6e2b0340884fd576965b173fd48d",
+      "source_frame": 18,
+      "front_model_id": 125,
+      "current_model_id": 125,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          25,
+          31
+        ],
+        "fit_scale": 1,
+        "slot_visible_bounds": [
+          18,
+          15,
+          43,
+          46
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "04a8b66aa1b4fcd566c39d60ec8b9b95a3b3ee6571d8a74b24ecbb73e0a1d017",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28060,
+      "pet_type_id": 25911,
+      "name": "龙宝宝",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet121_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet121.zip::pet121/pet121_stand.img",
+      "source_sha256": "fb5027eaf1ccd380a2ef770303e1e4431e0ce201893122e18270d618f0fb8161",
+      "source_frame": 18,
+      "front_model_id": 121,
+      "current_model_id": 121,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          23,
+          29
+        ],
+        "fit_scale": 1,
+        "slot_visible_bounds": [
+          19,
+          16,
+          42,
+          45
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "06eba73be22562a963a18caa7fbb05718d9d2f22fcfa1b0966408eba539ab8ad",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28061,
+      "pet_type_id": 25903,
+      "name": "帝黑星",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet105_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet105.zip::pet105/pet105_stand.img",
+      "source_sha256": "0509c01e55ca77ecbdd6866b9425bdb132b7b2bab426cae70bb481922ad229f6",
+      "source_frame": 18,
+      "front_model_id": 105,
+      "current_model_id": 105,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          41,
+          38
+        ],
+        "fit_scale": 1,
+        "slot_visible_bounds": [
+          10,
+          12,
+          51,
+          50
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "c8431ac04d20028ced9f29e27fc5b5c7ff26f91157743a3b86a6f7f4b6f8202c",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28062,
+      "pet_type_id": 25041,
+      "name": "彩雀",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet63_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet63.zip::pet63/pet63_stand.img",
+      "source_sha256": "7122dd04e8b1d60069e1f89b8dfc3d091d621c1929b15449092cfa71f607266f",
+      "source_frame": 18,
+      "front_model_id": 63,
+      "current_model_id": 63,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          38,
+          55
+        ],
+        "fit_scale": 0.76363636,
+        "slot_visible_bounds": [
+          16,
+          10,
+          45,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "d6b4686d405910ae85d2c731f63e4f9f5d9436b6e6b4b662e6190cae8e938419",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28063,
+      "pet_type_id": 25910,
+      "name": "胖小丁",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet119_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet119.zip::pet119/pet119_stand.img",
+      "source_sha256": "47e72bbeb719002545aacc01725b85d10db08670483d720c615e36aec85fca50",
+      "source_frame": 18,
+      "front_model_id": 119,
+      "current_model_id": 119,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          48,
+          38
+        ],
+        "fit_scale": 0.91666667,
+        "slot_visible_bounds": [
+          9,
+          13,
+          53,
+          48
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "517865c194f707727f5f3b7a4f0b442323e329d9b999bbc546cc83845da345c6",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28064,
+      "pet_type_id": 25908,
+      "name": "宝石小鬼",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet115_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet115.zip::pet115/pet115_stand.img",
+      "source_sha256": "910cfbf1e0683339448cf09b207e2f00f93db06abb37c5534f7d67b367ce294e",
+      "source_frame": 18,
+      "front_model_id": 115,
+      "current_model_id": 115,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          27,
+          22
+        ],
+        "fit_scale": 1,
+        "slot_visible_bounds": [
+          17,
+          20,
+          44,
+          42
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "ffc85e95780b806efcd2cb96bb2d3442581471152cc31620b5e84de9c8197a2f",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28065,
+      "pet_type_id": 25045,
+      "name": "小蝴蝶",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet71_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet71.zip::pet71/pet71_stand.img",
+      "source_sha256": "df3d75045658c00def39d37d705c285e75d5810f79530b767265543be1448593",
+      "source_frame": 18,
+      "front_model_id": 71,
+      "current_model_id": 71,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          44,
+          65
+        ],
+        "fit_scale": 0.64615385,
+        "slot_visible_bounds": [
+          17,
+          10,
+          45,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "0f37546afb35370bc866473cda871a0ae524f2aa175697bc9a8539d6d3737b06",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28066,
+      "pet_type_id": 25047,
+      "name": "肥松鼠",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet75_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet75.zip::pet75/pet75_stand.img",
+      "source_sha256": "11770fb38d80bae0ead2c94c7a6d8ae1d04e7964b80f4043cd63d4cdd9219520",
+      "source_frame": 18,
+      "front_model_id": 75,
+      "current_model_id": 75,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          40,
+          54
+        ],
+        "fit_scale": 0.77777778,
+        "slot_visible_bounds": [
+          15,
+          10,
+          46,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "1e35f472282dacac2e84cea03bd617e821dd32edcc006ffabc617d69e9c4a6f8",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28067,
+      "pet_type_id": 25052,
+      "name": "外星人",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet85_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet85.zip::pet85/pet85_stand.img",
+      "source_sha256": "e054256cf7f7d7c6afcb795999d8161b00833cf1bbfbd790888a6eebe8efbc54",
+      "source_frame": 18,
+      "front_model_id": 85,
+      "current_model_id": 85,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          50,
+          70
+        ],
+        "fit_scale": 0.6,
+        "slot_visible_bounds": [
+          16,
+          10,
+          46,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "d7e971e41cf20d3c084f96c432c6f34d423459d148c8dae4d070c0ef30b3c608",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28068,
+      "pet_type_id": 25056,
+      "name": "龙猫",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet93_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet93.zip::pet93/pet93_stand.img",
+      "source_sha256": "3239cadd4bf6046bd85b23ad021568543f54a478b6ee16bbbdf1096d58612cde",
+      "source_frame": 18,
+      "front_model_id": 93,
+      "current_model_id": 93,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          40,
+          47
+        ],
+        "fit_scale": 0.89361702,
+        "slot_visible_bounds": [
+          13,
+          10,
+          49,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "07b51b14e38f8aa4eff1e4a0665c0a91e60f4800a264716a492d3928caa8ac9c",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28069,
+      "pet_type_id": 25058,
+      "name": "幽灵王子",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet97_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet97.zip::pet97/pet97_stand.img",
+      "source_sha256": "42250bd2d3b5a8049bd328b75f0a6e095cd75a4f86eaed58760d6a4ae68ba4ab",
+      "source_frame": 18,
+      "front_model_id": 97,
+      "current_model_id": 97,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          38,
+          73
+        ],
+        "fit_scale": 0.57534247,
+        "slot_visible_bounds": [
+          20,
+          10,
+          42,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "de0a688657d44aa513c91267859be6f6649791ffaea5814801f9402897dbfd95",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28070,
+      "pet_type_id": 25901,
+      "name": "毛毛兽",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet101_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet101.zip::pet101/pet101_stand.img",
+      "source_sha256": "865dff6b43247655731010030e37adbd2ec29aa351886e9e181f67deece1a3be",
+      "source_frame": 18,
+      "front_model_id": 101,
+      "current_model_id": 101,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          62,
+          62
+        ],
+        "fit_scale": 0.67741935,
+        "slot_visible_bounds": [
+          10,
+          10,
+          52,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "7434edb575d4ceebee19884a91e0c04861002916a599cb55991b09edea92a91b",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28071,
+      "pet_type_id": 25902,
+      "name": "树苗",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet103_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet103.zip::pet103/pet103_stand.img",
+      "source_sha256": "34a9f6ae58590d55cefa79421643458fdbc6099b1b640f3b3bd7222b2ed215fe",
+      "source_frame": 18,
+      "front_model_id": 103,
+      "current_model_id": 103,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          52,
+          54
+        ],
+        "fit_scale": 0.77777778,
+        "slot_visible_bounds": [
+          11,
+          10,
+          51,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "30b9d25cdd13af757ec44c20ad27677c42f607274b11f5d04cdd2a8e1733fa25",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28072,
+      "pet_type_id": 25905,
+      "name": "酷比兔子",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet109_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet109.zip::pet109/pet109_stand.img",
+      "source_sha256": "d8a64f8dc8019e9705bb254731acbf149a903619edcd508b79ab1e46f5fb90a7",
+      "source_frame": 18,
+      "front_model_id": 109,
+      "current_model_id": 109,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          23,
+          31
+        ],
+        "fit_scale": 1,
+        "slot_visible_bounds": [
+          19,
+          15,
+          42,
+          46
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "ada122435a764cda06c2b954d7b5a3c446335cd2687d471dcad9a633ef01f89f",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28073,
+      "pet_type_id": 25907,
+      "name": "糖果国王",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet113_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet113.zip::pet113/pet113_stand.img",
+      "source_sha256": "b3fc6adc40b28b08883ab3dc48dcd1d2c45325c93a6afeac94aac8cae5f6ccbb",
+      "source_frame": 18,
+      "front_model_id": 113,
+      "current_model_id": 113,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          67,
+          49
+        ],
+        "fit_scale": 0.65671642,
+        "slot_visible_bounds": [
+          9,
+          15,
+          53,
+          47
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "d878a618cd1782d3d70879a84ed111fc7bbf64a0d25875ddbfaac22251f0790a",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28074,
+      "pet_type_id": 25055,
+      "name": "新年兔子",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet91_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet91.zip::pet91/pet91_stand.img",
+      "source_sha256": "bb566ddacdcb75067b8fabe96c6725c2f7aa5c348cd0676a4e40c8ce1925255c",
+      "source_frame": 18,
+      "front_model_id": 91,
+      "current_model_id": 91,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          45,
+          55
+        ],
+        "fit_scale": 0.76363636,
+        "slot_visible_bounds": [
+          14,
+          10,
+          48,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "e3854c02fffbe96db4532d6f8bbc8fc0d6da4f28b3890e50e4ab68f688bbdb79",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28075,
+      "pet_type_id": 25051,
+      "name": "私房猫",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet83_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet83.zip::pet83/pet83_stand.img",
+      "source_sha256": "ba6e4185caebebf1b2398058b048b8330a09a263b9794429937f5e8ce0a41d1f",
+      "source_frame": 18,
+      "front_model_id": 83,
+      "current_model_id": 83,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          20,
+          28
+        ],
+        "fit_scale": 1,
+        "slot_visible_bounds": [
+          21,
+          17,
+          41,
+          45
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "f167e2c0174338d47d5dbccd00cb6d135d920c74468c20c00be257e692b94d2e",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28076,
+      "pet_type_id": 25048,
+      "name": "飞骷髅",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet77_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet77.zip::pet77/pet77_stand.img",
+      "source_sha256": "ceafbaa4078b26b85c05bb7d6a3fa34ff4c3923c994c00e3164f1ca877b06c8d",
+      "source_frame": 18,
+      "front_model_id": 77,
+      "current_model_id": 77,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          58,
+          60
+        ],
+        "fit_scale": 0.7,
+        "slot_visible_bounds": [
+          10,
+          10,
+          51,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "59905a2e6384ac3180f573d645d94c22f8bd1efb13444f4c1e951fb1771998b1",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28077,
+      "pet_type_id": 25046,
+      "name": "小雪兔",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet73_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet73.zip::pet73/pet73_stand.img",
+      "source_sha256": "f9102d34706bf2043ff9289dd2b2173598b807e719d8e970d4b4ae1309c5db69",
+      "source_frame": 18,
+      "front_model_id": 73,
+      "current_model_id": 73,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          24,
+          25
+        ],
+        "fit_scale": 1,
+        "slot_visible_bounds": [
+          19,
+          18,
+          43,
+          43
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "0bff421331e370a9b31f96cec53680d7f1670d869eedd863d322dbdd08374cb0",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28078,
+      "pet_type_id": 25035,
+      "name": "炯炯有神",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet59_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet59.zip::pet59/pet59_stand.img",
+      "source_sha256": "e908f2246b8e9ba731683d9d7b903bee53417f36ae9a154e5d6963749741accb",
+      "source_frame": 18,
+      "front_model_id": 59,
+      "current_model_id": 59,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          32,
+          40
+        ],
+        "fit_scale": 1,
+        "slot_visible_bounds": [
+          15,
+          11,
+          47,
+          51
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "eda28087697bbd9f18e560b81f399adce00907a0f19a818dab911f2985702ab7",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28079,
+      "pet_type_id": 25914,
+      "name": "地狱火龙",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "自制素材正面",
+      "source_path": "object/pet/pet127_stand.img",
+      "source_container": "build-assets/resource-cache/original-pets/pet/pet127.zip::pet127/pet127_stand.img",
+      "source_sha256": "1536e541db4d2ab146e337dada24b500ea7fdd34a523418cd0ef7e371b6c246f",
+      "source_frame": 18,
+      "front_model_id": 127,
+      "current_model_id": 127,
+      "current_kind": "专用卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          76,
+          80
+        ],
+        "fit_scale": 0.525,
+        "slot_visible_bounds": [
+          11,
+          10,
+          51,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "81dacffc30a21ca53cf615cd11b4b09a792f45480d2e4bf25f9d3e569f7b972f",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28080,
+      "pet_type_id": 25915,
+      "name": "沙漠乔驼",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "自制素材正面",
+      "source_path": "object/pet/pet129_stand.img",
+      "source_container": "build-assets/resource-cache/original-pets/pet/pet129.zip::pet129/pet129_stand.img",
+      "source_sha256": "60a81d496e12812b3e57bd6cc350cb616d014eff7d7e09bda7ab850d15c63019",
+      "source_frame": 18,
+      "front_model_id": 129,
+      "current_model_id": 129,
+      "current_kind": "专用卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          84,
+          166
+        ],
+        "fit_scale": 0.25301205,
+        "slot_visible_bounds": [
+          20,
+          10,
+          41,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "cf2b90de75583f8040ea7a4df0cff3ac35bfcdcf421626656e17b0d4139105ab",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28081,
+      "pet_type_id": 25916,
+      "name": "幽糖巫喵",
+      "scope": "当前方案",
+      "preview_only": true,
+      "source_kind": "自制素材正面",
+      "source_path": "object/pet/pet132_stand.img",
+      "source_container": "build-assets/resource-cache/original-pets/pet/pet132.zip::pet132/pet132_stand.img",
+      "source_sha256": "c032a74f9202e0a397d3c618f34c838bef5c2f11b71c5b67cf48f19cccbb63b7",
+      "source_frame": 18,
+      "front_model_id": 132,
+      "current_model_id": 132,
+      "current_kind": "专用卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          140,
+          197
+        ],
+        "fit_scale": 0.21319797,
+        "slot_visible_bounds": [
+          16,
+          10,
+          46,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "a930d230677848c890d0534003e367fa42e217890e8a6ae6bd191f41cfac0715",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28082,
+      "pet_type_id": 25917,
+      "name": "绯月魅喵",
+      "scope": "当前方案",
+      "preview_only": true,
+      "source_kind": "自制素材正面",
+      "source_path": "object/pet/pet134_stand.img",
+      "source_container": "build-assets/resource-cache/original-pets/pet/pet134.zip::pet134/pet134_stand.img",
+      "source_sha256": "6d363f0db7d8af2065dbb18b1a3829905f21adcff27386c679707a8d0f8b5f07",
+      "source_frame": 18,
+      "front_model_id": 134,
+      "current_model_id": 134,
+      "current_kind": "专用卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          204,
+          190
+        ],
+        "fit_scale": 0.21568627,
+        "slot_visible_bounds": [
+          9,
+          10,
+          53,
+          51
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "3c17b2950f2af1a64edc69545a7eb7b2a482223e07977ff16cfe3d8b525c25f9",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28083,
+      "pet_type_id": 25918,
+      "name": "霜月猫爵",
+      "scope": "当前方案",
+      "preview_only": true,
+      "source_kind": "自制素材正面",
+      "source_path": "object/pet/pet136_stand.img",
+      "source_container": "build-assets/resource-cache/original-pets/pet/pet136.zip::pet136/pet136_stand.img",
+      "source_sha256": "f3bf786e57de18e91f6d7d94217f1e147f2d538b7c53c486f19e226fb81b38e9",
+      "source_frame": 18,
+      "front_model_id": 136,
+      "current_model_id": 136,
+      "current_kind": "专用卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          196,
+          192
+        ],
+        "fit_scale": 0.21875,
+        "slot_visible_bounds": [
+          9,
+          10,
+          52,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "0b9f484d8e7e9accbc97d31e5985b317c7ec23a82891731ce73f3179801a597e",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28084,
+      "pet_type_id": 25919,
+      "name": "夜幕猫爵",
+      "scope": "当前方案",
+      "preview_only": true,
+      "source_kind": "自制素材正面",
+      "source_path": "object/pet/pet138_stand.img",
+      "source_container": "build-assets/resource-cache/original-pets/pet/pet138.zip::pet138/pet138_stand.img",
+      "source_sha256": "b778ef7ac4efa7073ba9f90e9bb15e2e8bd8c8842a033155128dbb091d7a72f0",
+      "source_frame": 18,
+      "front_model_id": 138,
+      "current_model_id": 138,
+      "current_kind": "专用卡图",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          194,
+          192
+        ],
+        "fit_scale": 0.21875,
+        "slot_visible_bounds": [
+          10,
+          10,
+          52,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "cb9a2e48fefa24444e8bde45814aa1d407c242bc5fd9f46d97b43be6cd058685",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    },
+    {
+      "card_item_id": 28085,
+      "pet_type_id": 25049,
+      "name": "小萝莉",
+      "scope": "当前方案",
+      "preview_only": false,
+      "source_kind": "原版模型正面",
+      "source_path": "object/pet/pet79_stand.img",
+      "source_container": "build-assets/resource-cache/pet-model-zips/pet/pet79.zip::pet79/pet79_stand.img",
+      "source_sha256": "f275ae7c76cfff0078553393f436813d2a66c74544875411681c05482fad4e1e",
+      "source_frame": 18,
+      "front_model_id": 79,
+      "current_model_id": 79,
+      "current_kind": "当前生成器复现",
+      "proposed_size": [
+        56,
+        56
+      ],
+      "containment": {
+        "source_visible_size": [
+          39,
+          65
+        ],
+        "fit_scale": 0.64615385,
+        "slot_visible_bounds": [
+          18,
+          10,
+          43,
+          52
+        ],
+        "safe_rect": [
+          9,
+          10,
+          53,
+          52
+        ],
+        "cropped": false
+      },
+      "resource_sha256": "55c549159851d3f2ddca117103f8e37b6d1ea27d75cc134b263d713cca0c09ba",
+      "shared_by": [
+        "宠物背包",
+        "商城",
+        "物品背包",
+        "宠物图鉴"
+      ]
+    }
+  ],
+  "archive_sha256": "710c07ce8b08b9a16bba21c80008f43d14dea39d6b850e840c72829c9fe05781"
+}

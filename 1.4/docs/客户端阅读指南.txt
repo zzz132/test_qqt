@@ -1,0 +1,27 @@
+客户端源码阅读指南（只读打包建议，2026-11-27）
+
+身份与边界
+主来源是 publish-client，Git HEAD 020a9e356bf1e1c32e823e3f03f4dfe371a3b004；本轮仅核对本地提交和工作树，不查询远程。该树以 7ff78902 为客户端基线，再加入本机 R2 冻结源及最终 UI/控制器配方。
+既有发布回执说明实际入口为 1.411 / 1.4.1.1、build 2、1.411-r2-test45-20261125。实际正式端路径 %INSTALLED_CLIENT%。本次没有读取正式端运行日志、账号配置，也未重新读取安装文件测 hash。身份依据是既有 release/1.411-client/installed-components.json、source-inputs.json 与上传回执，不能把相同显示版本的玩家包直接当成本机这一份。
+client-selection.json 的 files 是建议交付的精确源码白名单，每文件带本次读取的 SHA256 与字节数；directories 是模块阅读范围，不能据此复制运行目录。没有复制农场1.3；若要比较，建议先明确回退怀疑点，单独标成“未部署参考”，避免把农场差异混入1.411链路。
+
+建议阅读顺序与入口
+1. native/qqt-features-adapted/features.cpp 是实际增强整合入口。initqqtfeatures() 绑定 Python2.3 方法、校验旧引擎身份、安装各补丁。native/qqt-features/features.cpp 和同目录头文件是共享/基础功能来源，两目录均须完整保留；不要任选一个 features.cpp 当作全部功能。
+2. 帧率/房间门控：features.cpp gameplayFrameScope()（约6561）、activeFrameCap()（6586）；practice_frame_timing.h 的 frameStart/waitFrame/operation pump 和 FrameScope；display_refresh_rate.h。接口、房间和对局具有不同有效上限。按源码确认模式12与竞争模式分支，不能以HUD数字推断实际发送频率。
+3. 1024Hz本地行动：features.cpp localOperationScope、localOperationMayPump（3182）、localOperationNext、localOperationPump（3221附近），localOperationLayerTick、localOperationSceneTick、localOperationPlayerTickWithNative；local_operation_rate.h、local_operation_actors.h、direction_input_native.h、practice_latency_install.h。local1024Enabled 默认关闭，启动读取；有UI线程、前台进程、场景、回放、编辑焦点、actor绑定等门控。1024在这里是本地行动Hz，不应未经协议核实叫“1024号网络消息”。需追踪操作泵到旧引擎发送调用与peer路径，判断高频本地更新是否放大网络/主线程开销。
+4. NPC与辅机：npc_tick_rate.h、npc_intent_native.h、npc_remote_speed.h、npc_prediction.h、turn_receive.cpp、turn_predict.cpp、turn_draw.cpp、turn_state.h/turn_trajectory.h/turn_autonomy.h、peer route相关头；features.cpp realSecondaryTick、practiceTickApply、pseudoAllMonster*、receivePlayerBubble；native/qqt-peer-transport 和 native/qqt-udp-recovery 完整模块。按接收、快照/意图、路由追赶、插值/绘制、可靠重发顺序读，不把显示补偿当服务器已同步。
+5. 代际与租约：features.cpp practiceSceneGeneration/localOperationSceneGeneration 和 constructedGame 绑定；localOperationTimingScope 等只对当前构造身份记账。npc_intent_native.h 的缓存/锁忙处理、practice_record_keys.h、mp4_native_bindings.h、practice_training_keys_native.h 的Python刷新租约同样影响主线程输入。租约包含不同用途，不能统一理解为网络心跳。
+6. 掉线确认链：release/1.411-client/disconnect-client/ui-main-delta.py 包装 qqtAdventureStateTick，在selRoom/room/game按累计1000ms调用native disconnect_ready，再经qqtSendFeatureCommand发送；native/qqt-features/disconnect_confirmation.h 处理Pending、Ready、Arm与challenge；同目录 feature_commands.h；QQTSection补丁生成器 patch-section.py；cmd/qqt-login-immediate/disconnect_monitor_windows.go 与 disconnect_decision.go；internal/disconnectconfirm/protocol.go。helper轮询、服务端Closed确认、Unknown/Alive与本地UI显示需分别检查，不能把未确认超时直接判服务器掉线。
+7. Python界面：scripts/feature-ui 全目录是叠加脚本及其依赖，uiMain.py是重要入口但并非完整原版uiMain。uiSelRoom.py、uiLobby.py及room/adventure/peer片段负责房间状态和本地调用；最终实际合成算法还需 release/1.411-client/emergency-ui-release/build.py、build_ui23.py 与 disconnect-client 的三份delta。R2最终PYC身份见installed-components，不能沿用较早childapproved候选。
+8. 拾取与同线程开销：native/qqt-features 的 activity_pickups.h、pickup_caps_native.h、activity_carrier.h、feature_commands.h、adventure_damage*/regions等，features.cpp practiceTickApply、activitySceneTick、bossMapPickup及world damage frame边界。检查每帧遍历、SRW锁、命令节流/重试、待处理队列及场景销毁清理；日志记录函数是源码，不带真实日志。
+9. 渲染：native/qqt-scale/scaler.cpp、render_bridge.cpp、window.cpp，dirty_cache.h、native_frame.h、gdi_present.h、scene_capture.h/scene_replay.h、gfx/HD cache相关头。native全目录选择保留其跨目录依赖与测试。帧呈现/捕获/缩放/字体/高清缓存可能消耗UI线程，只有源码不能证明哪条路径实际成为瓶颈。
+10. 控制器：cmd/qqt-launcher-wpf/Client 与 Shared；Go cmd/qqt-launch、qqt-launcher-ctl、qqt-login-immediate；internal/launcherapp、launcher、tooling/winlaunch、clientmodulepolicy、clientlongsession等。selection自动扩展这些Go入口中的qqtang/internal导入依赖。catalog-20261018.json为已物化有效模块策略。启动器和helper当前配对为Go Windows amd64，游戏内原生模块仍x86；勿按历史说明误构建helper为386。
+
+完整性与外部缺口
+闭源Client.exe、QQTSection原DLL、基础PYC/marshal、Python2.3运行库、美术/安装输入不在源码包中。patch-section.py需要hash锁定的旧DLL；最终UI保留原marshal载荷，并不构成原版UI源码；原candidate/check-python23.exe精确driver源码缺口仍在，不能拿compile-ui23.cpp冒认。native/qqt-scale/third_party保留仓库中的D3D8相关接口头与许可证，其余Windows SDK/工具链为外部环境。部分历史脚本含绝对路径；它们是来源/构建算法证据，本次未执行。
+这些源码足以做跨模块静态排查，但不能声称可从零独立重建所有闭源组件。测试文件只随包提供，本次没有编译、执行夹具、进游戏、抓包、注入、远程查询、安装或部署；不作多人同步或掉线已修复结论。
+
+服务端分支提醒
+此客户端树的 internal/server 继承7ff，不代表本机ed85或43服ED9。应与父任务选择的正确服务端源码配对阅读，不能从客户端树顺手打包服务器并标为实装。
+
+依赖清单补充：Go生产导入闭包会引入客户端控制器所依赖的internal/server/application、gm、persistence等旧基线管理代码，随客户端依赖保留，不属于当前部署服务端身份。测试文件保留在所选包内，但未扩展所有测试专用导入，包内测试未必能独立运行。显式go:embed的静态JSON与gm网页已纳入；inspectionreport/receiver_root.pem未复制，属于公开证书外部输入缺口，未读取其内容。

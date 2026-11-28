@@ -1,0 +1,74 @@
+[
+  {
+    "item_id": 32001,
+    "category": "bg",
+    "resource_id": 1001,
+    "name": "万圣场景背景",
+    "description": "万圣夜的城堡与南瓜。动态背景，GM发放。",
+    "frames": 6
+  },
+  {
+    "item_id": 32002,
+    "category": "bomb",
+    "resource_id": 1001,
+    "name": "剑魄鎏睿·白玉",
+    "description": "白玉剑魄泡泡外观。GM发放，不附加属性。",
+    "frames": 4
+  },
+  {
+    "item_id": 32003,
+    "category": "bomb",
+    "resource_id": 1002,
+    "name": "幻月幽灵",
+    "description": "幻月与幽灵相伴的泡泡外观。GM发放，不附加属性。",
+    "frames": 4
+  },
+  {
+    "item_id": 32004,
+    "category": "bomb",
+    "resource_id": 1003,
+    "name": "水晶南瓜",
+    "description": "透明水晶南瓜泡泡外观。GM发放，不附加属性。",
+    "frames": 4
+  },
+  {
+    "item_id": 32005,
+    "category": "platform",
+    "resource_id": 32005,
+    "name": "万圣节糖果",
+    "description": "万圣节活动收集材料。当前仅由GM发放，尚未开放使用或兑换。",
+    "frames": 6
+  },
+  {
+    "item_id": 32006,
+    "category": "platform",
+    "resource_id": 32006,
+    "name": "万圣南瓜礼盒",
+    "description": "万圣节活动收集材料。当前仅由GM发放，尚未开放开启或兑换。",
+    "frames": 6
+  },
+  {
+    "item_id": 32007,
+    "category": "bg",
+    "resource_id": 1002,
+    "name": "极光初见·内测背景",
+    "description": "内测纪念动态背景。仅由GM发放，不上商城。",
+    "frames": 6
+  },
+  {
+    "item_id": 32008,
+    "category": "bomb",
+    "resource_id": 1004,
+    "name": "极光漫舞",
+    "description": "内测纪念泡泡外观。仅由GM发放，不附加属性，不上商城。",
+    "frames": 4
+  },
+  {
+    "item_id": 32009,
+    "category": "namecard",
+    "resource_id": 1001,
+    "name": "内测先行者名片",
+    "description": "内测先行者专属动态名片。仅由GM发放，不上商城。",
+    "frames": 6
+  }
+]

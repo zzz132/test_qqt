@@ -1,0 +1,42 @@
+登录助手生命周期静态审计（2026-11-27）
+执行者：login_helper_lifecycle_audit 子代理；实际模型/档位以主窗口派工记录为准，本代理工具不提供服务端身份。
+范围：只读代码核查；仅写本回执。未编译、未单测、未安装、未启动或终止进程、未改配置、未进入游戏、未访问服务器。无账号、密钥或日志原文。
+基线：source-1.411，HEAD 020a9e356bf1e1c32e823e3f03f4dfe371a3b004（冻结发布R2）；git status --short 为空。
+已读根AGENTS、开发README、publish-client AGENTS及指定qqt-evidence-engineering skill。
+以下源码行号均相对此基线。
+
+一、已证：登录后驻留是产品当前明确行为，不能直接作为泄漏或卡顿根因。
+- internal/launcherapp/client_windows.go:235 明确传 -duration 0s -keep-until-client-exit；每个Client启动一次helper（243-252），保存同Instance关联（297-303），支持多开，因此多个Client对应多个helper本身正常。
+- cmd/qqt-login-immediate/main.go:394-410 明确保留旧SSO迟到/重复失败回调保护，防旧超时/错误弹窗；399-407 同时运行教程完成账号的大厅门控维护。
+- main.go:222-245 成功认证阶段启动掉线确认监视，生命周期由run的defer stopConfirmation控制。会话钥匙安装是认证阶段行为；未见稳态定期重新认证或登录心跳。
+- 不建议登录后直接退出helper：正常return会运行override.Close等，恢复旧回调补丁，且失去大厅维护和新版掉线确认；强制终止又绕过清理。此审计未尝试任何一种。
+
+二、已证：稳态周期与可疑CPU路径。
+1. SSO保护等待：internal/tooling/winlaunch/login_callback_override_windows.go:234-245，每约50ms读取16字节远程record，再WaitForSingleObject(handle,0)，Sleep(50ms)。readRemote在launch_windows.go:8458-8465使用ReadProcessMemory。captureRecord在249-260每次格式化地址/原始字节及构造结果；这段不写日志、不发网络。属于约20次/秒的观察轮询，并非忙等。
+2. 大厅维护：lobby_stage_windows.go:207-221，每100ms调用locateLobbyStage(process,pid,50ms)。locateLobbyStage:265-266 每次调用waitForModule重新定位QQTSection.dll；后者launch_windows.go:8303-8342每次EnumProcessModulesEx，循环到目标模块，对每个经过的模块make([]uint16,32768)并GetModuleFileNameEx。即已加载DLL时，通常每秒10次模块列表枚举与重复路径查询，单个路径缓冲64KiB；目标尚不可定位时，内部10ms重试直到50ms窗口（并非硬实时预算）。随后每次读取callback指针、stage与UIN并格式化多个地址（lobby_stage_windows.go:270-307）。只有stage==1且UIN匹配时才写stage=2（238-256,261-262）；没有周期磁盘日志。
+推断：上述模块重复枚举、临时缓冲及字符串构造，比单看进程驻留更值得优先测量；可能造成额外系统调用/内存分配/GC及多开时叠加。尚未测得每次耗时、CPU或GC，不能推断已经造成游戏掉帧。
+3. 新版掉线确认：disconnect_monitor_windows.go:317-346 每2秒读560字节共享映射；无pending不发网络（331-336）。有有效arm且到期查询时才TCP连接；Dial超时3s，连接读写deadline4s（75-85）；串行查询不会每tick新建goroutine。unknown按4/8/16/32秒退避（disconnect_decision.go:47-51），Alive/Closed变resolved后停止自动查询（31-42），手动再次确认可例外。每次query defer Close。UI用阻塞GetMessageW（234-243），非渲染忙循环。无稳态持续日志输出。
+4. 认证阶段网络：main.go:444-449连接5s、总读写deadline15s；商店版本探测595-600为3s。这些不应描述为登录后每秒运行。
+5. JSON输出：main.go:188,259,272,300,345,357,390为阶段ready标记；131为run结束后的最终结果。未见稳态每50/100ms磁盘刷新。
+
+三、已证：退出生命周期；未证：实际残留。
+- CaptureUntilClientExit持有真实Client句柄（InstallLoginCallbackOverride:105-109），见WAIT_OBJECT_0结束（234-245）；main.go:414-421取消并等待大厅维护，return时关闭/恢复各补丁及取消掉线确认。正常目标退出后理应约一次50ms轮询加清理开销退出，并非24h驻留；前置模块/凭据/大厅等待默认24h属于另阶段，函数内也有目标退出检查。
+- 大厅维护见Client退出或ctx取消即退出（lobby_stage_windows.go:211-219）；掉线确认检查进程句柄（disconnect_monitor_windows.go:328-329）并清理（313-315）。掉线网络正在I/O时可能到本次deadline后才反应；整个helper主函数退出则其goroutine随进程结束。
+- CaptureUntilClientExit及大厅维护只判断WAIT_OBJECT_0，没有处理WAIT_FAILED；若句柄/权限异常会继续轮询（callback 240-244，大厅216-224）。句柄原本含SYNCHRONIZE（network_trace_windows.go:10），未见正常路径会提前关该句柄，因此这是防御性缺口，不能声称实际残留由此造成。
+- 启动器下次启动先stopOrphanHelpers（client_windows.go:151-157），只清理状态文件中已记录且对应Client不活跃的helper（347-370）。启动失败会cleanup已启动列表（189-192）；正常StopClients按安装精确路径处理（315-339）。状态文件损坏/丢失、启动器在保存状态前中断、人工重复启动同一PID的helper时，此记录型兜底可能漏认；审查的helper入口没有同一Client PID的单例门禁。多开、本机重复运行入口、异常中断是否实有发生均待测，不把可能性当现有重复实例。
+
+四、长局记录器不同于登录助手。
+- 唯一cmd直接引用clientlongsession的是cmd/qqt-client-monitor/main.go:11,32；qqt-login-immediate没有导入或调用它。长局记录器是显式工具；不能用此包的日志行为解释helper日志。
+- config.go:35-45 默认4h、5s采样，最长12h，采样5s..1m；runner.go:110-125,279-289由时长/中断/stop.flag结束。Client退出只释放其句柄并记录process_exit（212-222），工具会继续等待手动重开直到会话结束。这是有意长会话，不能当登录助手残留。
+- 只匹配指定安装路径，PID+创建时间识别（platform_windows.go:86-135）；最多16身份/进程（config.go:17-19）；统计采样/窗口枚举和记录每次sample、observer（runner.go:232-270），默认约5s一次；可选native计数默认关闭（cmd main.go:20），开启后30s、10ms/256KiB预算（native.go:22-24），不发网络。
+- 日志4个6MiB轮转，记录24KiB上限（store.go:13-19），会话32MiB上限说明（config.go:15）；多次另开新session仍会各自有预算，不是整个安装全局32MiB。未查到登录助手自动拉起它，是否有外层脚本同时开多份仍需运行身份核实。
+
+五、版本边界。
+冻结R2包含新版disconnect_monitor；对照本机工作树工作区\45小补丁下载-20261125\src（56abe010）和正式1.4.1合并-20261125\core\src（385a04db），git diff --stat 020a9e35显示它们没有此新版断线确认文件，main认证接线也不同；但上述lobby_stage、login_callback_override、clientlongsession、launcherapp/client_windows.go在本次比较范围没有差异（45树还比较launch_windows.go，无差异）。两树所查文件无未提交改动。不能把冻结R2的新断线确认职责套用于旧45实际运行进程；也不能仅凭工作树推断实际安装二进制版本。旧45服务器未知自有功能是否加重问题尚未证明。
+
+六、最小后续建议（未实施）。
+A. 先只读核对每个helper的完整exe路径、PID、创建时间、-pid目标、Client创建时间；正常应一Client一helper。测60s CPU时间/IO/工作集/句柄增量，并标记游戏卡顿时间；关闭游戏后观察helper退出，不主动杀它来代替证据。
+B. 若确认helperCPU偏高，优先局部优化大厅维护：在同一进程句柄生命周期内缓存已验证模块基址，保留每tick重新读取callback/object/UIN/stage的保护；模块失效再定位并退避，避免缓存对象地址误写重建对象。复用小型路径缓冲/仅在结果变化时格式化。应验证重进大厅/切小区/对象重建和Client退出。
+C. SSO保护需要“活着并保留补丁”，不必为统计每50ms格式化不变地址。可使用有限阻塞WaitForSingleObject等待Client退出，将record快照降频/结束读取；若出现WAIT_FAILED应记录一次并退出/返回明确错误，避免无限读失败。不要删掉keepUntilClientExit或过早恢复保护。
+D. 只有证实同PID重复helper后，再考虑以安装身份+Client PID+创建时间为键的窄单例门禁及状态恢复；不得全局限制一个helper破坏多开。
+结论：已证有意驻留与可优化高频枚举路径；未证残留重复实例、未证CPU实耗与游戏卡顿因果。所有运行验证尚未进行。

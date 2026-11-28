@@ -1,0 +1,23 @@
+{
+  "files": {
+    "object/ui/level/staff/admin.img": "f9df9fc3671d8cc6843c52b09e7fd91ab5c48aa7dd3734f8842f706d0bc8895b",
+    "res/qqt-hd/pixels/b26d789daa528b68da4bbadcbcc6b4c66922f15b044caa53f0c7312c64e626c9.bin": "b26d789daa528b68da4bbadcbcc6b4c66922f15b044caa53f0c7312c64e626c9",
+    "object/ui/level/staff/patrol.img": "d8ff699e89d17b177cfab3084454606208f3b167f28c1a8af160fe28bf56898b",
+    "res/qqt-hd/pixels/087988c5b18437adc8fc5be40ec8cbaa23cdda59170c03c9eed40eca543e4af8.bin": "087988c5b18437adc8fc5be40ec8cbaa23cdda59170c03c9eed40eca543e4af8",
+    "object/ui/level/staff/streamer.img": "e735bcc167330db9d79d8af5745fc92faae0097ea3cb8f7fcdaf7021fc96d9bd",
+    "res/qqt-hd/pixels/3a3763308f3084162c8fc545839df47b28230420be3939024841bf29e5cc022c.bin": "3a3763308f3084162c8fc545839df47b28230420be3939024841bf29e5cc022c",
+    "object/ui/level/staff/referee.img": "94e9843549a34e55387d1e22995217d531a46b59857aa7ab9b49f46bc6989aa2",
+    "res/qqt-hd/pixels/f287c2dcef225715fa3f31505ffa8aa285faa4fa5f98d69d875d9e4c4ccf9da3.bin": "f287c2dcef225715fa3f31505ffa8aa285faa4fa5f98d69d875d9e4c4ccf9da3",
+    "object/ui/level/staff/captain.img": "0d0c10aff32fa815513a67235ce8945837937c04512f93a8f8bf2ee9245dbd1e",
+    "res/qqt-hd/pixels/75f2d2395932c969177b38275acdac5945c59a381930ea2c60d278f66ff6ff2c.bin": "75f2d2395932c969177b38275acdac5945c59a381930ea2c60d278f66ff6ff2c",
+    "res/qqt-hd/index.bin": "b8a8e96cbe814a2d59bc01f3d8b26be12d6b550710992e4de88369b86afc0983"
+  },
+  "roles": [
+    "admin",
+    "patrol",
+    "streamer",
+    "referee",
+    "captain"
+  ],
+  "provenance": "Owned SVG geometry; original images untouched"
+}

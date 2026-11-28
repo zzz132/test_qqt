@@ -1,0 +1,53 @@
+UDP入口队列与串行处理
+  server-ED9/internal/server/probe/udp_ingress.go:277  server.handleUDPDatagram(connection, config, local, packet)
+  server-ED9/internal/server/probe/udp_ingress.go:33  // compare cumulative reports after joining the reader/consumer, not per-window
+  server-ED9/internal/server/probe/udp_ingress.go:28  // enqueue meaning; they are not socket reads or accepted gameplay. Socket
+
+房间UDP整批校验与目标转发
+  server-ED9/internal/server/probe/room_peer_udp.go:108  server.handleRoomPeerCompression(connection, remote, data)
+  server-ED9/internal/server/probe/room_peer_udp.go:362  sender, err := server.validateLegacyUDPSender(packet.Header, remote)
+  server-ED9/internal/server/probe/room_peer_udp.go:196  if _, err = target.Connection.WriteToUDP(data, target.Address); err != nil {
+
+原生事件/FAD权限
+  server-ED9/internal/server/probe/qqt2_native_event_authority.go:13  func validateNativeEventActors(packet game.GameplayDataPackage, sender uint16, competitive *match.CompetitiveBattle, adventure *match.AdventureBattle)
+  server-ED9/internal/server/probe/qqt2_native_event_authority.go:156  if err := server.validatePickupResultRelayBatch(batch, sender, roomID, stageGameID); err != nil {
+
+会话租约及代际接替
+  server-ED9/internal/server/probe/live_sessions.go:115  if !server.claimAuthenticatedLease(session, remote, uin, lease) {
+  server-ED9/internal/server/probe/live_sessions.go:703  // promoteSessionContinuation transfers ownership without emitting a false
+
+离房和清理
+  server-ED9/internal/server/probe/session_departure.go:12  func (server *Server) leaveSessionRoom(session *connectionSession, reason roomstate.LeaveReason) (roomstate.Departure, error) {
+
+二次确认
+  server-ED9/internal/server/probe/disconnect_confirmation.go:31  func (s *Server) handleDisconnectReady(c *connectionSession, response []byte, args []string) protocolMessageResult {
+
+每连接TCP预算
+  server-ED9/internal/server/probe/request_limits.go:28  requestGuardDefaultTCPBusinessPerSecond  = 40
+  server-ED9/internal/server/probe/request_limits.go:64  tcpBusinessRate          float64
+  server-ED9/internal/server/probe/request_limits.go:40  requestLimitLogInterval   = 10 * time.Second
+
+库存读取
+  server-ED9/internal/server/persistence/inventory_reads.go:13  func (store *PlayerStore) LoadMuteUntil(ctx context.Context, uin uint32) (int64, error) {
+
+原生增强主入口/Hz行动泵
+  client-1.411-R2/native/qqt-features-adapted/features.cpp:3222  static void localOperationPump() {
+  client-1.411-R2/native/qqt-features-adapted/features.cpp:2966  static unsigned activeFrameCap();
+  client-1.411-R2/native/qqt-features-adapted/features.cpp:6599  extern "C" __declspec(dllexport) void __cdecl initqqtfeatures() {
+
+NPC远端速度
+  文件名请在相应目录按功能搜索；实际路径参阅文件清单。
+
+原生断连确认
+  client-1.411-R2/native/qqt-features/disconnect_confirmation.h:63  inline std::string Ready(){
+  client-1.411-R2/native/qqt-features/disconnect_confirmation.h:68  inline bool Arm(const std::string& record){
+
+Python最终UI叠加
+  client-1.411-R2/release/1.411-client/disconnect-client/ui-main-delta.py:15  ready = native and getattr(native, 'disconnect_ready', None)
+  client-1.411-R2/release/1.411-client/disconnect-client/ui-main-delta.py:2  qqtDisconnectOriginalTick = getattr(qqtAdventureStateTick,
+
+渲染缩放
+  client-1.411-R2/native/qqt-scale/scaler.cpp:95  HRESULT PresentOriginal(const RECT* src,const RECT* dst,HWND window,const RGNDATA* dirty) {
+  client-1.411-R2/native/qqt-scale/scaler.cpp:92  PracticeVideoCapture practiceVideo_;
+
+更多入口与锁链参阅docs内两端指南；这是索引，不是根因判定。

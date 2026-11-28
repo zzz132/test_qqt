@@ -1,0 +1,310 @@
+[
+  {
+    "id": 1,
+    "name": "糖币之光10%",
+    "target": "糖币",
+    "kind": "light",
+    "percent": 10
+  },
+  {
+    "id": 2,
+    "name": "勇气之光5%",
+    "target": "勇气",
+    "kind": "light",
+    "percent": 5
+  },
+  {
+    "id": 3,
+    "name": "积分之光5%",
+    "target": "积分",
+    "kind": "light",
+    "percent": 5
+  },
+  {
+    "id": 4,
+    "name": "声望之光5%",
+    "target": "声望",
+    "kind": "light",
+    "percent": 5
+  },
+  {
+    "id": 5,
+    "name": "材料闪耀5%",
+    "target": "材料",
+    "kind": "shine",
+    "percent": 5
+  },
+  {
+    "id": 6,
+    "name": "积分闪耀5%",
+    "target": "积分",
+    "kind": "shine",
+    "percent": 5
+  },
+  {
+    "id": 7,
+    "name": "亲密之光5%",
+    "target": "亲密",
+    "kind": "light",
+    "percent": 5
+  },
+  {
+    "id": 8,
+    "name": "亲密闪耀10%",
+    "target": "亲密",
+    "kind": "shine",
+    "percent": 10
+  },
+  {
+    "id": 9,
+    "name": "亲密闪耀7%",
+    "target": "亲密",
+    "kind": "shine",
+    "percent": 7
+  },
+  {
+    "id": 10,
+    "name": "勇气之光10%",
+    "target": "勇气",
+    "kind": "light",
+    "percent": 10
+  },
+  {
+    "id": 11,
+    "name": "勇气之光3%",
+    "target": "勇气",
+    "kind": "light",
+    "percent": 3
+  },
+  {
+    "id": 12,
+    "name": "勇气之光6%",
+    "target": "勇气",
+    "kind": "light",
+    "percent": 6
+  },
+  {
+    "id": 13,
+    "name": "积分之光6%",
+    "target": "积分",
+    "kind": "light",
+    "percent": 6
+  },
+  {
+    "id": 14,
+    "name": "材料闪耀6%",
+    "target": "材料",
+    "kind": "shine",
+    "percent": 6
+  },
+  {
+    "id": 15,
+    "name": "勇气闪耀10%",
+    "target": "勇气",
+    "kind": "shine",
+    "percent": 10
+  },
+  {
+    "id": 16,
+    "name": "勇气闪耀3%",
+    "target": "勇气",
+    "kind": "shine",
+    "percent": 3
+  },
+  {
+    "id": 17,
+    "name": "材料闪耀10%",
+    "target": "材料",
+    "kind": "shine",
+    "percent": 10
+  },
+  {
+    "id": 18,
+    "name": "材料闪耀3%",
+    "target": "材料",
+    "kind": "shine",
+    "percent": 3
+  },
+  {
+    "id": 19,
+    "name": "积分之光10%",
+    "target": "积分",
+    "kind": "light",
+    "percent": 10
+  },
+  {
+    "id": 20,
+    "name": "积分之光3%",
+    "target": "积分",
+    "kind": "light",
+    "percent": 3
+  },
+  {
+    "id": 21,
+    "name": "勇气闪耀5%",
+    "target": "勇气",
+    "kind": "shine",
+    "percent": 5
+  },
+  {
+    "id": 22,
+    "name": "积分闪耀10%",
+    "target": "积分",
+    "kind": "shine",
+    "percent": 10
+  },
+  {
+    "id": 24,
+    "name": "积分闪耀3%",
+    "target": "积分",
+    "kind": "shine",
+    "percent": 3
+  },
+  {
+    "id": 28,
+    "name": "糖币之光3%",
+    "target": "糖币",
+    "kind": "light",
+    "percent": 3
+  },
+  {
+    "id": 29,
+    "name": "糖币之光7%",
+    "target": "糖币",
+    "kind": "light",
+    "percent": 7
+  },
+  {
+    "id": 30,
+    "name": "勇气之光7%",
+    "target": "勇气",
+    "kind": "light",
+    "percent": 7
+  },
+  {
+    "id": 31,
+    "name": "积分之光7%",
+    "target": "积分",
+    "kind": "light",
+    "percent": 7
+  },
+  {
+    "id": 32,
+    "name": "糖币闪耀10%",
+    "target": "糖币",
+    "kind": "shine",
+    "percent": 10
+  },
+  {
+    "id": 33,
+    "name": "勇气闪耀7%",
+    "target": "勇气",
+    "kind": "shine",
+    "percent": 7
+  },
+  {
+    "id": 34,
+    "name": "积分闪耀7%",
+    "target": "积分",
+    "kind": "shine",
+    "percent": 7
+  },
+  {
+    "id": 35,
+    "name": "糖币闪耀5%",
+    "target": "糖币",
+    "kind": "shine",
+    "percent": 5
+  },
+  {
+    "id": 36,
+    "name": "糖币闪耀7%",
+    "target": "糖币",
+    "kind": "shine",
+    "percent": 7
+  },
+  {
+    "id": 37,
+    "name": "糖币之光5%",
+    "target": "糖币",
+    "kind": "light",
+    "percent": 5
+  },
+  {
+    "id": 38,
+    "name": "声望之光6%",
+    "target": "声望",
+    "kind": "light",
+    "percent": 6
+  },
+  {
+    "id": 39,
+    "name": "材料闪耀7%",
+    "target": "材料",
+    "kind": "shine",
+    "percent": 7
+  },
+  {
+    "id": 40,
+    "name": "亲密闪耀6%",
+    "target": "亲密",
+    "kind": "shine",
+    "percent": 6
+  },
+  {
+    "id": 41,
+    "name": "亲密闪耀7%",
+    "target": "亲密",
+    "kind": "shine",
+    "percent": 7
+  },
+  {
+    "id": 42,
+    "name": "勇气之光4%",
+    "target": "勇气",
+    "kind": "light",
+    "percent": 4
+  },
+  {
+    "id": 43,
+    "name": "积分之光4%",
+    "target": "积分",
+    "kind": "light",
+    "percent": 4
+  },
+  {
+    "id": 44,
+    "name": "声望之光4%",
+    "target": "声望",
+    "kind": "light",
+    "percent": 4
+  },
+  {
+    "id": 45,
+    "name": "勇气闪耀6%",
+    "target": "勇气",
+    "kind": "shine",
+    "percent": 6
+  },
+  {
+    "id": 46,
+    "name": "糖币之光14%",
+    "target": "糖币",
+    "kind": "light",
+    "percent": 14
+  },
+  {
+    "id": 47,
+    "name": "亲密闪耀5%",
+    "target": "亲密",
+    "kind": "shine",
+    "percent": 5
+  },
+  {
+    "id": 48,
+    "name": "勇气闪耀5%",
+    "target": "勇气",
+    "kind": "shine",
+    "percent": 5
+  }
+]

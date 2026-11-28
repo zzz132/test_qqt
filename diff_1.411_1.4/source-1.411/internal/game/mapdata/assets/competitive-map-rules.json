@@ -1,0 +1,2525 @@
+{
+  "schema_version": 3,
+  "distributions": [
+    {
+      "id": "town-uniform",
+      "name": "中国城统一分布",
+      "pipeline_profile": "bounded_uniform",
+      "total_minimum": 18,
+      "total_maximum": 27,
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 2,
+          "maximum": 6
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 0,
+          "maximum": 8
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 1,
+          "maximum": 8
+        },
+        {
+          "scene_id": 6,
+          "name": "满泡",
+          "minimum": 1,
+          "maximum": 7
+        },
+        {
+          "scene_id": 7,
+          "name": "满威",
+          "minimum": 1,
+          "maximum": 8
+        },
+        {
+          "scene_id": 8,
+          "name": "满鞋",
+          "minimum": 1,
+          "maximum": 9
+        },
+        {
+          "scene_id": 25,
+          "name": "慢慢胶",
+          "minimum": 1,
+          "maximum": 2
+        },
+        {
+          "scene_id": 23,
+          "name": "香蕉皮",
+          "minimum": 1,
+          "maximum": 2
+        },
+        {
+          "scene_id": 4,
+          "name": "隐形泡泡",
+          "minimum": 1,
+          "maximum": 1
+        }
+      ]
+    },
+    {
+      "id": "bun-uniform",
+      "name": "抢包子统一分布",
+      "pipeline_profile": "bounded_uniform",
+      "total_minimum": 50,
+      "total_maximum": 51,
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 10,
+          "maximum": 10
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 10,
+          "maximum": 10
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 10,
+          "maximum": 10
+        },
+        {
+          "scene_id": 6,
+          "name": "满泡",
+          "minimum": 5,
+          "maximum": 5
+        },
+        {
+          "scene_id": 7,
+          "name": "满威",
+          "minimum": 5,
+          "maximum": 5
+        },
+        {
+          "scene_id": 8,
+          "name": "满速",
+          "minimum": 5,
+          "maximum": 5
+        },
+        {
+          "scene_id": 24,
+          "name": "叉子/脱困",
+          "minimum": 1,
+          "maximum": 2
+        },
+        {
+          "scene_id": 25,
+          "name": "慢慢胶",
+          "minimum": 2,
+          "maximum": 2
+        },
+        {
+          "scene_id": 23,
+          "name": "香蕉皮",
+          "minimum": 2,
+          "maximum": 2
+        }
+      ]
+    },
+    {
+      "id": "sculpture-uniform",
+      "name": "英雄石像统一分布",
+      "pipeline_profile": "bounded_uniform",
+      "total_minimum": 50,
+      "total_maximum": 56,
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 12,
+          "maximum": 15
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 7,
+          "maximum": 11
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 13,
+          "maximum": 16
+        },
+        {
+          "scene_id": 6,
+          "name": "满泡",
+          "minimum": 3,
+          "maximum": 3
+        },
+        {
+          "scene_id": 7,
+          "name": "满威",
+          "minimum": 1,
+          "maximum": 3
+        },
+        {
+          "scene_id": 8,
+          "name": "满速",
+          "minimum": 0,
+          "maximum": 3
+        },
+        {
+          "scene_id": 27,
+          "name": "飞镖",
+          "minimum": 2,
+          "maximum": 3
+        },
+        {
+          "scene_id": 21,
+          "name": "电网",
+          "minimum": 2,
+          "maximum": 3
+        },
+        {
+          "scene_id": 25,
+          "name": "慢慢胶",
+          "minimum": 1,
+          "maximum": 2
+        },
+        {
+          "scene_id": 23,
+          "name": "香蕉皮",
+          "minimum": 2,
+          "maximum": 4
+        }
+      ]
+    },
+    {
+      "id": "box-pickups-v1",
+      "name": "推箱子六种地面道具（人数缩放、分批补给）",
+      "pipeline_profile": "literal_wall",
+      "items": [
+        {"scene_id": 2, "name": "手套", "minimum": 6, "maximum": 9},
+        {"scene_id": 1, "name": "炸弹", "minimum": 5, "maximum": 8},
+        {"scene_id": 27, "name": "飞镖", "minimum": 3, "maximum": 5},
+        {"scene_id": 25, "name": "慢慢胶", "minimum": 4, "maximum": 7},
+        {"scene_id": 23, "name": "香蕉皮", "minimum": 4, "maximum": 6},
+        {"scene_id": 115, "name": "斧头帮帽子", "minimum": 2, "maximum": 4}
+      ]
+    },
+    {
+      "id": "ordinary-generic",
+      "name": "普通模式后备分布",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 24,
+          "name": "叉子/脱困",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 27,
+          "name": "飞镖",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 23,
+          "name": "香蕉皮",
+          "minimum": 2,
+          "maximum": 2
+        },
+        {
+          "scene_id": 4,
+          "name": "四泡效果",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 104,
+          "name": "鸭子变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 107,
+          "name": "快速幽灵变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 108,
+          "name": "糖果王变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 109,
+          "name": "熊猫变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 81,
+          "name": "糖币50",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币100",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币200",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 85,
+          "name": "糖币箱1000",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        }
+      ]
+    },
+    {
+      "id": "ordinary-item-field",
+      "name": "普通模式道具场后备分布",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 4,
+          "name": "四泡效果",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 104,
+          "name": "鸭子变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 107,
+          "name": "快速幽灵变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 108,
+          "name": "糖果王变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 109,
+          "name": "熊猫变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 81,
+          "name": "糖币50",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币100",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币200",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 85,
+          "name": "糖币箱1000",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "name": "无墙内道具",
+      "pipeline_profile": "current",
+      "items": []
+    },
+    {
+      "id": "wrestle-default",
+      "name": "比武模式通用分布",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 15,
+          "maximum": 20
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 8,
+          "maximum": 10
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 8,
+          "maximum": 10
+        },
+        {
+          "scene_id": 5,
+          "name": "随机属性",
+          "minimum": 1,
+          "maximum": 3
+        },
+        {
+          "scene_id": 23,
+          "name": "香蕉皮",
+          "minimum": 1,
+          "maximum": 2
+        },
+        {
+          "scene_id": 25,
+          "name": "慢慢胶",
+          "minimum": 3,
+          "maximum": 6
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币200",
+          "minimum": 1,
+          "maximum": 2,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币100",
+          "minimum": 1,
+          "maximum": 2,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        }
+      ]
+    },
+    {
+      "id": "tank-default",
+      "name": "坦克模式通用分布",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 24,
+          "name": "叉子/脱困",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 10
+        },
+        {
+          "scene_id": 25,
+          "name": "慢慢胶",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 5,
+          "name": "随机属性",
+          "minimum": 1,
+          "maximum": 3,
+          "chance_percent": 100
+        },
+        {
+          "scene_id": 23,
+          "name": "香蕉皮",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 81,
+          "name": "糖币50",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币100",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币200",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 85,
+          "name": "糖币箱1000",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        }
+      ]
+    },
+    {
+      "id": "water-a",
+      "name": "水面分布 A",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 15,
+          "maximum": 20,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 15,
+          "maximum": 20,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 10,
+          "maximum": 15,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 4,
+          "name": "四泡效果",
+          "minimum": 2,
+          "maximum": 3,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 5,
+          "name": "随机属性",
+          "minimum": 1,
+          "maximum": 3,
+          "chance_percent": 100
+        },
+        {
+          "scene_id": 21,
+          "name": "电网",
+          "minimum": 2,
+          "maximum": 3,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 23,
+          "name": "香蕉皮",
+          "minimum": 3,
+          "maximum": 4,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 24,
+          "name": "叉子/脱困",
+          "minimum": 1,
+          "maximum": 3,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 25,
+          "name": "慢慢胶",
+          "minimum": 3,
+          "maximum": 5,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币 100",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 2
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币 200",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        },
+        {
+          "scene_id": 81,
+          "name": "糖币 50",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 10
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋 500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 3
+        },
+        {
+          "scene_id": 110,
+          "name": "恶魔变身",
+          "minimum": 1,
+          "maximum": 2,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 108,
+          "name": "糖果王变身",
+          "minimum": 1,
+          "maximum": 3,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 114,
+          "name": "螃蟹变身",
+          "minimum": 4,
+          "maximum": 6,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 104,
+          "name": "鸭子变身",
+          "minimum": 2,
+          "maximum": 3,
+          "chance_percent": 50
+        }
+      ]
+    },
+    {
+      "id": "water-b",
+      "name": "水面分布 B（默认）",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 61,
+          "name": "隐藏道具触达",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 80
+        },
+        {
+          "scene_id": 62,
+          "name": "氧气恢复",
+          "minimum": 1,
+          "maximum": 1
+        },
+        {
+          "scene_id": 4,
+          "name": "四泡效果",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 104,
+          "name": "鸭子变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 107,
+          "name": "快速幽灵变身",
+          "minimum": 1,
+          "maximum": 1
+        },
+        {
+          "scene_id": 108,
+          "name": "糖果王变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 110,
+          "name": "恶魔变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 80
+        },
+        {
+          "scene_id": 114,
+          "name": "螃蟹变身",
+          "minimum": 1,
+          "maximum": 1
+        },
+        {
+          "scene_id": 81,
+          "name": "糖币 50",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币 100",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币 200",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋 500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 85,
+          "name": "糖币箱 1000",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 0
+        }
+      ]
+    },
+    {
+      "id": "water-c",
+      "name": "水面分布 C",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 61,
+          "name": "隐藏道具触达",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 80
+        },
+        {
+          "scene_id": 62,
+          "name": "氧气恢复",
+          "minimum": 1,
+          "maximum": 1
+        },
+        {
+          "scene_id": 4,
+          "name": "四泡效果",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 104,
+          "name": "鸭子变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 107,
+          "name": "快速幽灵变身",
+          "minimum": 1,
+          "maximum": 1
+        },
+        {
+          "scene_id": 108,
+          "name": "糖果王变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 110,
+          "name": "恶魔变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 80
+        },
+        {
+          "scene_id": 114,
+          "name": "螃蟹变身",
+          "minimum": 1,
+          "maximum": 1
+        },
+        {
+          "scene_id": 81,
+          "name": "糖币 50",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币 100",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币 200",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋 500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 85,
+          "name": "糖币箱 1000",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        }
+      ]
+    },
+    {
+      "id": "water-d",
+      "name": "水面道具场分布 D",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 15,
+          "maximum": 20,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 15,
+          "maximum": 20,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 10,
+          "maximum": 15,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 4,
+          "name": "四泡效果",
+          "minimum": 2,
+          "maximum": 3,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 5,
+          "name": "随机属性",
+          "minimum": 1,
+          "maximum": 3,
+          "chance_percent": 100
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币 100",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 2
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币 200",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        },
+        {
+          "scene_id": 81,
+          "name": "糖币 50",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 10
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋 500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 3
+        },
+        {
+          "scene_id": 110,
+          "name": "恶魔变身",
+          "minimum": 1,
+          "maximum": 2,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 108,
+          "name": "糖果王变身",
+          "minimum": 1,
+          "maximum": 3,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 114,
+          "name": "螃蟹变身",
+          "minimum": 4,
+          "maximum": 6,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 104,
+          "name": "鸭子变身",
+          "minimum": 2,
+          "maximum": 3,
+          "chance_percent": 50
+        }
+      ]
+    },
+    {
+      "id": "desert-a",
+      "name": "沙漠分布 A（默认）",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 24,
+          "name": "叉子/脱困",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 61,
+          "name": "隐藏道具触达",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 80
+        },
+        {
+          "scene_id": 4,
+          "name": "四泡效果",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 25,
+          "name": "慢慢胶",
+          "minimum": 1,
+          "maximum": 1
+        },
+        {
+          "scene_id": 101,
+          "name": "角色 43 变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 109,
+          "name": "熊猫变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 107,
+          "name": "快速幽灵变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 108,
+          "name": "糖果王变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 81,
+          "name": "糖币 50",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币 100",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币 200",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋 500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 85,
+          "name": "糖币箱 1000",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 5,
+          "name": "随机属性",
+          "minimum": 1,
+          "maximum": 3,
+          "chance_percent": 100
+        }
+      ]
+    },
+    {
+      "id": "desert-b",
+      "name": "沙漠分布 B",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 15,
+          "maximum": 20,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 20,
+          "maximum": 25,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 10,
+          "maximum": 15,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 5,
+          "name": "随机属性",
+          "minimum": 1,
+          "maximum": 3,
+          "chance_percent": 100
+        },
+        {
+          "scene_id": 21,
+          "name": "电网",
+          "minimum": 1,
+          "maximum": 3,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 23,
+          "name": "香蕉皮",
+          "minimum": 1,
+          "maximum": 3,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 24,
+          "name": "叉子/脱困",
+          "minimum": 1,
+          "maximum": 3,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 25,
+          "name": "慢慢胶",
+          "minimum": 2,
+          "maximum": 3,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 26,
+          "name": "氧气瓶",
+          "minimum": 1,
+          "maximum": 1
+        },
+        {
+          "scene_id": 110,
+          "name": "恶魔变身",
+          "minimum": 1,
+          "maximum": 2,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 108,
+          "name": "糖果王变身",
+          "minimum": 1,
+          "maximum": 2
+        },
+        {
+          "scene_id": 107,
+          "name": "快速幽灵变身",
+          "minimum": 1,
+          "maximum": 1
+        },
+        {
+          "scene_id": 81,
+          "name": "糖币 50",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币 100",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 10
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币 200",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋 500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        }
+      ]
+    },
+    {
+      "id": "desert-c",
+      "name": "沙漠分布 C",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 16,
+          "maximum": 16
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 16,
+          "maximum": 16
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 16,
+          "maximum": 16
+        },
+        {
+          "scene_id": 61,
+          "name": "隐藏道具触达",
+          "minimum": 1,
+          "maximum": 2,
+          "chance_percent": 80
+        },
+        {
+          "scene_id": 62,
+          "name": "氧气恢复",
+          "minimum": 1,
+          "maximum": 2
+        },
+        {
+          "scene_id": 104,
+          "name": "鸭子变身",
+          "minimum": 1,
+          "maximum": 2,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 107,
+          "name": "快速幽灵变身",
+          "minimum": 1,
+          "maximum": 2
+        },
+        {
+          "scene_id": 108,
+          "name": "糖果王变身",
+          "minimum": 1,
+          "maximum": 2,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 110,
+          "name": "恶魔变身",
+          "minimum": 1,
+          "maximum": 2,
+          "chance_percent": 80
+        },
+        {
+          "scene_id": 81,
+          "name": "糖币 50",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币 100",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币 200",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋 500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 85,
+          "name": "糖币箱 1000",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 27,
+          "name": "飞镖",
+          "minimum": 2,
+          "maximum": 2
+        },
+        {
+          "scene_id": 24,
+          "name": "叉子/脱困",
+          "minimum": 2,
+          "maximum": 2
+        }
+      ]
+    },
+    {
+      "id": "desert-d",
+      "name": "沙漠道具场分布 D",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 61,
+          "name": "隐藏道具触达",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 80
+        },
+        {
+          "scene_id": 4,
+          "name": "四泡效果",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 101,
+          "name": "角色 43 变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 109,
+          "name": "熊猫变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 107,
+          "name": "快速幽灵变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 108,
+          "name": "糖果王变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 81,
+          "name": "糖币 50",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币 100",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币 200",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋 500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 85,
+          "name": "糖币箱 1000",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 5,
+          "name": "随机属性",
+          "minimum": 1,
+          "maximum": 3,
+          "chance_percent": 100
+        }
+      ]
+    },
+    {
+      "id": "mine-a",
+      "name": "矿洞分布 A（默认）",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 25,
+          "name": "慢慢胶",
+          "minimum": 1,
+          "maximum": 1
+        },
+        {
+          "scene_id": 23,
+          "name": "香蕉皮",
+          "minimum": 2,
+          "maximum": 2
+        },
+        {
+          "scene_id": 21,
+          "name": "电网",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 28,
+          "name": "远程引爆",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 101,
+          "name": "角色 43 变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 110,
+          "name": "恶魔变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 80
+        },
+        {
+          "scene_id": 107,
+          "name": "快速幽灵变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 108,
+          "name": "糖果王变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 81,
+          "name": "糖币 50",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币 100",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币 200",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋 500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 85,
+          "name": "糖币箱 1000",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        }
+      ]
+    },
+    {
+      "id": "mine-b",
+      "name": "矿洞道具场分布 B",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 101,
+          "name": "角色 43 变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 110,
+          "name": "恶魔变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 80
+        },
+        {
+          "scene_id": 107,
+          "name": "快速幽灵变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 108,
+          "name": "糖果王变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 81,
+          "name": "糖币 50",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币 100",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币 200",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋 500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 85,
+          "name": "糖币箱 1000",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        }
+      ]
+    },
+    {
+      "id": "snow-a",
+      "name": "雪地分布 A（默认）",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 25,
+          "name": "慢慢胶",
+          "minimum": 2,
+          "maximum": 2
+        },
+        {
+          "scene_id": 23,
+          "name": "香蕉皮",
+          "minimum": 1,
+          "maximum": 1
+        },
+        {
+          "scene_id": 28,
+          "name": "远程引爆",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 101,
+          "name": "角色 43 变身",
+          "minimum": 2,
+          "maximum": 2,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 107,
+          "name": "快速幽灵变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 108,
+          "name": "糖果王变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 81,
+          "name": "糖币 50",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币 100",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币 200",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋 500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 85,
+          "name": "糖币箱 1000",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 47,
+          "name": "快速移动",
+          "minimum": 2,
+          "maximum": 2
+        }
+      ]
+    },
+    {
+      "id": "snow-b",
+      "name": "雪地道具场分布 B",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 101,
+          "name": "角色 43 变身",
+          "minimum": 2,
+          "maximum": 2,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 107,
+          "name": "快速幽灵变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 108,
+          "name": "糖果王变身",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 81,
+          "name": "糖币 50",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币 100",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币 200",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋 500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 85,
+          "name": "糖币箱 1000",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 47,
+          "name": "快速移动",
+          "minimum": 2,
+          "maximum": 2
+        }
+      ]
+    },
+    {
+      "id": "pig-a",
+      "name": "功夫分布 A（默认）",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 5,
+          "name": "随机属性",
+          "minimum": 1,
+          "maximum": 3
+        },
+        {
+          "scene_id": 115,
+          "name": "斧头帮变身",
+          "minimum": 1,
+          "maximum": 1
+        },
+        {
+          "scene_id": 23,
+          "name": "香蕉皮",
+          "minimum": 1,
+          "maximum": 1
+        },
+        {
+          "scene_id": 81,
+          "name": "糖币 50",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币 100",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币 200",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋 500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 85,
+          "name": "糖币箱 1000",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        }
+      ]
+    },
+    {
+      "id": "pig-b",
+      "name": "功夫道具场分布 B",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 8,
+          "maximum": 8
+        },
+        {
+          "scene_id": 5,
+          "name": "随机属性",
+          "minimum": 1,
+          "maximum": 3
+        },
+        {
+          "scene_id": 115,
+          "name": "斧头帮变身",
+          "minimum": 1,
+          "maximum": 1
+        },
+        {
+          "scene_id": 81,
+          "name": "糖币 50",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 50
+        },
+        {
+          "scene_id": 82,
+          "name": "糖币 100",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 20
+        },
+        {
+          "scene_id": 83,
+          "name": "糖币 200",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 5
+        },
+        {
+          "scene_id": 84,
+          "name": "糖币袋 500",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        },
+        {
+          "scene_id": 85,
+          "name": "糖币箱 1000",
+          "minimum": 1,
+          "maximum": 1,
+          "chance_percent": 1
+        }
+      ]
+    },
+    {
+      "id": "treasure-a",
+      "name": "夺宝分布 A（默认）",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 13,
+          "maximum": 13
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 13,
+          "maximum": 13
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 13,
+          "maximum": 13
+        },
+        {
+          "scene_id": 6,
+          "name": "满泡",
+          "minimum": 1,
+          "maximum": 4
+        },
+        {
+          "scene_id": 7,
+          "name": "满威力",
+          "minimum": 1,
+          "maximum": 4
+        },
+        {
+          "scene_id": 8,
+          "name": "满速度",
+          "minimum": 1,
+          "maximum": 4
+        },
+        {
+          "scene_id": 25,
+          "name": "慢慢胶",
+          "minimum": 1,
+          "maximum": 3
+        },
+        {
+          "scene_id": 23,
+          "name": "香蕉皮",
+          "minimum": 1,
+          "maximum": 3
+        },
+        {
+          "scene_id": 101,
+          "name": "角色 43 变身",
+          "minimum": 6,
+          "maximum": 6,
+          "chance_percent": 50
+        }
+      ]
+    },
+    {
+      "id": "treasure-b",
+      "name": "夺宝道具场分布 B",
+      "pipeline_profile": "current",
+      "items": [
+        {
+          "scene_id": 1,
+          "name": "泡泡数量",
+          "minimum": 13,
+          "maximum": 13
+        },
+        {
+          "scene_id": 2,
+          "name": "泡泡威力",
+          "minimum": 13,
+          "maximum": 13
+        },
+        {
+          "scene_id": 3,
+          "name": "移动速度",
+          "minimum": 13,
+          "maximum": 13
+        },
+        {
+          "scene_id": 6,
+          "name": "满泡",
+          "minimum": 1,
+          "maximum": 4
+        },
+        {
+          "scene_id": 7,
+          "name": "满威力",
+          "minimum": 1,
+          "maximum": 4
+        },
+        {
+          "scene_id": 8,
+          "name": "满速度",
+          "minimum": 1,
+          "maximum": 4
+        },
+        {
+          "scene_id": 25,
+          "name": "慢慢胶",
+          "minimum": 1,
+          "maximum": 3
+        },
+        {
+          "scene_id": 23,
+          "name": "香蕉皮",
+          "minimum": 1,
+          "maximum": 3
+        },
+        {
+          "scene_id": 101,
+          "name": "角色 43 变身",
+          "minimum": 6,
+          "maximum": 6,
+          "chance_percent": 50
+        }
+      ]
+    }
+  ],
+  "mode_rules": [
+    {
+      "id": "mode-ordinary-v1",
+      "name": "普通模式后备规则",
+      "native_rule_id": 1,
+      "distribution_id": "ordinary-generic"
+    },
+    {
+      "id": "mode-kick-bomb-v1",
+      "name": "踢炸弹模式默认规则",
+      "native_rule_id": 2,
+      "distribution_id": "empty"
+    },
+    {
+      "id": "mode-bun-v1",
+      "name": "抢包子模式默认规则",
+      "native_rule_id": 3,
+      "distribution_id": "bun-uniform"
+    },
+    {
+      "id": "mode-wrestle-v1",
+      "name": "比武模式默认规则",
+      "native_rule_id": 4,
+      "distribution_id": "wrestle-default"
+    },
+    {
+      "id": "mode-treasure-v1",
+      "name": "夺宝模式默认规则",
+      "native_rule_id": 5,
+      "distribution_id": "treasure-a"
+    },
+    {
+      "id": "mode-sculpture-v1",
+      "name": "英雄石像模式默认规则",
+      "native_rule_id": 6,
+      "distribution_id": "sculpture-uniform"
+    },
+    {
+      "id": "mode-machine-v1",
+      "name": "机械模式默认规则",
+      "native_rule_id": 7,
+      "distribution_id": "empty"
+    },
+    {
+      "id": "mode-box-v1",
+      "name": "推箱子模式默认规则",
+      "native_rule_id": 8,
+      "distribution_id": "box-pickups-v1"
+    },
+    {
+      "id": "mode-tank-v1",
+      "name": "坦克模式默认规则",
+      "native_rule_id": 13,
+      "distribution_id": "tank-default"
+    }
+  ],
+  "family_rules": [
+    {
+      "id": "family-water-v1",
+      "name": "水面默认分布 B",
+      "family": "water",
+      "distribution_id": "water-b"
+    },
+    {
+      "id": "family-town-v1",
+      "name": "中国城统一分布",
+      "family": "town",
+      "distribution_id": "town-uniform"
+    },
+    {
+      "id": "family-desert-v1",
+      "name": "沙漠默认分布 A",
+      "family": "desert",
+      "distribution_id": "desert-a"
+    },
+    {
+      "id": "family-bun-v1",
+      "name": "抢包子统一分布",
+      "family": "bun",
+      "distribution_id": "bun-uniform"
+    },
+    {
+      "id": "family-sculpture-v1",
+      "name": "英雄石像统一分布",
+      "family": "sculpture",
+      "distribution_id": "sculpture-uniform"
+    },
+    {
+      "id": "family-mine-v1",
+      "name": "矿洞默认分布 A",
+      "family": "mine",
+      "distribution_id": "mine-a"
+    },
+    {
+      "id": "family-snow-v1",
+      "name": "雪地默认分布 A",
+      "family": "snow",
+      "distribution_id": "snow-a"
+    },
+    {
+      "id": "family-pig-v1",
+      "name": "功夫默认分布 A",
+      "family": "pig",
+      "distribution_id": "pig-a"
+    },
+    {
+      "id": "family-treasure-v1",
+      "name": "夺宝默认分布 A",
+      "family": "treasure",
+      "distribution_id": "treasure-a"
+    }
+  ],
+  "map_rules": [
+    {
+      "id": "map-2-v1",
+      "name": "水面02",
+      "map_id": 2,
+      "distribution_id": "water-c"
+    },
+    {
+      "id": "map-9-v1",
+      "name": "水面09",
+      "map_id": 9,
+      "distribution_id": "water-c"
+    },
+    {
+      "id": "map-13-v1",
+      "name": "水面13",
+      "map_id": 13,
+      "distribution_id": "water-a"
+    },
+    {
+      "id": "map-14-v1",
+      "name": "水面14",
+      "map_id": 14,
+      "distribution_id": "water-a"
+    },
+    {
+      "id": "map-16-v1",
+      "name": "水面12（道具场）",
+      "map_id": 16,
+      "distribution_id": "water-d"
+    },
+    {
+      "id": "map-113-v1",
+      "name": "野外传送带（道具场）",
+      "map_id": 113,
+      "distribution_id": "ordinary-item-field"
+    },
+    {
+      "id": "map-114-v1",
+      "name": "野外14（道具场）",
+      "map_id": 114,
+      "distribution_id": "ordinary-item-field"
+    },
+    {
+      "id": "map-115-v1",
+      "name": "野外15（道具场）",
+      "map_id": 115,
+      "distribution_id": "ordinary-item-field"
+    },
+    {
+      "id": "map-116-v1",
+      "name": "野外16（道具场）",
+      "map_id": 116,
+      "distribution_id": "ordinary-item-field"
+    },
+    {
+      "id": "map-117-v1",
+      "name": "野外17（道具场）",
+      "map_id": 117,
+      "distribution_id": "ordinary-item-field"
+    },
+    {
+      "id": "map-211-v1",
+      "name": "景阳岗",
+      "map_id": 211,
+      "distribution_id": "town-uniform"
+    },
+    {
+      "id": "map-212-v1",
+      "name": "新年瑞兽",
+      "map_id": 212,
+      "distribution_id": "town-uniform"
+    },
+    {
+      "id": "map-213-v1",
+      "name": "中国城13",
+      "map_id": 213,
+      "distribution_id": "town-uniform"
+    },
+    {
+      "id": "map-214-v1",
+      "name": "景阳岗（道具场）",
+      "map_id": 214,
+      "distribution_id": "town-uniform"
+    },
+    {
+      "id": "map-215-v1",
+      "name": "中国城15（道具场）",
+      "map_id": 215,
+      "distribution_id": "town-uniform"
+    },
+    {
+      "id": "map-216-v1",
+      "name": "新年瑞兽（道具场）",
+      "map_id": 216,
+      "distribution_id": "town-uniform"
+    },
+    {
+      "id": "map-219-v1",
+      "name": "黄金甲外城（道具场）",
+      "map_id": 219,
+      "distribution_id": "town-uniform"
+    },
+    {
+      "id": "map-220-v1",
+      "name": "黄金甲内城（道具场）",
+      "map_id": 220,
+      "distribution_id": "town-uniform"
+    },
+    {
+      "id": "map-312-v1",
+      "name": "牵手季节",
+      "map_id": 312,
+      "distribution_id": "desert-c"
+    },
+    {
+      "id": "map-313-v1",
+      "name": "双双对对",
+      "map_id": 313,
+      "distribution_id": "desert-c"
+    },
+    {
+      "id": "map-314-v1",
+      "name": "心之懵懂",
+      "map_id": 314,
+      "distribution_id": "desert-c"
+    },
+    {
+      "id": "map-317-v1",
+      "name": "沙漠15",
+      "map_id": 317,
+      "distribution_id": "desert-b"
+    },
+    {
+      "id": "map-318-v1",
+      "name": "沙漠04（道具场）",
+      "map_id": 318,
+      "distribution_id": "desert-d"
+    },
+    {
+      "id": "map-413-v1",
+      "name": "矿洞13（道具场）",
+      "map_id": 413,
+      "distribution_id": "mine-b"
+    },
+    {
+      "id": "map-414-v1",
+      "name": "矿洞14（道具场）",
+      "map_id": 414,
+      "distribution_id": "mine-b"
+    },
+    {
+      "id": "map-415-v1",
+      "name": "矿洞15（道具场）",
+      "map_id": 415,
+      "distribution_id": "mine-b"
+    },
+    {
+      "id": "map-514-v1",
+      "name": "冰天雪地（道具场）",
+      "map_id": 514,
+      "distribution_id": "snow-b"
+    },
+    {
+      "id": "map-519-v1",
+      "name": "雪地08（道具场）",
+      "map_id": 519,
+      "distribution_id": "snow-b"
+    },
+    {
+      "id": "map-520-v1",
+      "name": "冰雪世界（道具场）",
+      "map_id": 520,
+      "distribution_id": "snow-b"
+    },
+    {
+      "id": "map-521-v1",
+      "name": "雪地20（道具场）",
+      "map_id": 521,
+      "distribution_id": "snow-b"
+    },
+    {
+      "id": "map-811-v1",
+      "name": "抢包子11",
+      "map_id": 811,
+      "distribution_id": "bun-uniform"
+    },
+    {
+      "id": "map-812-v1",
+      "name": "抢包子12",
+      "map_id": 812,
+      "distribution_id": "bun-uniform"
+    },
+    {
+      "id": "map-813-v1",
+      "name": "抢包子13",
+      "map_id": 813,
+      "distribution_id": "bun-uniform"
+    },
+    {
+      "id": "map-814-v1",
+      "name": "抢包子14",
+      "map_id": 814,
+      "distribution_id": "bun-uniform"
+    },
+    {
+      "id": "map-815-v1",
+      "name": "抢包子15",
+      "map_id": 815,
+      "distribution_id": "bun-uniform"
+    },
+    {
+      "id": "map-816-v1",
+      "name": "抢包子16",
+      "map_id": 816,
+      "distribution_id": "bun-uniform"
+    },
+    {
+      "id": "map-817-v1",
+      "name": "抢包子17",
+      "map_id": 817,
+      "distribution_id": "bun-uniform"
+    },
+    {
+      "id": "map-818-v1",
+      "name": "抢包子18",
+      "map_id": 818,
+      "distribution_id": "bun-uniform"
+    },
+    {
+      "id": "map-819-v1",
+      "name": "抢包子19",
+      "map_id": 819,
+      "distribution_id": "bun-uniform"
+    },
+    {
+      "id": "map-820-v1",
+      "name": "抢包子06（道具场）",
+      "map_id": 820,
+      "distribution_id": "bun-uniform"
+    },
+    {
+      "id": "map-912-v1",
+      "name": "功夫05（道具场）",
+      "map_id": 912,
+      "distribution_id": "pig-b"
+    },
+    {
+      "id": "map-1114-v1",
+      "name": "夺宝05（道具场）",
+      "map_id": 1114,
+      "distribution_id": "treasure-b"
+    }
+  ]
+}

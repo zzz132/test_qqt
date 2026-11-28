@@ -1,0 +1,338 @@
+[
+  {
+    "path": "README.md",
+    "status": "modified",
+    "before_blob": "9b29e532714c554cb670a33e59d7e47f10b602be",
+    "after_blob": "702ccecbb1fa649fc8ad0416888d89fdde12df87"
+  },
+  {
+    "path": "cmd/qqt-launcher-wpf/Client/MainWindow.xaml",
+    "status": "modified",
+    "before_blob": "eb4631faf5c2fa7ad2841938ad276853fd3fdef2",
+    "after_blob": "dba8dc2aaf50a9e388dfd1e9e5a2d90fe925a839"
+  },
+  {
+    "path": "cmd/qqt-launcher-wpf/Client/MainWindow.xaml.cs",
+    "status": "modified",
+    "before_blob": "020591519e33f7e3d526320b627f8fad5484c009",
+    "after_blob": "77edc345b69b8417507de19b9c6093e810e81e7d"
+  },
+  {
+    "path": "cmd/qqt-launcher-wpf/Client/Properties/AssemblyInfo.cs",
+    "status": "modified",
+    "before_blob": "a83ebdf9a7f95229fac7fcf1f3c1f094f11e3c45",
+    "after_blob": "9c24f86cbb6cc5ff9e51e1d986599d6bba8d0e78"
+  },
+  {
+    "path": "cmd/qqt-launcher-wpf/Client/QQTang.ClientLauncher.csproj",
+    "status": "modified",
+    "before_blob": "bf4b5acdd2f4740f39fc5a7d33e996b801c82a5f",
+    "after_blob": "f7b538c2da2c95138fab815cb7defe73e75fc0e0"
+  },
+  {
+    "path": "cmd/qqt-login-immediate/authenticated_order.go",
+    "status": "modified",
+    "before_blob": "0b9d89a216701851acaf48d1f98cac8a73151214",
+    "after_blob": "7d27a69fcfa8fb5323497f5ac35162b980697a66"
+  },
+  {
+    "path": "cmd/qqt-login-immediate/disconnect_decision.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "f6be139b400707f8e8b229e958416dfce0d33d38"
+  },
+  {
+    "path": "cmd/qqt-login-immediate/disconnect_decision_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "0932a70a8629ea1b5b83770d42621e46737810d4"
+  },
+  {
+    "path": "cmd/qqt-login-immediate/disconnect_monitor_windows.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "be5a7ee5b44874caedb218b9061d53bbdbfbc3ad"
+  },
+  {
+    "path": "cmd/qqt-login-immediate/disconnect_monitor_windows_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "f876490772b5d8f861abef205fda58bae64036f3"
+  },
+  {
+    "path": "cmd/qqt-login-immediate/main.go",
+    "status": "modified",
+    "before_blob": "7493429078d86569cea4f739d93af8190309cffe",
+    "after_blob": "6a82d15bbbf14c15785597c84c1cb2a11b48699e"
+  },
+  {
+    "path": "cmd/qqt-st-layout/main.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "ba23cb39fe6266ca6c2f8347100c80362b31826f"
+  },
+  {
+    "path": "internal/clientmodulepolicy/catalog-20261018.json",
+    "status": "modified",
+    "before_blob": "985ebb44630ec661a320dee384b5adf6321aecb8",
+    "after_blob": "f6e88cd2823a8765f6aa3481a98838e267afcc5f"
+  },
+  {
+    "path": "internal/disconnectconfirm/protocol.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "4f5c66455b43bc0f83ee82c25b436fcc44e80694"
+  },
+  {
+    "path": "internal/disconnectconfirm/protocol_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "15e9cb389344cd417ef26939367c3cf13a80cc25"
+  },
+  {
+    "path": "internal/tooling/clientpatch/st_login_error.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "0463418f77d06bc752cdfbdae091c59e4f80dd02"
+  },
+  {
+    "path": "internal/tooling/clientpatch/st_login_error_test.go",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "8ddd5a239c46bf6527720c87020aeab140dcf751"
+  },
+  {
+    "path": "internal/tooling/winlaunch/shop_session_windows.go",
+    "status": "modified",
+    "before_blob": "ca3dd7990f65804eefe2918f99531082835451dc",
+    "after_blob": "1025bc1101dd4ef015c9661649536b07f6020b6c"
+  },
+  {
+    "path": "native/qqt-features-adapted/features.cpp",
+    "status": "modified",
+    "before_blob": "ef5e98b6a7d6235b38b6be91ff4f189caa8eeaac",
+    "after_blob": "d505e4061b556dab13ef5b6c4972a5680d1c542a"
+  },
+  {
+    "path": "native/qqt-features/adventure_notices.h",
+    "status": "modified",
+    "before_blob": "7085ad53065eb18205f66da49ab27e54ddb27d51",
+    "after_blob": "976a0fd5ed60d8df2b2ca2b30769035181158f4a"
+  },
+  {
+    "path": "native/qqt-features/disconnect_confirmation.h",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "ab06b345d367b1cffc1e396622a44a40c1790edc"
+  },
+  {
+    "path": "native/qqt-features/display_build.h",
+    "status": "modified",
+    "before_blob": "6da68859d302df352208b97311a8b9abe9c3dc76",
+    "after_blob": "87044b039081b6e2efa81717eb538041f3690629"
+  },
+  {
+    "path": "native/qqt-features/feature_commands.h",
+    "status": "modified",
+    "before_blob": "66bf56ecfa40582086cd6f1492b4364d50de28e7",
+    "after_blob": "c9e5ce4aecf6c218db338746db3be6803a094149"
+  },
+  {
+    "path": "native/qqt-features/features.cpp",
+    "status": "modified",
+    "before_blob": "c9a220b61a313048174c10e623857821dedc8fb6",
+    "after_blob": "69cde9d92e190bbfeab1abb80753e3fc9041e9bb"
+  },
+  {
+    "path": "release/1.411-client/disconnect-client/compile-ui23.cpp",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "8c28750280124b9c44c53c1d0ed8bab04f028fb5"
+  },
+  {
+    "path": "release/1.411-client/disconnect-client/patch-section.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "30d730e6beafb5feb88421d9d3eb1ef5826209ee"
+  },
+  {
+    "path": "release/1.411-client/disconnect-client/ui-lobby-delta.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "afa2e3470bbcadeab3a770052ce640e461574791"
+  },
+  {
+    "path": "release/1.411-client/disconnect-client/ui-main-delta.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "978087ec8f470692f23b771748b77286872d0739"
+  },
+  {
+    "path": "release/1.411-client/disconnect-client/ui-section-delta.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "e034b73d1b80f87284db0f56661db5a5133ad138"
+  },
+  {
+    "path": "release/1.411-client/emergency-ui-release/build.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "67ce5ab0eacd608461488e2aa72b833cd6ea2cea"
+  },
+  {
+    "path": "release/1.411-client/emergency-ui-release/build_ui23.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "0187975729a50f4c7840cd77fa57cb9ca38bc5d5"
+  },
+  {
+    "path": "release/1.411-client/full/build_launcher_baseline.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "76a4facd4f4d1699af1475e103527471f9d76b4b"
+  },
+  {
+    "path": "release/1.411-client/full/finalize_art_blocks.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "846b84729e321dd7046d89c0f0f89ab4bf001e0c"
+  },
+  {
+    "path": "release/1.411-client/full/freeze-r2.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "d09036ba2547fca17d244cfbb751e0b797d051ca"
+  },
+  {
+    "path": "release/1.411-client/full/launcher-build-1.411-args.json",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "a4ddd31be79877580b42983294f4790876ba1b9b"
+  },
+  {
+    "path": "release/1.411-client/full/launcher-build-baseline-args.json",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "8a62d1c1389aa6c21eb351d8f3fc6789977cc133"
+  },
+  {
+    "path": "release/1.411-client/full/prepare_art_helper.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "2edd74051fd149c15bc6b839852f8c5c829b1df8"
+  },
+  {
+    "path": "release/1.411-client/full/prepare_compact_template.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "a56b24cf2683485ba85f5347f439c19e259ec574"
+  },
+  {
+    "path": "release/1.411-client/full/prepare_native_plan.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "abab6a06629f13395152ad789aacebf71cec7d83"
+  },
+  {
+    "path": "release/1.411-client/full/prepare_optimized.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "0109a5981ce8cd758b22b4f5fc2cafa76793e60f"
+  },
+  {
+    "path": "release/1.411-client/full/refresh_manifest.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "6cd47434414458f25f6f8533be8e7ff0c5c4b0da"
+  },
+  {
+    "path": "release/1.411-client/full/release_1_411.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "14e392299a18273093554b7e698062b071b95cd8"
+  },
+  {
+    "path": "release/1.411-client/full/snapshot.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "7946ba8981098a83b9fc723d1e4a1e80077a8480"
+  },
+  {
+    "path": "release/1.411-client/full/templates/inno/scripts/QQTang-1.411-Test45-Optimized.iss",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "2938d871d61653ca06b83f71d892bdcd1929febd"
+  },
+  {
+    "path": "release/1.411-client/full/templates/inno/scripts/release-version.iss",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "879b959ecae7f26e135368deb734cb9cd5658b95"
+  },
+  {
+    "path": "release/1.411-client/installed-components.json",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "6ec8e33a243ddff498237681e21610028a693198"
+  },
+  {
+    "path": "release/1.411-client/quick/Quick.cs",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "ea4ba60bd03525fa9bab6fc70f0541595ca072e9"
+  },
+  {
+    "path": "release/1.411-client/quick/build.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "189dfbd1be5527f305f0ec37a3e61eebe9d44a8d"
+  },
+  {
+    "path": "release/1.411-client/quick/quick.iss",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "0e1bbe97f021d560e749236012cc452b34605232"
+  },
+  {
+    "path": "release/1.411-client/release-pair/catalog.json",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "f6e88cd2823a8765f6aa3481a98838e267afcc5f"
+  },
+  {
+    "path": "release/1.411-client/release-pair/overlay.json",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "63e9a8b611991d445708a80d84291f73b4b8f191"
+  },
+  {
+    "path": "release/1.411-client/release_pair.py",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "44314ed9f72c9d4b35ff2697b65e9a0d5ca05874"
+  },
+  {
+    "path": "release/1.411-client/source-inputs.json",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "cd7f02e01d88876d85d964cf0ba7abc57730992a"
+  },
+  {
+    "path": "release/README-1.411.md",
+    "status": "added",
+    "before_blob": null,
+    "after_blob": "e696830e148e0db91d304829d306b6624042efc2"
+  },
+  {
+    "path": "scripts/feature-ui/adventure_tier_fragment.py",
+    "status": "modified",
+    "before_blob": "f9248e5668d79681182b32d2623fd8f83ec5b396",
+    "after_blob": "d6ea7adea894e3724b87b4c02b9083d85c4363bd"
+  },
+  {
+    "path": "scripts/feature-ui/uiSelSect.py",
+    "status": "modified",
+    "before_blob": "36b3e1ea0f36aba45021f32930c725f0b03c7b7c",
+    "after_blob": "6e925ace63561700b8bdd69dc91fee1846f77105"
+  }
+]

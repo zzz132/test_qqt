@@ -1,0 +1,2492 @@
+--- a/internal/server/probe/district_login.go
++++ b/internal/server/probe/district_login.go
+@@ -30,6 +30,10 @@
+ // before disconnecting anyone. The normal login handler then reloads durable
+ // state after all old owners/shops have finished their last transactions.
+ func (server *Server) prepareDistrictLoginTakeover(session *connectionSession, id, remote string, request game.LoginRequest) bool {
++	// Deny before consuming a grant or changing any previous owner's state.
++	if !server.privateTestAccountAllowed(request.UIN) {
++		return false
++	}
+ 	timing := server.beginRequestTiming(session, id, "login_admission", 1)
+ 	defer timing.finish()
+ 	reject := func(reason string) bool {
+--- a/internal/server/probe/live_sessions.go
++++ b/internal/server/probe/live_sessions.go
+@@ -462,6 +462,9 @@
+ // appear as another lobby player, and must not evict the primary session when
+ // the shop window closes.
+ func (server *Server) bindAuxiliaryShopConnection(session *connectionSession, uin uint32) (bindErr error) {
++	if !server.privateTestAccountAllowed(uin) {
++		return fmt.Errorf("%s", privateTestAdmissionDeniedMessage)
++	}
+ 	if session == nil || uin == 0 {
+ 		return fmt.Errorf("shop session requires a non-zero UIN")
+ 	}
+@@ -557,6 +560,9 @@
+ // The replacement deliberately remains non-owning until the old socket closes,
+ // so normal duplicate-login protection continues to have exactly one owner.
+ func (server *Server) bindSessionContinuation(session *connectionSession, uin uint32) error {
++	if !server.privateTestAccountAllowed(uin) {
++		return fmt.Errorf("%s", privateTestAdmissionDeniedMessage)
++	}
+ 	if session == nil || uin == 0 {
+ 		return fmt.Errorf("session continuation requires a non-zero UIN")
+ 	}
+--- a/internal/server/probe/login_service.go
++++ b/internal/server/probe/login_service.go
+@@ -30,6 +30,9 @@
+ 	loginRequest, loginErr := game.DecodeLocalLoginRequest(data)
+ 	if loginErr != nil {
+ 		return loginServiceResult{keepConnection: true}
++	}
++	if !server.privateTestAccountAllowed(loginRequest.UIN) {
++		return loginServiceResult{handled: true, keepConnection: false}
+ 	}
+ 	timing := server.beginRequestTiming(session, connectionID, "login_profile", 2)
+ 	defer timing.finish()
+--- /dev/null
++++ b/internal/server/probe/private_test_admission_disabled_test.go
+@@ -0,0 +1,19 @@
++//go:build !qqt_private_test
++
++package probe
++
++import "testing"
++
++func TestPrivateTestAdmissionPolicyOrdinaryBuildIgnoresPrivateEnvironment(t *testing.T) {
++	t.Setenv(privateTestAdmissionAllowlistEnv, "nonexistent-private-file-must-not-be-read")
++	policy, err := loadPrivateTestAdmissionPolicy()
++	if err != nil || policy != nil {
++		t.Fatal("ordinary build tried to activate private admission")
++	}
++	if validatePrivateTestAdmissionPolicy(nil) != nil || !privateTestAdmissionAccountAllowed(nil, 1) {
++		t.Fatal("ordinary build changed the existing admission path")
++	}
++	if _, ok := privateTestAdmissionActorIndex(nil, 1); ok {
++		t.Fatal("ordinary build exposed a private actor mapping")
++	}
++}
+--- /dev/null
++++ b/internal/server/probe/private_test_admission_disabled.go
+@@ -0,0 +1,10 @@
++//go:build !qqt_private_test
++
++package probe
++
++const privateTestAdmissionBuild = false
++
++func loadPrivateTestAdmissionPolicy() (*privateTestAdmissionPolicy, error) {
++	// Do not inspect the private environment or file in an ordinary build.
++	return nil, nil
++}
+--- /dev/null
++++ b/internal/server/probe/private_test_admission_enabled_test.go
+@@ -0,0 +1,56 @@
++//go:build qqt_private_test
++
++package probe
++
++import (
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++func TestPrivateTestAdmissionPolicyPrivateBuildRequiresExplicitFile(t *testing.T) {
++	for _, path := range []string{"", filepath.Join(t.TempDir(), "absent.json")} {
++		t.Setenv(privateTestAdmissionAllowlistEnv, path)
++		if policy, err := loadPrivateTestAdmissionPolicy(); err == nil || policy != nil {
++			t.Fatal("private build accepted a missing explicit policy file")
++		}
++	}
++	path := filepath.Join(t.TempDir(), "synthetic-policy.json")
++	if err := os.WriteFile(path, []byte(`{"allowed_uins":[1,2,3,4,5]}`), 0600); err != nil {
++		t.Fatal(err)
++	}
++	t.Setenv(privateTestAdmissionAllowlistEnv, path)
++	if policy, err := loadPrivateTestAdmissionPolicy(); err == nil || policy != nil {
++		t.Fatal("private build accepted an incomplete policy file")
++	}
++	if err := os.WriteFile(path, []byte(`{"allowed_uins":[7,2,9,4,8,6]}`), 0600); err != nil {
++		t.Fatal(err)
++	}
++	policy, err := loadPrivateTestAdmissionPolicy()
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := validatePrivateTestAdmissionPolicy(policy); err != nil {
++		t.Fatal(err)
++	}
++	for index, uin := range []uint32{7, 2, 9, 4, 8, 6} {
++		if got, ok := privateTestAdmissionActorIndex(policy, uin); !ok || got != index || !privateTestAdmissionAccountAllowed(policy, uin) {
++			t.Fatal("private policy membership/index did not match private-file order")
++		}
++	}
++	if privateTestAdmissionAccountAllowed(policy, 10) {
++		t.Fatal("private policy admitted a nonmember")
++	}
++}
++
++func TestPrivateTestAdmissionPolicyPrivateBuildDefaultFailsClosed(t *testing.T) {
++	if validatePrivateTestAdmissionPolicy(nil) == nil || privateTestAdmissionAccountAllowed(nil, 1) {
++		t.Fatal("uninitialized private server did not fail closed")
++	}
++	if _, ok := privateTestAdmissionActorIndex(nil, 1); ok {
++		t.Fatal("uninitialized private server exposed an index")
++	}
++	if validatePrivateTestAdmissionPolicy(&privateTestAdmissionPolicy{}) == nil {
++		t.Fatal("invalid private policy passed the startup guard")
++	}
++}
+--- /dev/null
++++ b/internal/server/probe/private_test_admission_enabled.go
+@@ -0,0 +1,29 @@
++//go:build qqt_private_test
++
++package probe
++
++import (
++	"fmt"
++	"io"
++	"os"
++	"strings"
++)
++
++const privateTestAdmissionBuild = true
++
++func loadPrivateTestAdmissionPolicy() (*privateTestAdmissionPolicy, error) {
++	path := strings.TrimSpace(os.Getenv(privateTestAdmissionAllowlistEnv))
++	if path == "" {
++		return nil, fmt.Errorf("private test admission: %s must name a private allowlist file", privateTestAdmissionAllowlistEnv)
++	}
++	file, err := os.Open(path)
++	if err != nil {
++		return nil, fmt.Errorf("private test admission: cannot open the private allowlist file")
++	}
++	defer file.Close()
++	data, err := io.ReadAll(io.LimitReader(file, privateTestAdmissionMaxBytes+1))
++	if err != nil {
++		return nil, fmt.Errorf("private test admission: cannot read the private allowlist file")
++	}
++	return parsePrivateTestAdmissionPolicy(data)
++}
+--- /dev/null
++++ b/internal/server/probe/private_test_admission_server.go
+@@ -0,0 +1,24 @@
++package probe
++
++// privateTestActorIndex exposes only a stable anonymous index in private-file
++// order (0..5). Ordinary builds never expose an account mapping through it.
++func (server *Server) privateTestActorIndex(uin uint32) (int, bool) {
++	if server == nil {
++		return 0, false
++	}
++	return privateTestAdmissionActorIndex(server.privateTestAdmission, uin)
++}
++
++func (server *Server) privateTestAccountAllowed(uin uint32) bool {
++	if server == nil {
++		return privateTestAdmissionAccountAllowed(nil, uin)
++	}
++	return privateTestAdmissionAccountAllowed(server.privateTestAdmission, uin)
++}
++
++func (server *Server) validatePrivateTestAdmission() error {
++	if server == nil {
++		return validatePrivateTestAdmissionPolicy(nil)
++	}
++	return validatePrivateTestAdmissionPolicy(server.privateTestAdmission)
++}
+--- /dev/null
++++ b/internal/server/probe/private_test_admission_test.go
+@@ -0,0 +1,61 @@
++package probe
++
++import (
++	"bytes"
++	"testing"
++)
++
++func TestPrivateTestAdmissionPolicyPreservesAnonymousOrder(t *testing.T) {
++	// Synthetic parser values only; never use the operator's private accounts.
++	policy, err := parsePrivateTestAdmissionPolicy([]byte(`{"allowed_uins":[7,2,9,4,4294967295,6]}`))
++	if err != nil {
++		t.Fatal(err)
++	}
++	for index, uin := range []uint32{7, 2, 9, 4, 4294967295, 6} {
++		got, ok := policy.actorIndex(uin)
++		if !ok || got != index {
++			t.Fatalf("synthetic position %d: index=%d allowed=%t", index, got, ok)
++		}
++	}
++	for _, uin := range []uint32{0, 1, 8} {
++		if _, ok := policy.actorIndex(uin); ok {
++			t.Fatal("nonmember received an anonymous actor index")
++		}
++	}
++	var absent *privateTestAdmissionPolicy
++	if _, ok := absent.actorIndex(7); ok {
++		t.Fatal("missing policy admitted a member")
++	}
++}
++
++func TestPrivateTestAdmissionPolicyRejectsMalformedOrIncompleteFiles(t *testing.T) {
++	cases := map[string][]byte{
++		"empty":          nil,
++		"root_array":     []byte(`[1,2,3,4,5,6]`),
++		"missing":        []byte(`{}`),
++		"null":           []byte(`{"allowed_uins":null}`),
++		"four_accounts":  []byte(`{"allowed_uins":[1,2,3,4]}`),
++		"five_accounts":  []byte(`{"allowed_uins":[1,2,3,4,5]}`),
++		"seven_accounts": []byte(`{"allowed_uins":[1,2,3,4,5,6,7]}`),
++		"zero":           []byte(`{"allowed_uins":[1,2,0,4,5,6]}`),
++		"duplicate":      []byte(`{"allowed_uins":[1,2,2,4,5,6]}`),
++		"negative":       []byte(`{"allowed_uins":[1,2,-3,4,5,6]}`),
++		"overflow":       []byte(`{"allowed_uins":[1,2,4294967296,4,5,6]}`),
++		"string":         []byte(`{"allowed_uins":[1,2,"3",4,5,6]}`),
++		"fraction":       []byte(`{"allowed_uins":[1,2,3.5,4,5,6]}`),
++		"null_member":    []byte(`{"allowed_uins":[1,2,null,4,5,6]}`),
++		"extra_field":    []byte(`{"allowed_uins":[1,2,3,4,5,6],"enabled":true}`),
++		"repeat_key":     []byte(`{"allowed_uins":[1,2,3,4,5,6],"allowed_uins":[7,8,9,10,11,12]}`),
++		"trailing":       []byte(`{"allowed_uins":[1,2,3,4,5,6]} {}`),
++		"truncated":      []byte(`{"allowed_uins":[1,2,3,4,5,6]`),
++		"oversized":      bytes.Repeat([]byte(" "), privateTestAdmissionMaxBytes+1),
++	}
++	for name, data := range cases {
++		t.Run(name, func(t *testing.T) {
++			policy, err := parsePrivateTestAdmissionPolicy(data)
++			if err == nil || policy != nil {
++				t.Fatal("invalid private policy did not fail closed")
++			}
++		})
++	}
++}
+--- /dev/null
++++ b/internal/server/probe/private_test_admission.go
+@@ -0,0 +1,115 @@
++package probe
++
++import (
++	"bytes"
++	"encoding/json"
++	"fmt"
++	"io"
++)
++
++const (
++	privateTestAdmissionAllowlistEnv  = "QQT_PRIVATE_TEST_ALLOWLIST_FILE"
++	privateTestAdmissionAccountCount  = 6
++	privateTestAdmissionMaxBytes      = 4096
++	privateTestAdmissionDeniedMessage = "当前为六人私测，暂未开放此账号。"
++)
++
++// The policy is created once at startup and never mutated. Account values are
++// read only from the operator's private file, not source or ordinary config.
++type privateTestAdmissionPolicy struct {
++	uins [privateTestAdmissionAccountCount]uint32
++}
++
++func parsePrivateTestAdmissionPolicy(data []byte) (*privateTestAdmissionPolicy, error) {
++	invalid := func(reason string) (*privateTestAdmissionPolicy, error) {
++		return nil, fmt.Errorf("private test admission: %s", reason)
++	}
++	if len(data) > privateTestAdmissionMaxBytes {
++		return invalid("allowlist file is too large")
++	}
++	decoder := json.NewDecoder(bytes.NewReader(data))
++	opening, err := decoder.Token()
++	if err != nil || opening != json.Delim('{') {
++		return invalid("expected an object containing only allowed_uins")
++	}
++	var uins []uint32
++	seen := false
++	for decoder.More() {
++		key, err := decoder.Token()
++		if err != nil || key != "allowed_uins" || seen {
++			return invalid("expected exactly one allowed_uins field")
++		}
++		seen = true
++		if err := decoder.Decode(&uins); err != nil {
++			return invalid("allowed_uins must be an array of uint32 accounts")
++		}
++	}
++	closing, err := decoder.Token()
++	if err != nil || closing != json.Delim('}') || !seen {
++		return invalid("expected exactly one allowed_uins field")
++	}
++	var trailing any
++	if err := decoder.Decode(&trailing); err != io.EOF {
++		return invalid("unexpected trailing JSON data")
++	}
++	if len(uins) != privateTestAdmissionAccountCount {
++		return invalid("allowed_uins must contain exactly six accounts")
++	}
++	policy := &privateTestAdmissionPolicy{}
++	copy(policy.uins[:], uins)
++	if !policy.valid() {
++		return invalid("accounts must be distinct and nonzero")
++	}
++	return policy, nil
++}
++
++func (policy *privateTestAdmissionPolicy) valid() bool {
++	if policy == nil {
++		return false
++	}
++	for index, uin := range policy.uins {
++		if uin == 0 {
++			return false
++		}
++		for previous := 0; previous < index; previous++ {
++			if policy.uins[previous] == uin {
++				return false
++			}
++		}
++	}
++	return true
++}
++
++func (policy *privateTestAdmissionPolicy) actorIndex(uin uint32) (int, bool) {
++	if policy == nil || uin == 0 {
++		return 0, false
++	}
++	for index, allowed := range policy.uins {
++		if uin == allowed {
++			return index, true
++		}
++	}
++	return 0, false
++}
++
++func privateTestAdmissionActorIndex(policy *privateTestAdmissionPolicy, uin uint32) (int, bool) {
++	if !privateTestAdmissionBuild {
++		return 0, false
++	}
++	return policy.actorIndex(uin)
++}
++
++func privateTestAdmissionAccountAllowed(policy *privateTestAdmissionPolicy, uin uint32) bool {
++	if !privateTestAdmissionBuild {
++		return true
++	}
++	_, allowed := privateTestAdmissionActorIndex(policy, uin)
++	return allowed
++}
++
++func validatePrivateTestAdmissionPolicy(policy *privateTestAdmissionPolicy) error {
++	if privateTestAdmissionBuild && !policy.valid() {
++		return fmt.Errorf("private test admission: a valid private six-account allowlist is required before startup")
++	}
++	return nil
++}
+--- a/internal/server/probe/room_peer_udp.go
++++ b/internal/server/probe/room_peer_udp.go
+@@ -35,6 +35,11 @@
+ 	PacketNumber uint32
+ 	Address      *net.UDPAddr
+ 	Connection   *net.UDPConn
++	// UDP_RELAY_WATCH_BEGIN
++	// Only the resolved local copy carries an anonymous diagnostic slot.
++	// Zero means unknown; this does not enter the presence table or wire data.
++	relayWatchActor uint8
++	// UDP_RELAY_WATCH_END
+ 	// Type-1 presence is authenticated against its owning TCP session once.
+ 	// Keeping that owner avoids scanning every online socket per game datagram.
+ 	Session          *connectionSession
+@@ -689,7 +694,22 @@
+ }
+ 
+ func (server *Server) handleLegacyUDPMulticast(connection *net.UDPConn, connectionID, local string, remote *net.UDPAddr, packet game.LegacyUDPControlPacket, data []byte) {
++	// UDP_RELAY_WATCH_BEGIN
++	relayWatch := server.udpRelayWatch.Load()
++	sourceWatchIndex := -1
++	if relayWatch != nil {
++		if index, ok := server.privateTestActorIndex(packet.Header.UIN); ok {
++			sourceWatchIndex = index
++		}
++		relayWatch.senderAdd(sourceWatchIndex, udpRelayMulticastEntered, 1)
++	}
++	// UDP_RELAY_WATCH_END
+ 	if _, err := server.validateLegacyUDPSender(packet.Header, remote); err != nil {
++		// UDP_RELAY_WATCH_BEGIN
++		if relayWatch != nil {
++			relayWatch.senderAdd(sourceWatchIndex, udpRelaySenderRejected, 1)
++		}
++		// UDP_RELAY_WATCH_END
+ 		server.recordRoomPeerUDPRejection(roomPeerUDPRejectUnauthorizedMulticast, logEvent{Level: "warn", Event: "room_peer_udp_multicast_rejected", ConnectionID: connectionID,
+ 			AccountID: fmt.Sprint(packet.Header.UIN), MessageLength: len(data), Result: "unauthorized",
+ 			ErrorContext: err.Error(), Network: "udp", LocalAddress: local, RemoteAddress: remote.String()})
+@@ -699,8 +719,18 @@
+ 	senderMutex.Lock()
+ 	roomID, sender, targets, virtualTargets, err := server.resolveLegacyUDPMulticastTargets(packet, remote)
+ 	if err != nil {
++		// UDP_RELAY_WATCH_BEGIN
++		if relayWatch != nil {
++			relayWatch.senderAdd(sourceWatchIndex, udpRelayTargetsResolveRejected, 1)
++		}
++		// UDP_RELAY_WATCH_END
+ 		senderMutex.Unlock()
+ 		if errors.Is(err, errRoomPeerNoCurrentTarget) {
++			// UDP_RELAY_WATCH_BEGIN
++			if relayWatch != nil {
++				relayWatch.senderAdd(sourceWatchIndex, udpRelayNoCurrentTarget, 1)
++			}
++			// UDP_RELAY_WATCH_END
+ 			// At scene entry several clients may still be registering Type-1.
+ 			// Do not turn every 30/60-FPS movement frame into a synchronous
+ 			// disk log write while the receive loop is catching up.
+@@ -722,6 +752,11 @@
+ 	}
+ 	if sender.liveUIN.Load() != packet.Header.UIN || sender.routingPlayerID() != packet.Header.PlayerID ||
+ 		sender.liveRoomID.Load() != uint32(roomID) {
++		// UDP_RELAY_WATCH_BEGIN
++		if relayWatch != nil {
++			relayWatch.senderAdd(sourceWatchIndex, udpRelaySenderChanged, 1)
++		}
++		// UDP_RELAY_WATCH_END
+ 		senderMutex.Unlock()
+ 		return // Do not relay a packet resolved before district/room departure.
+ 	}
+@@ -731,6 +766,11 @@
+ 		defer func() { server.roomPeerInputObservation.record(inputSample, time.Now()) }()
+ 	}
+ 	if !server.allowRoomPeerInputPacket(packet.Header.UIN, roomID, len(data), time.Now()) {
++		// UDP_RELAY_WATCH_BEGIN
++		if relayWatch != nil {
++			relayWatch.senderAdd(sourceWatchIndex, udpRelayInputBudgetRejected, 1)
++		}
++		// UDP_RELAY_WATCH_END
+ 		inputSample.budgetRejected = true
+ 		senderMutex.Unlock()
+ 		return // No sequence allocation, gameplay accounting or recipient fanout.
+@@ -738,6 +778,11 @@
+ 	gameID := server.currentNativeRelayGameID(roomID, sender)
+ 	decodedBatch, decodedBatchReady, anchorErr := server.inspectRoomPeerUDPSequenceAnchor(packet.Header.UIN, gameID, packet.Multicast.Data)
+ 	if anchorErr != nil {
++		// UDP_RELAY_WATCH_BEGIN
++		if relayWatch != nil {
++			relayWatch.senderAdd(sourceWatchIndex, udpRelaySequenceAnchorRejected, 1)
++		}
++		// UDP_RELAY_WATCH_END
+ 		if observeInput && decodedBatchReady {
+ 			inputSample.decoded(decodedBatch, true)
+ 		}
+@@ -758,6 +803,11 @@
+ 		var decodeErr error
+ 		decodedBatch, decodedBatchReady, decodeErr = game.InspectQQTPPPGameplayEnvelope(packet.Multicast.Data)
+ 		if decodeErr != nil {
++			// UDP_RELAY_WATCH_BEGIN
++			if relayWatch != nil {
++				relayWatch.senderAdd(sourceWatchIndex, udpRelayEnvelopeRejected, 1)
++			}
++			// UDP_RELAY_WATCH_END
+ 			senderMutex.Unlock()
+ 			server.recordRoomPeerUDPRejection(roomPeerUDPRejectUnauthorizedMulticast, logEvent{
+ 				Level: "warn", Event: "room_peer_udp_multicast_rejected", ConnectionID: connectionID,
+@@ -771,8 +821,23 @@
+ 	if observeInput {
+ 		inputSample.decoded(decodedBatch, decodedBatchReady)
+ 	}
++	// UDP_RELAY_WATCH_BEGIN
++	var relaySchema udpRelaySchemaPresence
++	// UDP_RELAY_WATCH_END
+ 	if decodedBatchReady {
++		// UDP_RELAY_WATCH_BEGIN
++		if relayWatch != nil {
++			relaySchema = udpRelayDecodedSchemaPresence(decodedBatch)
++			relayWatch.senderNative(sourceWatchIndex, udpRelayNativeSeen, relaySchema)
++		}
++		// UDP_RELAY_WATCH_END
+ 		if err := server.validateNativeActorRelayBatch(decodedBatch, packet.Header.PlayerID, roomID, gameID); err != nil {
++			// UDP_RELAY_WATCH_BEGIN
++			if relayWatch != nil {
++				relayWatch.senderAdd(sourceWatchIndex, udpRelayNativeActorRejected, 1)
++				relayWatch.senderNative(sourceWatchIndex, udpRelayNativeRejected, relaySchema)
++			}
++			// UDP_RELAY_WATCH_END
+ 			senderMutex.Unlock()
+ 			server.recordRoomPeerUDPRejection(roomPeerUDPRejectUnauthorizedMulticast, logEvent{
+ 				Level: "warn", Event: "room_peer_udp_multicast_rejected", ConnectionID: connectionID,
+@@ -782,7 +847,17 @@
+ 			})
+ 			return
+ 		}
++		// UDP_RELAY_WATCH_BEGIN
++		if relayWatch != nil {
++			relayWatch.senderNative(sourceWatchIndex, udpRelayNativePassed, relaySchema)
++		}
++		// UDP_RELAY_WATCH_END
+ 	} else if err := server.validateWaitingRoomPeerPayload(packet.Multicast.Data, packet.Header.PlayerID, roomID); err != nil {
++		// UDP_RELAY_WATCH_BEGIN
++		if relayWatch != nil {
++			relayWatch.senderAdd(sourceWatchIndex, udpRelayWaitingRoomRejected, 1)
++		}
++		// UDP_RELAY_WATCH_END
+ 		senderMutex.Unlock()
+ 		server.logQQT4MatchInputRejection(&server.matchInputRejections,
+ 			&qqt4MatchInputRejection{kind: qqt4WaitingRoomInput, cause: err}, logEvent{
+@@ -796,6 +871,11 @@
+ 	nativeOriginalDatagram, nativeInputOuter := data, packet.Header.PacketNumber
+ 	rewrite, rewriteErr := server.normalizeRoomPeerUDPPacketNumberForPayload(packet.Header.UIN, packet.Header.PacketNumber, gameID, packet.Multicast.Data)
+ 	if rewriteErr != nil {
++		// UDP_RELAY_WATCH_BEGIN
++		if relayWatch != nil {
++			relayWatch.senderAdd(sourceWatchIndex, udpRelayRewriteRejected, 1)
++		}
++		// UDP_RELAY_WATCH_END
+ 		senderMutex.Unlock()
+ 		server.log(logEvent{Level: "warn", Event: "room_peer_udp_multicast_rejected", ConnectionID: connectionID, AccountID: fmt.Sprint(packet.Header.UIN), RoomID: fmt.Sprint(roomID), Result: "sequence_unavailable", ErrorContext: rewriteErr.Error(), Network: "udp", LocalAddress: local, RemoteAddress: remote.String()})
+ 		return
+@@ -805,6 +885,11 @@
+ 		var encodeErr error
+ 		data, encodeErr = packet.Encode()
+ 		if encodeErr != nil {
++			// UDP_RELAY_WATCH_BEGIN
++			if relayWatch != nil {
++				relayWatch.senderAdd(sourceWatchIndex, udpRelayEncodeRejected, 1)
++			}
++			// UDP_RELAY_WATCH_END
+ 			senderMutex.Unlock()
+ 			server.log(logEvent{Level: "error", Event: "room_peer_udp_multicast_rejected", ConnectionID: connectionID, AccountID: fmt.Sprint(packet.Header.UIN), RoomID: fmt.Sprint(roomID), Result: "sequence_reencode_failed", ErrorContext: encodeErr.Error(), Network: "udp", LocalAddress: local, RemoteAddress: remote.String()})
+ 			return
+@@ -826,7 +911,12 @@
+ 	if decodedBatchReady {
+ 		server.recordNativeAcceptedWire(roomID, gameID, contests.NativeDataAcceptedWire{UIN: packet.Header.UIN, PlayerID: packet.Header.PlayerID, Transport: "udp", WireBoundary: "full_original_udp_datagram", Wire: nativeOriginalDatagram, HasInputOuterSequence: true, InputOuterSequence: nativeInputOuter, HasForwardedOuterSequence: true, ForwardedOuterSequence: packet.Header.PacketNumber})
+ 	}
+-	server.relayLegacyUDPMulticastPayload(connection, connectionID, local, packet.Header.UIN, roomID, data, targets, "current")
++	// UDP_RELAY_WATCH_BEGIN
++	if relayWatch != nil {
++		relayWatch.senderAdd(sourceWatchIndex, udpRelayBeforeCall, 1)
++	}
++	// UDP_RELAY_WATCH_END
++	server.relayLegacyUDPMulticastPayload(connection, connectionID, local, packet.Header.UIN, roomID, data, targets, "current", relaySchema)
+ 	if virtualTargets == 0 {
+ 		// The AI ingestion below already accounts pickups. Leave its shared
+ 		// deduplication keys untouched until it consumes the native batch.
+@@ -905,7 +995,22 @@
+ 	return packages, nil
+ }
+ 
+-func (server *Server) relayLegacyUDPMulticastPayload(connection *net.UDPConn, connectionID, local string, senderUIN uint32, roomID uint16, data []byte, targets []roomPeerUDPEndpoint, relayKind string) map[uint16]struct{} {
++func (server *Server) relayLegacyUDPMulticastPayload(connection *net.UDPConn, connectionID, local string, senderUIN uint32, roomID uint16, data []byte, targets []roomPeerUDPEndpoint, relayKind string, schemas ...udpRelaySchemaPresence) map[uint16]struct{} {
++	// UDP_RELAY_WATCH_BEGIN
++	relayWatch := server.udpRelayWatch.Load()
++	sourceWatchIndex := -1
++	var relaySchema udpRelaySchemaPresence
++	if len(schemas) != 0 {
++		relaySchema = schemas[0]
++	}
++	if relayWatch != nil {
++		if index, ok := server.privateTestActorIndex(senderUIN); ok {
++			sourceWatchIndex = index
++		}
++		relayWatch.senderAdd(sourceWatchIndex, udpRelayFunctionEntered, 1)
++		relayWatch.senderAdd(sourceWatchIndex, udpRelayTargetCandidates, uint64(len(targets)))
++	}
++	// UDP_RELAY_WATCH_END
+ 	delivered := make(map[uint16]struct{}, len(targets))
+ 	var scratch []byte
+ 	if !server.config.DisableRoomPeerRouteCompaction && len(targets) > 0 && len(data) > game.LegacyUDPControlHeaderSize && len(data) <= game.LegacyUDPMaxDatagramSize {
+@@ -923,6 +1028,13 @@
+ 		traffic.SourceDatagrams, traffic.InputBytes = 1, uint64(len(data))
+ 	}
+ 	for _, target := range targets {
++		// UDP_RELAY_WATCH_BEGIN
++		targetWatchIndex := int(target.relayWatchActor) - 1
++		if relayWatch != nil {
++			relayWatch.senderAdd(sourceWatchIndex, udpRelayTargetAttempts, 1)
++			relayWatch.peer(sourceWatchIndex, targetWatchIndex, udpPrivatePeerAttempted, relaySchema)
++		}
++		// UDP_RELAY_WATCH_END
+ 		// Only the cleartext recipient table can shrink. Keep every encrypted
+ 		// event/ACK and every retransmission, including out-of-order datagrams.
+ 		outgoing := data
+@@ -937,12 +1049,35 @@
+ 		outboundLocal := target.Local
+ 		var writeErr error
+ 		if target.Connection == nil {
++			// UDP_RELAY_WATCH_BEGIN
++			if relayWatch != nil {
++				relayWatch.senderAdd(sourceWatchIndex, udpRelayTargetConnectionAbsent, 1)
++				relayWatch.peer(sourceWatchIndex, targetWatchIndex, udpPrivatePeerConnectionAbsent, relaySchema)
++			}
++			// UDP_RELAY_WATCH_END
+ 			writeErr = errors.New("recipient UDP listener is unavailable")
+ 		} else {
+ 			if outboundLocal == "" {
+ 				outboundLocal = target.Connection.LocalAddr().String()
+ 			}
++			// UDP_RELAY_WATCH_BEGIN
++			if relayWatch != nil {
++				relayWatch.senderAdd(sourceWatchIndex, udpRelayWriteCalls, 1)
++				relayWatch.peer(sourceWatchIndex, targetWatchIndex, udpPrivatePeerWriteCalled, relaySchema)
++			}
++			// UDP_RELAY_WATCH_END
+ 			_, writeErr = target.Connection.WriteToUDP(outgoing, target.Address)
++			// UDP_RELAY_WATCH_BEGIN
++			if relayWatch != nil {
++				if writeErr != nil {
++					relayWatch.senderAdd(sourceWatchIndex, udpRelayWriteFailed, 1)
++					relayWatch.peer(sourceWatchIndex, targetWatchIndex, udpPrivatePeerWriteFailed, relaySchema)
++				} else {
++					relayWatch.senderAdd(sourceWatchIndex, udpRelayWriteSucceeded, 1)
++					relayWatch.peer(sourceWatchIndex, targetWatchIndex, udpPrivatePeerWriteSucceeded, relaySchema)
++				}
++			}
++			// UDP_RELAY_WATCH_END
+ 		}
+ 		if writeErr != nil {
+ 			server.transportTraffic.record(time.Now(), lane, transportLaneReport{WriteErrors: 1})
+@@ -1287,10 +1422,28 @@
+ 		return 0, nil, nil, 0, fmt.Errorf("sender mode-1 endpoint %s has no current Type-1 presence", remote)
+ 	}
+ 
++	// UDP_RELAY_WATCH_BEGIN
++	relayWatch := server.udpRelayWatch.Load()
++	sourceWatchIndex := -1
++	if relayWatch != nil {
++		if index, ok := server.privateTestActorIndex(packet.Header.UIN); ok {
++			sourceWatchIndex = index
++		}
++	}
++	// UDP_RELAY_WATCH_END
+ 	resolved := make([]roomPeerUDPEndpoint, 0, len(packet.Multicast.Targets))
+ 	seen := make(map[roomPeerUDPKey]struct{}, len(packet.Multicast.Targets))
+ 	virtualTargets := 0
+ 	for index, requested := range packet.Multicast.Targets {
++		// UDP_RELAY_WATCH_BEGIN
++		targetWatchIndex := -1
++		if relayWatch != nil {
++			if index, ok := server.privateTestActorIndex(requested.UIN); ok {
++				targetWatchIndex = index
++			}
++			relayWatch.peer(sourceWatchIndex, targetWatchIndex, udpPrivatePeerRequested, udpRelaySchemaPresence{})
++		}
++		// UDP_RELAY_WATCH_END
+ 		if aiRuntime != nil && aiRuntime.roomID == roomID && aiSenderHuman {
+ 			if _, virtual := aiRuntime.virtualProjection(requested.PlayerID, requested.UIN); virtual {
+ 				matchedKey := roomPeerUDPKey{RoomID: roomID, UIN: requested.UIN}
+@@ -1307,6 +1460,11 @@
+ 		if !found || owner == nil || owner.liveUIN.Load() != requested.UIN ||
+ 			owner.liveRoomID.Load() != uint32(roomID) || owner.routingPlayerID() != requested.PlayerID ||
+ 			!snapshotHasRoomPeer(snapshot, requested.PlayerID) {
++			// UDP_RELAY_WATCH_BEGIN
++			if relayWatch != nil {
++				relayWatch.peer(sourceWatchIndex, targetWatchIndex, udpPrivatePeerSkipOwnerMembership, udpRelaySchemaPresence{})
++			}
++			// UDP_RELAY_WATCH_END
+ 			// A stage transition removes dead participants before the surviving
+ 			// clients have consumed NOTIFY_PLAYER_LEAVE. Packets already queued by
+ 			// the original client can therefore still contain the departed target.
+@@ -1319,10 +1477,23 @@
+ 			return 0, nil, nil, 0, fmt.Errorf("multicast target %d duplicates UIN %d", index, matchedKey.UIN)
+ 		}
+ 		if matched.PlayerID != requested.PlayerID || matched.Address == nil || matched.Connection == nil {
++			// UDP_RELAY_WATCH_BEGIN
++			if relayWatch != nil {
++				relayWatch.peer(sourceWatchIndex, targetWatchIndex, udpPrivatePeerSkipEndpoint, udpRelaySchemaPresence{})
++			}
++			// UDP_RELAY_WATCH_END
+ 			continue
+ 		}
+ 		seen[matchedKey] = struct{}{}
++		// UDP_RELAY_WATCH_BEGIN
++		matched.relayWatchActor = uint8(targetWatchIndex + 1)
++		// UDP_RELAY_WATCH_END
+ 		resolved = append(resolved, matched)
++		// UDP_RELAY_WATCH_BEGIN
++		if relayWatch != nil {
++			relayWatch.peer(sourceWatchIndex, targetWatchIndex, udpPrivatePeerResolved, udpRelaySchemaPresence{})
++		}
++		// UDP_RELAY_WATCH_END
+ 	}
+ 	if len(resolved) == 0 && virtualTargets == 0 {
+ 		return 0, nil, nil, 0, errRoomPeerNoCurrentTarget
+--- a/internal/server/probe/server.go
++++ b/internal/server/probe/server.go
+@@ -56,6 +56,8 @@
+ )
+ 
+ type Server struct {
++	privateTestAdmission       *privateTestAdmissionPolicy // immutable, loaded before runtime initialization
++	udpRelayWatch              atomic.Pointer[udpRelayWatchCounters]
+ 	disconnectMu               sync.Mutex
+ 	disconnectStates           map[[16]byte]*disconnectState
+ 	roomCoinNotices            sync.Map // room ID -> one replaceable publication generation
+@@ -649,6 +651,10 @@
+ }
+ 
+ func New(config Config) (*Server, error) {
++	privateAdmission, err := loadPrivateTestAdmissionPolicy()
++	if err != nil {
++		return nil, err
++	}
+ 	if config.ChatFilter == nil {
+ 		config.ChatFilter = chatfilter.Default()
+ 	}
+@@ -784,7 +790,8 @@
+ 		})
+ 	}
+ 	server := &Server{
+-		config: config, capture: captureWriter, logWriter: os.Stdout, sessionPath: sessionPath,
++		privateTestAdmission: privateAdmission,
++		config:               config, capture: captureWriter, logWriter: os.Stdout, sessionPath: sessionPath,
+ 		serverLifecycle:     newServerLifecycle(),
+ 		authenticationState: newAuthenticationState(),
+ 		mapCatalog:          catalog, adventureRules: adventureRules, roleRules: roleRules,
+@@ -928,6 +935,9 @@
+ }
+ 
+ func (server *Server) Start(ctx context.Context) error {
++	if err := server.validatePrivateTestAdmission(); err != nil {
++		return err
++	}
+ 	server.mu.Lock()
+ 	if server.started {
+ 		server.mu.Unlock()
+@@ -945,7 +955,7 @@
+ 		return fmt.Errorf("start: %w", err)
+ 	}
+ 	server.started = true
+-	if server.config.MobileSpectator != nil {
++	if server.config.MobileSpectator != nil && !privateTestAdmissionBuild {
+ 		if err := server.startMobileSpectator(ctx); err != nil {
+ 			server.mu.Unlock()
+ 			_ = server.Close()
+@@ -1744,6 +1754,12 @@
+ 			return writeResult(false, "登录尝试过于频繁，请稍后再试", "", 0)
+ 		}
+ 	}
++	switch message.Type {
++	case accountauth.MessageHello, accountauth.MessageProof, accountauth.MessageRegister:
++		if !server.privateTestAccountAllowed(message.UIN) {
++			return writeResult(false, privateTestAdmissionDeniedMessage, "", 0)
++		}
++	}
+ 	// Only budgeted attempts reach the per-message security audit.
+ 	server.log(logEvent{Level: "info", Event: "account_auth_message", ConnectionID: id, AccountID: fmt.Sprint(message.UIN), MessageID: fmt.Sprint(message.Type), MessageLength: len(frame), Result: "received", Network: "tcp", LocalAddress: local, RemoteAddress: remote})
+ 	if message.Type == accountauth.MessageCompatibility {
+@@ -1981,6 +1997,9 @@
+ // expire without breaking a user who is still choosing a district.
+ func (server *Server) attachAccountAuthNavigation(session *connectionSession, remote string, uin uint32) bool {
+ 	if session == nil || uin == 0 {
++		return false
++	}
++	if !server.privateTestAccountAllowed(uin) {
+ 		return false
+ 	}
+ 	if current := session.authNavigationUIN.Load(); current != 0 {
+--- /dev/null
++++ b/internal/server/probe/udp_ingress_watch_synthetic_test.go
+@@ -0,0 +1,382 @@
++package probe
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"sync/atomic"
++	"testing"
++	"time"
++)
++
++// All tests in this file use synthetic queue records and local temporary
++// files/writers only. No Server, socket, login, account, replay or session
++// continuation function is executed.
++
++func waitSyntheticWatchDone(t *testing.T, done <-chan struct{}) {
++	t.Helper()
++	select {
++	case <-done:
++	case <-time.After(3 * time.Second):
++		t.Fatal("synthetic observer did not finish")
++	}
++}
++
++func readSyntheticWatchSamples(path string) []udpWatchSample {
++	data, err := os.ReadFile(path)
++	if err != nil {
++		return nil
++	}
++	var samples []udpWatchSample
++	for _, line := range bytes.Split(data, []byte{'\n'}) {
++		var sample udpWatchSample
++		if len(line) != 0 && json.Unmarshal(line, &sample) == nil {
++			samples = append(samples, sample)
++		}
++	}
++	return samples
++}
++
++func TestUDPIngressWatchSyntheticDisabledAndInvalidDirectory(t *testing.T) {
++	t.Setenv(udpWatchEnvironment, "")
++	t.Setenv(udpWatchDelayEnv, "")
++	if watch := startUDPIngressWatch(t.Context(), nil); watch != nil {
++		t.Fatal("unset environment enabled the observer")
++	}
++	for _, dir := range []string{"relative", `C:relative`, `\\invalid\share\folder`, `\\?\C:\folder`} {
++		t.Setenv(udpWatchEnvironment, dir)
++		if watch := startUDPIngressWatch(t.Context(), nil); watch != nil {
++			t.Fatal("non-local/relative syntax enabled observer")
++		}
++	}
++	root := t.TempDir()
++	missing := filepath.Join(root, "must-not-be-created")
++	t.Setenv(udpWatchEnvironment, missing)
++	watch := startUDPIngressWatch(t.Context(), nil)
++	if watch == nil {
++		t.Fatal("absolute local syntax unexpectedly rejected")
++	}
++	defer watch.cancel()
++	waitSyntheticWatchDone(t, watch.done)
++	if _, err := os.Stat(missing); !os.IsNotExist(err) {
++		t.Fatal("missing directory was created")
++	}
++	file, err := openUDPWatchFile(t.Context(), root)
++	if err != nil {
++		t.Fatalf("existing local directory rejected: %v", err)
++	}
++	if err := file.Close(); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestUDPIngressWatchSyntheticCancelDuringDelay(t *testing.T) {
++	dir := t.TempDir()
++	t.Setenv(udpWatchEnvironment, dir)
++	for _, invalid := range []string{"-1", "+1", "3601", "1.5", " 1", "invalid"} {
++		t.Setenv(udpWatchDelayEnv, invalid)
++		if watch := startUDPIngressWatch(t.Context(), nil); watch != nil {
++			watch.cancel()
++			t.Fatal("invalid delay enabled observer")
++		}
++	}
++	t.Setenv(udpWatchDelayEnv, "3600")
++	watch := startUDPIngressWatch(t.Context(), nil)
++	if watch == nil || watch.delay != time.Hour {
++		t.Fatal("bounded delay did not enable independent observer")
++	}
++	time.Sleep(20 * time.Millisecond)
++	if entries, err := os.ReadDir(dir); err != nil || len(entries) != 0 {
++		t.Fatal("delayed observer opened a file before activation")
++	}
++	watch.cancel()
++	waitSyntheticWatchDone(t, watch.done)
++	entries, err := os.ReadDir(dir)
++	if err != nil || len(entries) != 0 {
++		t.Fatal("cancel during delay created a file")
++	}
++}
++
++func TestUDPIngressWatchSyntheticManualStartAndCancel(t *testing.T) {
++	dir := t.TempDir()
++	t.Setenv(udpWatchEnvironment, dir)
++	t.Setenv(udpWatchDelayEnv, "")
++	t.Setenv(udpWatchWaitEnv, "1")
++	var slot atomic.Pointer[udpRelayWatchCounters]
++	watch := startUDPIngressWatch(t.Context(), nil, &slot)
++	if watch == nil {
++		t.Fatal("manual-start observer was not armed")
++	}
++	defer watch.cancel()
++	time.Sleep(30 * time.Millisecond)
++	if entries, err := os.ReadDir(dir); err != nil || len(entries) != 0 || slot.Load() != nil {
++		t.Fatal("manual-start observer captured before the marker")
++	}
++	marker := filepath.Join(dir, udpWatchStartName)
++	if err := os.WriteFile(marker, nil, 0600); err != nil {
++		t.Fatal(err)
++	}
++	deadline := time.Now().Add(time.Second)
++	for slot.Load() == nil && time.Now().Before(deadline) {
++		time.Sleep(5 * time.Millisecond)
++	}
++	if slot.Load() == nil {
++		t.Fatal("empty marker did not activate observation")
++	}
++	watch.cancel()
++	waitSyntheticWatchDone(t, watch.done)
++	if info, err := os.Stat(marker); err != nil || info.Size() != 0 {
++		t.Fatal("observer changed the start marker")
++	}
++
++	cancelDir := t.TempDir()
++	t.Setenv(udpWatchEnvironment, cancelDir)
++	var cancelSlot atomic.Pointer[udpRelayWatchCounters]
++	cancelWatch := startUDPIngressWatch(t.Context(), nil, &cancelSlot)
++	if cancelWatch == nil {
++		t.Fatal("cancel observer setup failed")
++	}
++	cancelWatch.cancel()
++	waitSyntheticWatchDone(t, cancelWatch.done)
++	if entries, err := os.ReadDir(cancelDir); err != nil || len(entries) != 0 || cancelSlot.Load() != nil {
++		t.Fatal("cancelled manual observer activated or created an output file")
++	}
++	for _, invalid := range []string{"0", "true", " 1", "2"} {
++		t.Setenv(udpWatchWaitEnv, invalid)
++		if invalidWatch := startUDPIngressWatch(t.Context(), nil); invalidWatch != nil {
++			invalidWatch.cancel()
++			t.Fatal("invalid manual-start value enabled observation")
++		}
++	}
++}
++
++func TestUDPIngressWatchSyntheticManualStartRejectsNonemptyMarker(t *testing.T) {
++	dir := t.TempDir()
++	if err := os.WriteFile(filepath.Join(dir, udpWatchStartName), []byte("invalid"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	if waitUDPWatchStart(t.Context(), dir) {
++		t.Fatal("nonempty marker enabled observation")
++	}
++}
++
++func TestUDPIngressWatchSyntheticQueueSnapshotDoesNotConsume(t *testing.T) {
++	queue := newUDPReceiveQueue(4, 128)
++	if !queue.push(t.Context(), udpReceivedPacket{data: []byte("synthetic"), length: 9, receivedAt: time.Now().Add(-50 * time.Millisecond)}) {
++		t.Fatal("synthetic queue setup failed")
++	}
++	watch := &udpIngressWatch{origin: time.Now()}
++	beforeReport, beforeWait, beforeHandler := queue.report, queue.waitHistogram, queue.handlerHistogram
++	ready, space := len(queue.ready), len(queue.space)
++	sample := watch.snapshot(queue)
++	if sample.QueueObservation != "ok" || sample.QueuePackets != 1 || sample.QueueBytes != 9 || sample.OldestAgeMS < 40 {
++		t.Fatalf("unexpected synthetic snapshot: %+v", sample)
++	}
++	if queue.report != beforeReport || !reflect.DeepEqual(queue.waitHistogram, beforeWait) ||
++		!reflect.DeepEqual(queue.handlerHistogram, beforeHandler) || len(queue.ready) != ready || len(queue.space) != space {
++		t.Fatal("observer mutated report/histogram/notification state")
++	}
++	queue.mu.Lock()
++	busy := watch.snapshot(queue) // would deadlock if snapshot used Lock
++	queue.mu.Unlock()
++	if busy.QueueObservation != "queue_lock_busy" || busy.QueuePackets != -1 || busy.QueueBytes != -1 || busy.OldestAgeMS != -1 {
++		t.Fatalf("lock contention not reported as unknown: %+v", busy)
++	}
++	packet, ok := queue.pop()
++	if !ok || string(packet.data) != "synthetic" {
++		t.Fatal("snapshot consumed or changed packet")
++	}
++}
++
++func TestUDPIngressWatchSyntheticUnfinishedHandlerAgeGrows(t *testing.T) {
++	dir := t.TempDir()
++	t.Setenv(udpWatchEnvironment, dir)
++	t.Setenv(udpWatchDelayEnv, "")
++	queue := newUDPReceiveQueue(2, 64)
++	if !queue.push(t.Context(), udpReceivedPacket{data: []byte("synthetic"), length: 9, receivedAt: time.Now()}) {
++		t.Fatal("synthetic enqueue failed")
++	}
++	watch := startUDPIngressWatch(t.Context(), queue)
++	if watch == nil {
++		t.Fatal("existing local diagnostic directory was not enabled")
++	}
++	defer watch.cancel()
++	entered, release, handlerDone := make(chan struct{}), make(chan struct{}), make(chan struct{})
++	go func() {
++		watch.begin(udpWatchHandler)
++		close(entered)
++		<-release // no actual handler, network, session or log function
++		watch.idle()
++		close(handlerDone)
++	}()
++	<-entered
++	defer func() { close(release); <-handlerDone }()
++	path := filepath.Join(dir, "udp-watch-001.jsonl")
++	var samples []udpWatchSample
++	deadline := time.Now().Add(3500 * time.Millisecond)
++	for time.Now().Before(deadline) {
++		samples = readSyntheticWatchSamples(path)
++		if len(samples) >= 2 {
++			break
++		}
++		time.Sleep(10 * time.Millisecond)
++	}
++	if len(samples) < 2 {
++		t.Fatal("independent 1s observer did not record unfinished synthetic handler")
++	}
++	first, last := samples[0], samples[len(samples)-1]
++	if _, err := time.Parse(time.RFC3339Nano, first.TimeUTC); err != nil {
++		t.Fatal("snapshot UTC timestamp missing or malformed")
++	}
++	if first.Phase != "handler" || last.Phase != "handler" || last.PhaseAgeMS <= first.PhaseAgeMS+500 || last.OldestAgeMS <= first.OldestAgeMS+500 {
++		t.Fatalf("unfinished handler/queue age did not grow: first=%+v last=%+v", first, last)
++	}
++	select {
++	case <-handlerDone:
++		t.Fatal("handler completed before observations")
++	default:
++	}
++	t.Logf("unfinished handler sampled at %.1fms and %.1fms; queue oldest %.1fms -> %.1fms", first.PhaseAgeMS, last.PhaseAgeMS, first.OldestAgeMS, last.OldestAgeMS)
++	watch.cancel()
++	waitSyntheticWatchDone(t, watch.done)
++	data, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, forbidden := range []string{dir, "127.0.0.1", "synthetic", "account", "remote", "credential", "payload"} {
++		if bytes.Contains(data, []byte(forbidden)) {
++			t.Fatal("diagnostic content leaked a source/path/payload field")
++		}
++	}
++}
++
++func TestUDPIngressWatchSyntheticPhasesAreCoherentAndAllocationFree(t *testing.T) {
++	watch := &udpIngressWatch{origin: time.Now().Add(-time.Second)}
++	for _, item := range []struct {
++		phase udpWatchPhase
++		name  string
++	}{{udpWatchHandler, "handler"}, {udpWatchHealth, "health"}, {udpWatchSummaryLog, "summary_log"}} {
++		watch.begin(item.phase)
++		sample := watch.snapshot(nil)
++		if sample.Phase != item.name || sample.PhaseAgeMS < 0 || sample.PhaseAgeMS > 100 || sample.ElapsedMS < 900 {
++			t.Fatalf("incoherent phase/start pair: %+v", sample)
++		}
++	}
++	if allocations := testing.AllocsPerRun(1000, func() { watch.begin(udpWatchHandler); watch.idle() }); allocations != 0 {
++		t.Fatalf("enabled consumer phase pair allocated: %v", allocations)
++	}
++	watch.idle()
++	if sample := watch.snapshot(nil); sample.Phase != "idle" || sample.PhaseAgeMS != 0 {
++		t.Fatal("idle retained an old phase age")
++	}
++}
++
++type syntheticBlockedUDPWatchWriter struct {
++	entered chan struct{}
++	release chan struct{}
++}
++
++func (writer *syntheticBlockedUDPWatchWriter) Write(data []byte) (int, error) {
++	close(writer.entered)
++	<-writer.release
++	return len(data), nil
++}
++
++func TestUDPIngressWatchSyntheticCancelDoesNotJoinBlockedWriter(t *testing.T) {
++	ctx, cancel := context.WithCancel(t.Context())
++	defer cancel()
++	watch := &udpIngressWatch{origin: time.Now(), cancel: cancel}
++	queue := newUDPReceiveQueue(2, 64)
++	writer := &syntheticBlockedUDPWatchWriter{entered: make(chan struct{}), release: make(chan struct{})}
++	done := make(chan struct{})
++	go func() {
++		watch.run(ctx, queue, writer, time.Now(), time.Millisecond, time.Second, udpWatchMaxBytes)
++		close(done)
++	}()
++	select {
++	case <-writer.entered:
++	case <-time.After(time.Second):
++		t.Fatal("synthetic writer not entered")
++	}
++	// Sampling released queue.mu before Write. Consumer work stays possible.
++	if !queue.push(t.Context(), udpReceivedPacket{data: []byte("x"), length: 1}) {
++		t.Fatal("diagnostic writer blocked synthetic consumer queue")
++	}
++	if _, ok := queue.pop(); !ok {
++		t.Fatal("diagnostic writer consumed synthetic queue")
++	}
++	watch.begin(udpWatchHealth)
++	watch.idle()
++	start := time.Now()
++	watch.cancel() // exact non-joining operation used by the listener defer
++	if time.Since(start) > 100*time.Millisecond {
++		t.Fatal("cancel waited for diagnostic write")
++	}
++	select {
++	case <-done:
++		t.Fatal("test writer unexpectedly interruptible; missing blocked-write coverage")
++	default:
++	}
++	close(writer.release)
++	waitSyntheticWatchDone(t, done)
++}
++
++func TestUDPIngressWatchSyntheticSizeLifetimeAndExclusiveFiles(t *testing.T) {
++	watch := &udpIngressWatch{origin: time.Now()}
++	var output bytes.Buffer
++	watch.run(t.Context(), nil, &output, time.Now(), time.Millisecond, 50*time.Millisecond, 700)
++	if output.Len() == 0 || output.Len() > 700 || len(bytes.Split(bytes.TrimSpace(output.Bytes()), []byte{'\n'})) < 2 {
++		t.Fatalf("bounded diagnostic output wrong: %d bytes", output.Len())
++	}
++	watch = &udpIngressWatch{origin: time.Now().Add(-time.Second)}
++	var expired bytes.Buffer
++	watch.run(t.Context(), nil, &expired, time.Now().Add(-time.Second), time.Millisecond, 10*time.Millisecond, udpWatchMaxBytes)
++	if expired.Len() != 0 {
++		t.Fatal("expired observer wrote a sample")
++	}
++	// A listener may already be an hour old when its capture window starts.
++	// Capture lifetime must not reuse that immutable phase origin.
++	watch = &udpIngressWatch{origin: time.Now().Add(-time.Hour)}
++	done := make(chan struct{})
++	var delayedCapture bytes.Buffer
++	go func() {
++		watch.run(t.Context(), nil, &delayedCapture, time.Now(), 5*time.Millisecond, 20*time.Millisecond, udpWatchMaxBytes)
++		close(done)
++	}()
++	waitSyntheticWatchDone(t, done)
++	if delayedCapture.Len() == 0 {
++		t.Fatal("capture lifetime incorrectly expired with old phase origin")
++	}
++	dir := t.TempDir()
++	sentinel := filepath.Join(dir, "udp-watch-001.jsonl")
++	if err := os.WriteFile(sentinel, []byte("keep"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	file, err := openUDPWatchFile(t.Context(), dir)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if filepath.Base(file.Name()) != "udp-watch-002.jsonl" {
++		t.Fatal("exclusive anonymous slot not selected")
++	}
++	if err := file.Close(); err != nil {
++		t.Fatal(err)
++	}
++	data, err := os.ReadFile(sentinel)
++	if err != nil || string(data) != "keep" {
++		t.Fatal("existing diagnostic entry overwritten")
++	}
++	entries, err := os.ReadDir(dir)
++	if err != nil || len(entries) != 2 {
++		t.Fatal("unexpected diagnostic file count")
++	}
++	for _, entry := range entries {
++		if !strings.HasPrefix(entry.Name(), "udp-watch-") {
++			t.Fatal("unexpected nonanonymous file name")
++		}
++	}
++}
+--- /dev/null
++++ b/internal/server/probe/udp_ingress_watch.go
+@@ -0,0 +1,326 @@
++package probe
++
++// This diagnostic candidate targets the deployed Windows/amd64 server. The
++// Windows volume check rejects network mappings as well as UNC paths. Nothing
++// here reads identities, payloads, addresses, or product/runtime logs.
++import (
++	"context"
++	"encoding/json"
++	"fmt"
++	"io"
++	"os"
++	"path/filepath"
++	"strconv"
++	"sync/atomic"
++	"time"
++
++	"golang.org/x/sys/windows"
++)
++
++const (
++	udpWatchEnvironment = "QQT_UDP_WATCH_DIR"
++	udpWatchDelayEnv    = "QQT_UDP_WATCH_DELAY_SECONDS"
++	udpWatchWaitEnv     = "QQT_UDP_WATCH_WAIT_FOR_START"
++	udpWatchStartName   = "start.capture"
++	udpWatchMaxWait     = time.Hour
++	udpWatchInterval    = time.Second
++	udpWatchLifetime    = 120 * time.Second
++	udpWatchMaxBytes    = 4 << 20
++	udpWatchFileSlots   = 256
++	udpWatchPhaseShift  = 56
++	udpWatchTimeMask    = uint64(1<<udpWatchPhaseShift) - 1
++)
++
++type udpWatchPhase uint8
++
++const (
++	udpWatchIdle udpWatchPhase = iota
++	udpWatchHandler
++	udpWatchHealth
++	udpWatchSummaryLog
++)
++
++// Only the listener consumer writes phase. A single atomic word makes phase
++// and its monotonic start coherent to the independent observer. An idle word
++// is zero; idle age is deliberately not presented as handler work.
++type udpIngressWatch struct {
++	relaySlot     *atomic.Pointer[udpRelayWatchCounters]
++	relayCounters *udpRelayWatchCounters // written/read only by this observer
++	origin        time.Time
++	delay         time.Duration
++	waitForStart  bool
++	phase         atomic.Uint64
++	cancel        context.CancelFunc
++	done          chan struct{} // observer completion, never joined by listener teardown
++}
++
++type udpWatchSample struct {
++	RelayGlobalCumulative *udpRelayWatchSnapshot `json:"relay_global_cumulative,omitempty"`
++	Version               int                    `json:"version"`
++	TimeUTC               string                 `json:"time_utc"`
++	ElapsedMS             int64                  `json:"elapsed_ms"`
++	Phase                 string                 `json:"phase"`
++	PhaseAgeMS            float64                `json:"phase_age_ms"`
++	QueueObservation      string                 `json:"queue_observation"`
++	QueuePackets          int                    `json:"queue_packets"`
++	QueueBytes            int                    `json:"queue_bytes"`
++	OldestAgeMS           float64                `json:"oldest_age_ms"`
++}
++
++// No enabled environment => no allocation, file operation, clock, atomic,
++// goroutine or cancellation object. Call sites only branch on the nil result.
++// All potentially slow directory/file work is done by the one observer, never
++// by the consumer or while holding queue.mu.
++func startUDPIngressWatch(parent context.Context, queue *udpReceiveQueue, relaySlots ...*atomic.Pointer[udpRelayWatchCounters]) *udpIngressWatch {
++	dir := os.Getenv(udpWatchEnvironment)
++	if dir == "" || !udpWatchAbsoluteLocalSyntax(dir) {
++		return nil
++	}
++	delayText := os.Getenv(udpWatchDelayEnv)
++	var delaySeconds uint64
++	if delayText != "" {
++		for _, digit := range delayText {
++			if digit < '0' || digit > '9' {
++				return nil
++			}
++		}
++		var err error
++		delaySeconds, err = strconv.ParseUint(delayText, 10, 32)
++		if err != nil || delaySeconds > 3600 {
++			return nil
++		}
++	}
++	waitText := os.Getenv(udpWatchWaitEnv)
++	if waitText != "" && waitText != "1" {
++		return nil
++	}
++	ctx, cancel := context.WithCancel(parent)
++	watch := &udpIngressWatch{origin: time.Now(), delay: time.Duration(delaySeconds) * time.Second, waitForStart: waitText == "1", cancel: cancel, done: make(chan struct{})}
++	if len(relaySlots) != 0 {
++		watch.relaySlot = relaySlots[0]
++	}
++	go watch.runFile(ctx, queue, dir)
++	return watch
++}
++
++func udpWatchAbsoluteLocalSyntax(dir string) bool {
++	volume := filepath.VolumeName(dir)
++	return filepath.IsAbs(dir) && len(volume) == 2 && volume[1] == ':' &&
++		(volume[0] >= 'A' && volume[0] <= 'Z' || volume[0] >= 'a' && volume[0] <= 'z')
++}
++
++func udpWatchLocalDirectory(dir string) (string, error) {
++	if !udpWatchAbsoluteLocalSyntax(dir) {
++		return "", fmt.Errorf("invalid diagnostic directory")
++	}
++	resolved, err := filepath.EvalSymlinks(dir)
++	if err != nil || !udpWatchAbsoluteLocalSyntax(resolved) {
++		return "", fmt.Errorf("invalid diagnostic directory")
++	}
++	info, err := os.Stat(resolved)
++	if err != nil || !info.IsDir() {
++		return "", fmt.Errorf("invalid diagnostic directory")
++	}
++	path, err := windows.UTF16PtrFromString(resolved)
++	if err != nil {
++		return "", fmt.Errorf("invalid diagnostic directory")
++	}
++	volume := make([]uint16, 32768)
++	if err := windows.GetVolumePathName(path, &volume[0], uint32(len(volume))); err != nil {
++		return "", fmt.Errorf("invalid diagnostic directory")
++	}
++	switch windows.GetDriveType(&volume[0]) {
++	case windows.DRIVE_FIXED, windows.DRIVE_REMOVABLE, windows.DRIVE_RAMDISK:
++		return resolved, nil
++	default:
++		return "", fmt.Errorf("diagnostic directory is not on a local disk")
++	}
++}
++
++// Anonymous names contain no port, IP, PID, account, listener or source path.
++// The finite namespace also bounds repeated runs to 256 * 4 MiB in one dir.
++// Existing entries, including links, are never overwritten or removed.
++func openUDPWatchFile(ctx context.Context, dir string) (*os.File, error) {
++	resolved, err := udpWatchLocalDirectory(dir)
++	if err != nil {
++		return nil, err
++	}
++	for ordinal := 1; ordinal <= udpWatchFileSlots; ordinal++ {
++		if err := ctx.Err(); err != nil {
++			return nil, err
++		}
++		name := fmt.Sprintf("udp-watch-%03d.jsonl", ordinal)
++		file, err := os.OpenFile(filepath.Join(resolved, name), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
++		if os.IsExist(err) {
++			continue
++		}
++		return file, err
++	}
++	return nil, fmt.Errorf("diagnostic file slots exhausted")
++}
++
++func (watch *udpIngressWatch) begin(phase udpWatchPhase) {
++	nanos := uint64(time.Since(watch.origin)) & udpWatchTimeMask
++	watch.phase.Store(uint64(phase)<<udpWatchPhaseShift | nanos)
++}
++
++func (watch *udpIngressWatch) idle() { watch.phase.Store(0) }
++
++func (watch *udpIngressWatch) snapshot(queue *udpReceiveQueue) udpWatchSample {
++	packed := watch.phase.Load()
++	now := time.Now()
++	elapsed := now.Sub(watch.origin)
++	sample := udpWatchSample{Version: 3, TimeUTC: now.UTC().Format(time.RFC3339Nano), ElapsedMS: elapsed.Milliseconds(), Phase: "idle", QueueObservation: "not_queued"}
++	phase := udpWatchPhase(packed >> udpWatchPhaseShift)
++	if phase != udpWatchIdle {
++		age := elapsed - time.Duration(packed&udpWatchTimeMask)
++		if age < 0 {
++			age = 0
++		}
++		sample.PhaseAgeMS = float64(age) / float64(time.Millisecond)
++		switch phase {
++		case udpWatchHandler:
++			sample.Phase = "handler"
++		case udpWatchHealth:
++			sample.Phase = "health"
++		case udpWatchSummaryLog:
++			sample.Phase = "summary_log"
++		default:
++			sample.Phase = "unknown"
++		}
++	}
++	if watch.relayCounters != nil {
++		relay := watch.relayCounters.snapshot()
++		sample.RelayGlobalCumulative = &relay
++	}
++	if queue == nil {
++		return sample
++	}
++	if !queue.mu.TryLock() {
++		sample.QueueObservation = "queue_lock_busy"
++		sample.QueuePackets, sample.QueueBytes, sample.OldestAgeMS = -1, -1, -1
++		return sample
++	}
++	sample.QueueObservation = "ok"
++	sample.QueuePackets, sample.QueueBytes = queue.count, queue.bytes
++	var oldest time.Time
++	if queue.count != 0 {
++		oldest = queue.packets[queue.head].receivedAt
++	}
++	queue.mu.Unlock()
++	if !oldest.IsZero() {
++		sample.OldestAgeMS = max(0, float64(now.Sub(oldest))/float64(time.Millisecond))
++	}
++	return sample
++}
++
++func (watch *udpIngressWatch) runFile(ctx context.Context, queue *udpReceiveQueue, dir string) {
++	defer close(watch.done)
++	if ctx.Err() != nil {
++		return
++	}
++	if watch.delay > 0 {
++		timer := time.NewTimer(watch.delay)
++		defer timer.Stop()
++		select {
++		case <-ctx.Done():
++			return
++		case <-timer.C:
++		}
++	}
++	if ctx.Err() != nil {
++		return
++	}
++	if watch.waitForStart && !waitUDPWatchStart(ctx, dir) {
++		return
++	}
++	// Separate capture clock: delayed activation never resets the immutable
++	// consumer phase origin. Slow file setup counts against the 120s window.
++	captureStart := time.Now()
++	file, err := openUDPWatchFile(ctx, dir)
++	if err != nil {
++		return // no server.log dependency; diagnostic failures never stop UDP
++	}
++	defer file.Close()
++	if ctx.Err() != nil || time.Since(captureStart) >= udpWatchLifetime {
++		return // slow setup must not activate counters after this capture ends
++	}
++	if watch.relaySlot != nil {
++		watch.relayCounters = installUDPRelayWatchCounters(watch.relaySlot)
++	}
++	watch.run(ctx, queue, file, captureStart, udpWatchInterval, udpWatchLifetime, udpWatchMaxBytes)
++}
++
++// Only the independent observer polls this empty marker, on a validated local
++// volume. A fresh directory per test prevents a previous run's marker from
++// starting a new capture. No marker content is read and no directory is made.
++func waitUDPWatchStart(ctx context.Context, dir string) bool {
++	resolved, err := udpWatchLocalDirectory(dir)
++	if err != nil || ctx.Err() != nil {
++		return false
++	}
++	path := filepath.Join(resolved, udpWatchStartName)
++	ticker := time.NewTicker(100 * time.Millisecond)
++	defer ticker.Stop()
++	deadline := time.NewTimer(udpWatchMaxWait)
++	defer deadline.Stop()
++	for {
++		info, err := os.Lstat(path)
++		if err == nil {
++			return info.Mode().IsRegular() && info.Size() == 0 && ctx.Err() == nil
++		}
++		if !os.IsNotExist(err) {
++			return false
++		}
++		select {
++		case <-ctx.Done():
++			return false
++		case <-deadline.C:
++			return false
++		case <-ticker.C:
++		}
++	}
++}
++
++// The observer owns serialization and writes; the consumer only publishes its
++// phase word. There is intentionally no second writer goroutine or join. Local
++// filesystem calls, Write and Close cannot in general be interrupted: one
++// observer can outlive cancel/120s while inside such a call, but UDP teardown
++// does not wait for it. Limits prevent *new* samples/writes after it returns.
++func (watch *udpIngressWatch) run(ctx context.Context, queue *udpReceiveQueue, writer io.Writer, captureStart time.Time, interval, lifetime time.Duration, maxBytes int) {
++	remaining := lifetime - time.Since(captureStart)
++	if remaining <= 0 || ctx.Err() != nil {
++		return
++	}
++	ticker := time.NewTicker(interval)
++	defer ticker.Stop()
++	deadline := time.NewTimer(remaining)
++	defer deadline.Stop()
++	written := 0
++	for {
++		select {
++		case <-ctx.Done():
++			return
++		case <-deadline.C:
++			return
++		case <-ticker.C:
++			if ctx.Err() != nil || time.Since(captureStart) >= lifetime {
++				return
++			}
++			sample := watch.snapshot(queue)
++			data, err := json.Marshal(sample)
++			if err != nil || len(data)+1 > maxBytes-written {
++				return
++			}
++			data = append(data, '\n')
++			if ctx.Err() != nil || time.Since(captureStart) >= lifetime {
++				return
++			}
++			n, err := writer.Write(data)
++			written += n
++			if err != nil || n != len(data) {
++				return
++			}
++		}
++	}
++}
+--- a/internal/server/probe/udp_ingress.go
++++ b/internal/server/probe/udp_ingress.go
+@@ -225,6 +225,10 @@
+ 
+ func (server *Server) serveUDPQueued(ctx context.Context, connection *net.UDPConn, config ListenerConfig, queue *udpReceiveQueue) {
+ 	ctx, cancel := context.WithCancel(ctx)
++	watch := startUDPIngressWatch(ctx, queue, &server.udpRelayWatch)
++	if watch != nil {
++		defer watch.cancel() // never join a possibly blocked diagnostic writer
++	}
+ 	readerDone := make(chan struct{})
+ 	var readerError error
+ 	go func() {
+@@ -260,13 +264,25 @@
+ 			}
+ 			return
+ 		case <-ticker.C:
++			if watch != nil {
++				watch.begin(udpWatchHealth)
++			}
+ 			server.reportUDPHealth(local, &lastRejectionReport)
++			if watch != nil {
++				watch.idle()
++			}
+ 			if report, ok := queue.takeReport(time.Now()); ok {
+ 				level := "info"
+ 				if report.Backpressure != 0 {
+ 					level = "warn"
+ 				}
++				if watch != nil {
++					watch.begin(udpWatchSummaryLog)
++				}
+ 				server.log(logEvent{Level: level, Event: "udp_ingress_summary", Network: "udp", LocalAddress: local, UDPIngress: &report})
++				if watch != nil {
++					watch.idle()
++				}
+ 			}
+ 		case <-queue.ready:
+ 			packet, ok := queue.pop()
+@@ -274,7 +290,13 @@
+ 				continue
+ 			}
+ 			started := time.Now()
++			if watch != nil {
++				watch.begin(udpWatchHandler)
++			}
+ 			server.handleUDPDatagram(connection, config, local, packet)
++			if watch != nil {
++				watch.idle()
++			}
+ 			queue.handled(packet, started, time.Now())
+ 		}
+ 	}
+@@ -316,6 +338,10 @@
+ }
+ 
+ func (server *Server) serveUDPSynchronous(ctx context.Context, connection *net.UDPConn, config ListenerConfig) {
++	watch := startUDPIngressWatch(ctx, nil, &server.udpRelayWatch)
++	if watch != nil {
++		defer watch.cancel() // no diagnostic join on listener teardown
++	}
+ 	buffer := make([]byte, 64*1024)
+ 	local := connection.LocalAddr().String()
+ 	lastHealthReport := time.Now()
+@@ -329,7 +355,13 @@
+ 		}
+ 		n, remote, err := connection.ReadFromUDP(buffer)
+ 		if time.Since(lastHealthReport) >= time.Second {
++			if watch != nil {
++				watch.begin(udpWatchHealth)
++			}
+ 			server.reportUDPHealth(local, &lastRejectionReport)
++			if watch != nil {
++				watch.idle()
++			}
+ 			lastHealthReport = time.Now()
+ 		}
+ 		if err != nil {
+@@ -347,7 +379,13 @@
+ 		if n <= server.config.MaxPacketSize {
+ 			packet.data = append([]byte(nil), buffer[:n]...)
+ 		}
++		if watch != nil {
++			watch.begin(udpWatchHandler)
++		}
+ 		server.handleUDPDatagram(connection, config, local, packet)
++		if watch != nil {
++			watch.idle()
++		}
+ 	}
+ }
+ 
+--- /dev/null
++++ b/internal/server/probe/udp_private_watch_synthetic_test.go
+@@ -0,0 +1,296 @@
++package probe
++
++import (
++	"bytes"
++	"encoding/json"
++	"math"
++	"sync"
++	"testing"
++)
++
++// Pure local atomic/array accounting and JSON serialization only. These tests
++// construct no protocol values and execute no Server, roster, session, socket,
++// database, native code, replay, recovery or file-observer function.
++func TestUDPPrivateWatchSyntheticInvalidIndicesAndStableLegends(t *testing.T) {
++	if udpRelayWatchCounterCount != 20 || udpRelaySchemaCount != 10 || udpPrivateWatchActorCount != 6 || udpPrivatePeerCounterCount != 9 {
++		t.Fatal("existing diagnostic dimensions or private fixed dimensions changed")
++	}
++	wantActors := [6]string{"A", "B", "C", "D", "E", "F"}
++	wantKinds := [9]string{"requested", "resolved", "skip_owner_membership", "skip_endpoint", "attempted", "write_called", "write_succeeded", "write_failed", "connection_absent"}
++	if udpPrivateWatchActorNames != wantActors || udpPrivatePeerCounterNames != wantKinds {
++		t.Fatal("private index legend changed")
++	}
++	wantGlobal := [20]string{
++		"multicast_entered", "sender_rejected", "targets_resolve_rejected", "no_current_target",
++		"sender_changed", "input_budget_rejected", "sequence_anchor_rejected", "gameplay_envelope_rejected",
++		"native_actor_rejected", "waitingroom_rejected", "rewrite_rejected", "encode_rejected",
++		"before_relay_call", "relay_function_entered", "target_candidates", "target_attempts",
++		"write_calls", "write_succeeded", "write_failed", "target_connection_absent",
++	}
++	wantSchema := [10]string{"move", "bomb_place", "bomb_explode", "player_hit", "player_die", "pickup_req", "pickup_notify", "npc_skill", "other", "player_exploded"}
++	if udpRelayWatchCounterNames != wantGlobal || udpRelaySchemaNames != wantSchema ||
++		udpRelayNativeSeen != 0 || udpRelayNativeRejected != 1 || udpRelayNativePassed != 2 ||
++		udpRelaySchemaPlayerExploded != 9 {
++		t.Fatal("legacy global/native/schema index meanings changed")
++	}
++	var counters udpRelayWatchCounters
++	presence := udpRelaySchemaPresence{mask: 1 << udpRelaySchemaMove, truncated: true}
++	for _, index := range []int{-9, -1, 6, 99} {
++		counters.senderAdd(index, udpRelayMulticastEntered, 2)
++		counters.senderNative(index, udpRelayNativeSeen, presence)
++		counters.peer(index, 0, udpPrivatePeerWriteSucceeded, presence)
++	}
++	if counters.privateSnapshot() != nil || counters.counts[udpRelayMulticastEntered].Load() != 8 ||
++		counters.nativeBatches[udpRelayNativeSeen].Load() != 4 ||
++		counters.schemaPresence[udpRelayNativeSeen][udpRelaySchemaMove].Load() != 4 ||
++		counters.schemaTruncated[udpRelayNativeSeen].Load() != 4 {
++		t.Fatal("invalid sender failed to preserve only original global accounting")
++	}
++	counters.senderAdd(0, udpRelayWatchCounter(255), 5)
++	counters.senderNative(0, udpRelayNativeStage(255), presence)
++	counters.peer(0, 0, udpPrivatePeerCounter(255), presence)
++	if counters.privateSnapshot() != nil {
++		t.Fatal("invalid enum activated a private row")
++	}
++	counters.senderAdd(5, udpRelayWriteCalls, 7)
++	snapshot := counters.snapshot()
++	private := snapshot.PrivateSixPlayerCumulative
++	if private == nil || private.Scope != "server_private_six_player_cumulative" ||
++		private.SenderCounts[5][udpRelayWriteCalls] != 7 || private.SenderCounts[0][udpRelayWriteCalls] != 0 ||
++		snapshot.Scope != "server_global_cumulative" || snapshot.Counts[udpRelayWriteCalls] != 7 {
++		t.Fatal("private F sender was mixed into A or original scope changed")
++	}
++	var nilCounters *udpRelayWatchCounters
++	nilCounters.senderAdd(0, udpRelayWriteCalls, 1)
++	nilCounters.senderNative(0, udpRelayNativeSeen, presence)
++	nilCounters.peer(0, 0, udpPrivatePeerRequested, presence)
++	if nilCounters.privateSnapshot() != nil {
++		t.Fatal("nil counters produced a private snapshot")
++	}
++}
++
++func TestUDPPrivateWatchSyntheticSenderNativePresence(t *testing.T) {
++	var counters udpRelayWatchCounters
++	// Unsupported presence bits must not grow the fixed ten-schema table.
++	presence := udpRelaySchemaPresence{mask: (1 << udpRelaySchemaCount) - 1 | 1<<15, truncated: true}
++	for sender := range udpPrivateWatchActorCount {
++		for kind := range udpRelayWatchCounterCount {
++			counters.senderAdd(sender, udpRelayWatchCounter(kind), uint64(sender+1))
++		}
++		for stage := range udpRelayNativeStageCount {
++			counters.senderNative(sender, udpRelayNativeStage(stage), presence)
++		}
++	}
++	snapshot := counters.snapshot()
++	private := snapshot.PrivateSixPlayerCumulative
++	for kind := range udpRelayWatchCounterCount {
++		if snapshot.Counts[kind] != 21 {
++			t.Fatal("senderAdd duplicated or omitted original global count")
++		}
++		for sender := range udpPrivateWatchActorCount {
++			if private.SenderCounts[sender][kind] != uint64(sender+1) {
++				t.Fatal("sender fixed row lost an event")
++			}
++		}
++	}
++	for stage := range udpRelayNativeStageCount {
++		if snapshot.NativeBatches[stage] != 6 || snapshot.SchemaTruncated[stage] != 6 {
++			t.Fatal("legacy native stage semantics changed")
++		}
++		for category := range udpRelaySchemaCount {
++			if snapshot.SchemaPresence[stage][category] != 6 {
++				t.Fatal("legacy schema presence not once per batch")
++			}
++		}
++		for sender := range udpPrivateWatchActorCount {
++			if private.NativeBatches[sender][stage] != 1 || private.SchemaTruncated[sender][stage] != 1 {
++				t.Fatal("private native stage mapped incorrectly")
++			}
++			for category := range udpRelaySchemaCount {
++				if private.SchemaPresence[sender][stage][category] != 1 {
++					t.Fatal("private schema presence not once per batch")
++				}
++			}
++		}
++	}
++}
++
++func TestUDPPrivateWatchSyntheticPeerMatrixAndUnknownTarget(t *testing.T) {
++	var counters udpRelayWatchCounters
++	presence := udpRelaySchemaPresence{mask: 1<<udpRelaySchemaMove | 1<<udpRelaySchemaPickupNotify, truncated: true}
++	for sender := range udpPrivateWatchActorCount {
++		for target := range udpPrivateWatchActorCount {
++			for kind := range udpPrivatePeerCounterCount {
++				counters.peer(sender, target, udpPrivatePeerCounter(kind), presence)
++			}
++		}
++		for _, target := range []int{-1, 6, 99} {
++			for kind := range udpPrivatePeerCounterCount {
++				counters.peer(sender, target, udpPrivatePeerCounter(kind), presence)
++			}
++		}
++	}
++	snapshot := counters.snapshot()
++	private := snapshot.PrivateSixPlayerCumulative
++	for kind := range udpRelayWatchCounterCount {
++		if snapshot.Counts[kind] != 0 {
++			t.Fatal("peer helper silently duplicated a legacy global event")
++		}
++	}
++	for sender := range udpPrivateWatchActorCount {
++		for target := range udpPrivateWatchActorCount {
++			for kind := range udpPrivatePeerCounterCount {
++				if private.PeerCounts[sender][target][kind] != 1 {
++					t.Fatal("pair outcome mixed with another pair or unknown target")
++				}
++			}
++			if private.WriteBatches[sender][target] != 1 || private.WriteSchemaTruncated[sender][target] != 1 {
++				t.Fatal("only successful write must increment successful batch/schema")
++			}
++			for category := range udpRelaySchemaCount {
++				want := uint64(0)
++				if category == udpRelaySchemaMove || category == udpRelaySchemaPickupNotify {
++					want = 1
++				}
++				if private.WriteSchemaPresence[sender][target][category] != want {
++					t.Fatal("pair success presence was counted per event or unknown category")
++				}
++			}
++		}
++		for kind := range udpPrivatePeerCounterCount {
++			if private.UnknownTargetCounts[sender][kind] != 3 {
++				t.Fatal("unknown targets were not kept in a sender-only row")
++			}
++		}
++		if private.UnknownWriteBatches[sender] != 3 || private.UnknownWriteSchemaTruncated[sender] != 3 ||
++			private.UnknownWriteSchemaPresence[sender][udpRelaySchemaMove] != 3 ||
++			private.UnknownWriteSchemaPresence[sender][udpRelaySchemaBombPlace] != 0 {
++			t.Fatal("unknown-target successful schemas were lost or broadened")
++		}
++	}
++}
++
++func TestUDPPrivateWatchSyntheticConcurrentAndAllocationFree(t *testing.T) {
++	var counters udpRelayWatchCounters
++	const iterations = 1000
++	presence := udpRelaySchemaPresence{mask: 1 << udpRelaySchemaPlayerExploded}
++	var joined sync.WaitGroup
++	for sender := range udpPrivateWatchActorCount {
++		joined.Add(1)
++		go func(index int) {
++			defer joined.Done()
++			for range iterations {
++				counters.senderAdd(index, udpRelayWriteCalls, 1)
++				counters.senderNative(index, udpRelayNativePassed, presence)
++				counters.peer(index, (index+1)%udpPrivateWatchActorCount, udpPrivatePeerWriteSucceeded, presence)
++			}
++		}(sender)
++	}
++	joined.Wait()
++	snapshot := counters.snapshot()
++	if snapshot.Counts[udpRelayWriteCalls] != udpPrivateWatchActorCount*iterations ||
++		snapshot.NativeBatches[udpRelayNativePassed] != udpPrivateWatchActorCount*iterations {
++		t.Fatal("concurrent atomic global accounting lost increments")
++	}
++	for sender := range udpPrivateWatchActorCount {
++		private := snapshot.PrivateSixPlayerCumulative
++		if private.SenderCounts[sender][udpRelayWriteCalls] != iterations ||
++			private.SchemaPresence[sender][udpRelayNativePassed][udpRelaySchemaPlayerExploded] != iterations ||
++			private.WriteBatches[sender][(sender+1)%udpPrivateWatchActorCount] != iterations {
++			t.Fatal("concurrent private rows lost increments")
++		}
++	}
++	if allocations := testing.AllocsPerRun(1000, func() {
++		counters.senderAdd(0, udpRelayWriteCalls, 1)
++		counters.senderNative(0, udpRelayNativePassed, presence)
++		counters.peer(0, 1, udpPrivatePeerWriteSucceeded, presence)
++		counters.peer(0, -1, udpPrivatePeerWriteSucceeded, presence)
++	}); allocations != 0 {
++		t.Fatalf("consumer counter operations allocated: %v", allocations)
++	}
++}
++
++func TestUDPPrivateWatchSyntheticSampleByteBound(t *testing.T) {
++	var counters udpRelayWatchCounters
++	counters.private.active.Store(true)
++	private := &counters.private
++	for kind := range udpRelayWatchCounterCount {
++		counters.counts[kind].Store(math.MaxUint64)
++	}
++	for stage := range udpRelayNativeStageCount {
++		counters.nativeBatches[stage].Store(math.MaxUint64)
++		counters.schemaTruncated[stage].Store(math.MaxUint64)
++		for category := range udpRelaySchemaCount {
++			counters.schemaPresence[stage][category].Store(math.MaxUint64)
++		}
++	}
++	for sender := range udpPrivateWatchActorCount {
++		for kind := range udpRelayWatchCounterCount {
++			private.senderCounts[sender][kind].Store(math.MaxUint64)
++		}
++		for stage := range udpRelayNativeStageCount {
++			private.nativeBatches[sender][stage].Store(math.MaxUint64)
++			private.schemaTruncated[sender][stage].Store(math.MaxUint64)
++			for category := range udpRelaySchemaCount {
++				private.schemaPresence[sender][stage][category].Store(math.MaxUint64)
++			}
++		}
++		for target := range udpPrivateWatchActorCount {
++			for kind := range udpPrivatePeerCounterCount {
++				private.peerCounts[sender][target][kind].Store(math.MaxUint64)
++			}
++			private.writeBatches[sender][target].Store(math.MaxUint64)
++			private.writeSchemaTruncated[sender][target].Store(math.MaxUint64)
++			for category := range udpRelaySchemaCount {
++				private.writeSchemaPresence[sender][target][category].Store(math.MaxUint64)
++			}
++		}
++		for kind := range udpPrivatePeerCounterCount {
++			private.unknownTargetCounts[sender][kind].Store(math.MaxUint64)
++		}
++		private.unknownWriteBatches[sender].Store(math.MaxUint64)
++		private.unknownWriteSchemaTruncated[sender].Store(math.MaxUint64)
++		for category := range udpRelaySchemaCount {
++			private.unknownWriteSchemaPresence[sender][category].Store(math.MaxUint64)
++		}
++	}
++	// Mirrors the existing fixed observer metadata without invoking that
++	// observer, timers, files or queues. Every integer is at maximum width.
++	row, err := json.Marshal(struct {
++		RelayGlobalCumulative udpRelayWatchSnapshot `json:"relay_global_cumulative"`
++		Version               int                   `json:"version"`
++		TimeUTC               string                `json:"time_utc"`
++		ElapsedMS             int64                 `json:"elapsed_ms"`
++		Phase                 string                `json:"phase"`
++		PhaseAgeMS            float64               `json:"phase_age_ms"`
++		QueueObservation      string                `json:"queue_observation"`
++		QueuePackets          int64                 `json:"queue_packets"`
++		QueueBytes            int64                 `json:"queue_bytes"`
++		OldestAgeMS           float64               `json:"oldest_age_ms"`
++	}{counters.snapshot(), 2, "2026-11-27T23:59:59.999999999Z", math.MaxInt64, "summary_log", math.MaxFloat64,
++		"queue_lock_busy", math.MaxInt64, math.MaxInt64, math.MaxFloat64})
++	if err != nil {
++		t.Fatal(err)
++	}
++	const rowLimit = 32 << 10
++	if len(row)+1 > rowLimit {
++		t.Fatalf("fixed matrix sample exceeded %d bytes: %d", rowLimit, len(row)+1)
++	}
++	for _, forbidden := range []string{"uin", "room_id", "remote_address", "payload", "packet_number", "sequence", "127.0.0.1"} {
++		if bytes.Contains(row, []byte(forbidden)) {
++			t.Fatal("anonymous fixed sample included an identity/body/sequence field")
++		}
++	}
++	var decoded map[string]json.RawMessage
++	global, err := json.Marshal(counters.snapshot())
++	if err != nil || json.Unmarshal(global, &decoded) != nil || decoded["private_six_player_cumulative"] == nil {
++		t.Fatal("private cumulative snapshot field missing")
++	}
++	var inactive udpRelayWatchCounters
++	ordinary, err := json.Marshal(inactive.snapshot())
++	if err != nil || bytes.Contains(ordinary, []byte("private_six_player_cumulative")) {
++		t.Fatal("inactive private rows bloated an ordinary global sample")
++	}
++	t.Logf("maximum-width synthetic JSONL sample=%d bytes; 120-row bound=%d bytes; existing128KiB cap fits at most%d such rows",
++		len(row)+1, 120*(len(row)+1), (128<<10)/(len(row)+1))
++}
+--- /dev/null
++++ b/internal/server/probe/udp_private_watch.go
+@@ -0,0 +1,196 @@
++package probe
++
++import "sync/atomic"
++
++// This helper accepts only a previously validated anonymous index. It never
++// receives or stores an account, room, endpoint, payload or packet sequence.
++// The caller owns the fail-closed private roster and all original decisions.
++const udpPrivateWatchActorCount = 6
++
++var udpPrivateWatchActorNames = [udpPrivateWatchActorCount]string{"A", "B", "C", "D", "E", "F"}
++
++// Append only. The first dimension of peerCounts is sender A..F, the second
++// target A..F, and the third uses precisely this 0..8 legend.
++type udpPrivatePeerCounter uint8
++
++const (
++	udpPrivatePeerRequested udpPrivatePeerCounter = iota
++	udpPrivatePeerResolved
++	udpPrivatePeerSkipOwnerMembership
++	udpPrivatePeerSkipEndpoint
++	udpPrivatePeerAttempted
++	udpPrivatePeerWriteCalled
++	udpPrivatePeerWriteSucceeded
++	udpPrivatePeerWriteFailed
++	udpPrivatePeerConnectionAbsent
++	udpPrivatePeerCounterCount
++)
++
++var udpPrivatePeerCounterNames = [udpPrivatePeerCounterCount]string{
++	"requested", "resolved", "skip_owner_membership", "skip_endpoint", "attempted",
++	"write_called", "write_succeeded", "write_failed", "connection_absent",
++}
++
++type udpPrivateWatchCounters struct {
++	active atomic.Bool
++
++	senderCounts    [udpPrivateWatchActorCount][udpRelayWatchCounterCount]atomic.Uint64
++	nativeBatches   [udpPrivateWatchActorCount][udpRelayNativeStageCount]atomic.Uint64
++	schemaPresence  [udpPrivateWatchActorCount][udpRelayNativeStageCount][udpRelaySchemaCount]atomic.Uint64
++	schemaTruncated [udpPrivateWatchActorCount][udpRelayNativeStageCount]atomic.Uint64
++
++	peerCounts           [udpPrivateWatchActorCount][udpPrivateWatchActorCount][udpPrivatePeerCounterCount]atomic.Uint64
++	writeBatches         [udpPrivateWatchActorCount][udpPrivateWatchActorCount]atomic.Uint64
++	writeSchemaPresence  [udpPrivateWatchActorCount][udpPrivateWatchActorCount][udpRelaySchemaCount]atomic.Uint64
++	writeSchemaTruncated [udpPrivateWatchActorCount][udpPrivateWatchActorCount]atomic.Uint64
++
++	// An unmapped target is never coerced to A. These fixed sender-only rows
++	// contain no guessed target identity. Failed writes do not count schemas.
++	unknownTargetCounts         [udpPrivateWatchActorCount][udpPrivatePeerCounterCount]atomic.Uint64
++	unknownWriteBatches         [udpPrivateWatchActorCount]atomic.Uint64
++	unknownWriteSchemaPresence  [udpPrivateWatchActorCount][udpRelaySchemaCount]atomic.Uint64
++	unknownWriteSchemaTruncated [udpPrivateWatchActorCount]atomic.Uint64
++}
++
++func udpPrivateWatchActorValid(index int) bool {
++	return index >= 0 && index < udpPrivateWatchActorCount
++}
++
++// senderAdd preserves the existing global count exactly once. Only a valid
++// private sender also enters a fixed A..F row. In particular -1 is not A.
++func (counters *udpRelayWatchCounters) senderAdd(index int, kind udpRelayWatchCounter, n uint64) {
++	if counters == nil || kind >= udpRelayWatchCounterCount {
++		return
++	}
++	counters.add(kind, n)
++	if !udpPrivateWatchActorValid(index) {
++		return
++	}
++	counters.private.active.Store(true)
++	counters.private.senderCounts[index][kind].Add(n)
++}
++
++// senderNative retains the original three-stage, ten-schema global presence
++// semantics. The private row repeats only the already-computed presence bits.
++func (counters *udpRelayWatchCounters) senderNative(index int, stage udpRelayNativeStage, presence udpRelaySchemaPresence) {
++	if counters == nil || stage >= udpRelayNativeStageCount {
++		return
++	}
++	counters.native(stage, presence)
++	if !udpPrivateWatchActorValid(index) {
++		return
++	}
++	private := &counters.private
++	private.active.Store(true)
++	private.nativeBatches[index][stage].Add(1)
++	for category := range udpRelaySchemaCount {
++		if presence.mask&(1<<category) != 0 {
++			private.schemaPresence[index][stage][category].Add(1)
++		}
++	}
++	if presence.truncated {
++		private.schemaTruncated[index][stage].Add(1)
++	}
++}
++
++// peer records one original per-target outcome. It does not also add a legacy
++// global event: callers use senderAdd for those existing global call sites.
++// For WriteSucceeded the caller invokes this exactly once per written native
++// batch/target, supplying its decoded presence once, not once per message.
++// Successful WriteToUDP means the local API returned success, not delivery.
++func (counters *udpRelayWatchCounters) peer(index, target int, kind udpPrivatePeerCounter, presence udpRelaySchemaPresence) {
++	if counters == nil || !udpPrivateWatchActorValid(index) || kind >= udpPrivatePeerCounterCount {
++		return
++	}
++	private := &counters.private
++	private.active.Store(true)
++	if !udpPrivateWatchActorValid(target) {
++		private.unknownTargetCounts[index][kind].Add(1)
++		if kind == udpPrivatePeerWriteSucceeded {
++			private.unknownWriteBatches[index].Add(1)
++			for category := range udpRelaySchemaCount {
++				if presence.mask&(1<<category) != 0 {
++					private.unknownWriteSchemaPresence[index][category].Add(1)
++				}
++			}
++			if presence.truncated {
++				private.unknownWriteSchemaTruncated[index].Add(1)
++			}
++		}
++		return
++	}
++	private.peerCounts[index][target][kind].Add(1)
++	if kind != udpPrivatePeerWriteSucceeded {
++		return
++	}
++	private.writeBatches[index][target].Add(1)
++	for category := range udpRelaySchemaCount {
++		if presence.mask&(1<<category) != 0 {
++			private.writeSchemaPresence[index][target][category].Add(1)
++		}
++	}
++	if presence.truncated {
++		private.writeSchemaTruncated[index][target].Add(1)
++	}
++}
++
++// All rows remain fixed-size and cumulative for this one Server object.
++// Per-field atomic loads are deliberately non-transactional. Different
++// listeners repeat this shared view; their snapshots must never be added.
++type udpPrivateWatchSnapshot struct {
++	Scope string `json:"scope"`
++
++	SenderCounts    [udpPrivateWatchActorCount][udpRelayWatchCounterCount]uint64                     `json:"sender_counts"`
++	NativeBatches   [udpPrivateWatchActorCount][udpRelayNativeStageCount]uint64                      `json:"native_batches"`
++	SchemaPresence  [udpPrivateWatchActorCount][udpRelayNativeStageCount][udpRelaySchemaCount]uint64 `json:"schema_presence"`
++	SchemaTruncated [udpPrivateWatchActorCount][udpRelayNativeStageCount]uint64                      `json:"schema_truncated"`
++
++	PeerCounts           [udpPrivateWatchActorCount][udpPrivateWatchActorCount][udpPrivatePeerCounterCount]uint64 `json:"peer_counts"`
++	WriteBatches         [udpPrivateWatchActorCount][udpPrivateWatchActorCount]uint64                             `json:"write_batches"`
++	WriteSchemaPresence  [udpPrivateWatchActorCount][udpPrivateWatchActorCount][udpRelaySchemaCount]uint64        `json:"write_schema_presence"`
++	WriteSchemaTruncated [udpPrivateWatchActorCount][udpPrivateWatchActorCount]uint64                             `json:"write_schema_truncated"`
++
++	UnknownTargetCounts         [udpPrivateWatchActorCount][udpPrivatePeerCounterCount]uint64 `json:"unknown_target_counts"`
++	UnknownWriteBatches         [udpPrivateWatchActorCount]uint64                             `json:"unknown_write_batches"`
++	UnknownWriteSchemaPresence  [udpPrivateWatchActorCount][udpRelaySchemaCount]uint64        `json:"unknown_write_schema_presence"`
++	UnknownWriteSchemaTruncated [udpPrivateWatchActorCount]uint64                             `json:"unknown_write_schema_truncated"`
++}
++
++func (counters *udpRelayWatchCounters) privateSnapshot() *udpPrivateWatchSnapshot {
++	if counters == nil || !counters.private.active.Load() {
++		return nil
++	}
++	private := &counters.private
++	snapshot := &udpPrivateWatchSnapshot{Scope: "server_private_six_player_cumulative"}
++	for sender := range udpPrivateWatchActorCount {
++		for kind := range udpRelayWatchCounterCount {
++			snapshot.SenderCounts[sender][kind] = private.senderCounts[sender][kind].Load()
++		}
++		for stage := range udpRelayNativeStageCount {
++			snapshot.NativeBatches[sender][stage] = private.nativeBatches[sender][stage].Load()
++			snapshot.SchemaTruncated[sender][stage] = private.schemaTruncated[sender][stage].Load()
++			for category := range udpRelaySchemaCount {
++				snapshot.SchemaPresence[sender][stage][category] = private.schemaPresence[sender][stage][category].Load()
++			}
++		}
++		for target := range udpPrivateWatchActorCount {
++			for kind := range udpPrivatePeerCounterCount {
++				snapshot.PeerCounts[sender][target][kind] = private.peerCounts[sender][target][kind].Load()
++			}
++			snapshot.WriteBatches[sender][target] = private.writeBatches[sender][target].Load()
++			snapshot.WriteSchemaTruncated[sender][target] = private.writeSchemaTruncated[sender][target].Load()
++			for category := range udpRelaySchemaCount {
++				snapshot.WriteSchemaPresence[sender][target][category] = private.writeSchemaPresence[sender][target][category].Load()
++			}
++		}
++		for kind := range udpPrivatePeerCounterCount {
++			snapshot.UnknownTargetCounts[sender][kind] = private.unknownTargetCounts[sender][kind].Load()
++		}
++		snapshot.UnknownWriteBatches[sender] = private.unknownWriteBatches[sender].Load()
++		snapshot.UnknownWriteSchemaTruncated[sender] = private.unknownWriteSchemaTruncated[sender].Load()
++		for category := range udpRelaySchemaCount {
++			snapshot.UnknownWriteSchemaPresence[sender][category] = private.unknownWriteSchemaPresence[sender][category].Load()
++		}
++	}
++	return snapshot
++}
+--- /dev/null
++++ b/internal/server/probe/udp_relay_watch_synthetic_test.go
+@@ -0,0 +1,215 @@
++package probe
++
++import (
++	"bytes"
++	"encoding/json"
++	"math"
++	"os"
++	"path/filepath"
++	"sync"
++	"sync/atomic"
++	"testing"
++	"time"
++
++	"qqtang/internal/protocol/game"
++)
++
++// Synthetic decoded value structs, local atomic pointers and temporary files
++// only. No Server, handler, socket, identity, account or database is invoked.
++func TestUDPRelayWatchSyntheticFixedCountersAndSharedCAS(t *testing.T) {
++	var slot atomic.Pointer[udpRelayWatchCounters]
++	var joined sync.WaitGroup
++	results := make(chan *udpRelayWatchCounters, 8)
++	for range 8 {
++		joined.Add(1)
++		go func() { defer joined.Done(); results <- installUDPRelayWatchCounters(&slot) }()
++	}
++	joined.Wait()
++	close(results)
++	counters := slot.Load()
++	if counters == nil {
++		t.Fatal("synthetic counter CAS did not install")
++	}
++	for candidate := range results {
++		if candidate != counters {
++			t.Fatal("listeners did not reuse one global object")
++		}
++	}
++	for kind := range udpRelayWatchCounterCount {
++		if udpRelayWatchCounterNames[kind] == "" {
++			t.Fatal("fixed counter index has no legend")
++		}
++		counters.add(udpRelayWatchCounter(kind), uint64(kind+1))
++	}
++	snapshot := counters.snapshot()
++	if snapshot.Scope != "server_global_cumulative" {
++		t.Fatal("scope was not explicit")
++	}
++	for kind, value := range snapshot.Counts {
++		if value != uint64(kind+1) {
++			t.Fatal("fixed event counter mapped to wrong index")
++		}
++	}
++}
++
++func syntheticRelayBatch(ids ...uint32) game.GameplayBatch {
++	batch := game.GameplayBatch{GameID: 987654321, Entries: []game.GameplayBatchEntry{{Package: game.GameplayDataPackage{PlayerID: 54321}}}}
++	for _, id := range ids {
++		batch.Entries[0].Package.Messages = append(batch.Entries[0].Package.Messages,
++			game.BattleMessageData{DataID: id, Data: []byte("private-synthetic-body-marker"), Sequence: 876543210})
++	}
++	return batch
++}
++
++func TestUDPRelayWatchSyntheticSchemaPresenceAndBounds(t *testing.T) {
++	batch := syntheticRelayBatch(uint32(game.PlayerMoveSchema), uint32(game.PlayerUseBomb), uint32(game.NotifyBombExplode),
++		uint32(game.PlayerBeHarmed), uint32(game.NotifyPlayerDieEvent), uint32(game.RequestGetItem), uint32(game.NotifyPlayerGetItem),
++		uint32(game.NotifyNPCUseSkill), 0xFFFF1234, uint32(game.PlayerMoveSchema), uint32(game.NotifyPlayerUseBomb), uint32(game.NotifyPlayerKilled), 0x0FA5, 0x0FA6)
++	presence := udpRelayDecodedSchemaPresence(batch)
++	if presence.mask != 1<<udpRelaySchemaCount-1 || presence.truncated {
++		t.Fatalf("fixed schema groups wrong: %+v", presence)
++	}
++	var counters udpRelayWatchCounters
++	counters.native(udpRelayNativeSeen, presence)
++	counters.native(udpRelayNativeRejected, presence)
++	for category := range udpRelaySchemaCount {
++		if udpRelaySchemaNames[category] == "" || counters.schemaPresence[udpRelayNativeSeen][category].Load() != 1 ||
++			counters.schemaPresence[udpRelayNativeRejected][category].Load() != 1 || counters.schemaPresence[udpRelayNativePassed][category].Load() != 0 {
++			t.Fatal("presence must count once per category/batch, with separate validator outcomes")
++		}
++	}
++	move := udpRelayDecodedSchemaPresence(syntheticRelayBatch(uint32(game.PlayerMoveSchema)))
++	counters.native(udpRelayNativeSeen, move)
++	counters.native(udpRelayNativePassed, move)
++	if snapshot := counters.snapshot(); snapshot.NativeBatches != [udpRelayNativeStageCount]uint64{2, 1, 1} || snapshot.SchemaPresence[udpRelayNativeSeen][udpRelaySchemaMove] != 2 {
++		t.Fatal("seen/rejected/passed batch counts did not remain separate")
++	}
++	// Unknown 32-bit DataID must not alias a known low 16-bit schema.
++	if unknown := udpRelayDecodedSchemaPresence(syntheticRelayBatch(uint32(game.PlayerMoveSchema) | 1<<16)); unknown.mask != 1<<udpRelaySchemaOther {
++		t.Fatal("unknown schema was narrowed into a known event")
++	}
++	for _, id := range []uint32{0x0FA5, 0x0FA6} {
++		if exploded := udpRelayDecodedSchemaPresence(syntheticRelayBatch(id)); exploded.mask != 1<<udpRelaySchemaPlayerExploded || exploded.truncated {
++			t.Fatalf("player_exploded schema 0x%X not counted independently", id)
++		}
++		if unknown := udpRelayDecodedSchemaPresence(syntheticRelayBatch(id | 1<<16)); unknown.mask != 1<<udpRelaySchemaOther {
++			t.Fatal("unknown 32-bit exploded-like schema was narrowed into known event")
++		}
++	}
++	ids := make([]uint32, udpRelaySchemaScanLimit+1)
++	for index := range ids {
++		ids[index] = uint32(game.PlayerMoveSchema)
++	}
++	ids[len(ids)-1] = uint32(game.RequestGetItem)
++	bounded := udpRelayDecodedSchemaPresence(syntheticRelayBatch(ids...))
++	if bounded.mask != 1<<udpRelaySchemaMove || !bounded.truncated {
++		t.Fatal("schema scan read beyond first 64 messages")
++	}
++	counters.native(udpRelayNativeSeen, bounded)
++	if counters.schemaTruncated[udpRelayNativeSeen].Load() != 1 {
++		t.Fatal("truncation not counted")
++	}
++	emptyTail := game.GameplayBatch{Entries: make([]game.GameplayBatchEntry, udpRelaySchemaScanLimit+1)}
++	emptyTail.Entries[udpRelaySchemaScanLimit].Package.Messages = []game.BattleMessageData{{DataID: uint32(game.RequestGetItem)}}
++	if limited := udpRelayDecodedSchemaPresence(emptyTail); limited.mask != 0 || !limited.truncated {
++		t.Fatal("empty outer entries defeated bounded extra traversal")
++	}
++	if allocations := testing.AllocsPerRun(1000, func() {
++		mask := udpRelayDecodedSchemaPresence(batch)
++		counters.native(udpRelayNativeSeen, mask)
++	}); allocations != 0 {
++		t.Fatalf("decoded schema count allocated on the consumer path: %v", allocations)
++	}
++}
++
++func TestUDPRelayWatchSyntheticOptInGlobalSampleAndByteLimit(t *testing.T) {
++	var slot atomic.Pointer[udpRelayWatchCounters]
++	t.Setenv(udpWatchEnvironment, "")
++	t.Setenv(udpWatchDelayEnv, "")
++	if watch := startUDPIngressWatch(t.Context(), nil, &slot); watch != nil || slot.Load() != nil {
++		t.Fatal("disabled observer installed counters")
++	}
++	dir := t.TempDir()
++	t.Setenv(udpWatchEnvironment, filepath.Join(dir, "absent"))
++	missing := startUDPIngressWatch(t.Context(), nil, &slot)
++	if missing == nil {
++		t.Fatal("missing-directory setup request not constructed")
++	}
++	waitSyntheticWatchDone(t, missing.done)
++	missing.cancel()
++	if slot.Load() != nil {
++		t.Fatal("invalid directory installed relay counters")
++	}
++	t.Setenv(udpWatchEnvironment, dir)
++	t.Setenv(udpWatchDelayEnv, "3600")
++	delayed := startUDPIngressWatch(t.Context(), nil, &slot)
++	if delayed == nil {
++		t.Fatal("valid delayed request rejected")
++	}
++	delayed.cancel()
++	waitSyntheticWatchDone(t, delayed.done)
++	if slot.Load() != nil {
++		t.Fatal("cancellation before delayed activation installed counters")
++	}
++	t.Setenv(udpWatchDelayEnv, "")
++	watch := startUDPIngressWatch(t.Context(), nil, &slot)
++	if watch == nil {
++		t.Fatal("valid local request rejected")
++	}
++	defer watch.cancel()
++	deadline := time.Now().Add(2 * time.Second)
++	for slot.Load() == nil && time.Now().Before(deadline) {
++		time.Sleep(time.Millisecond)
++	}
++	counters := slot.Load()
++	if counters == nil {
++		t.Fatal("successful local file activation did not install counters")
++	}
++	counters.add(udpRelayMulticastEntered, 7)
++	path := filepath.Join(dir, "udp-watch-001.jsonl")
++	var samples []udpWatchSample
++	for time.Now().Before(deadline) {
++		samples = readSyntheticWatchSamples(path)
++		if len(samples) > 0 {
++			break
++		}
++		time.Sleep(10 * time.Millisecond)
++	}
++	watch.cancel()
++	waitSyntheticWatchDone(t, watch.done)
++	if len(samples) == 0 || samples[0].Version != 3 || samples[0].RelayGlobalCumulative == nil ||
++		samples[0].RelayGlobalCumulative.Scope != "server_global_cumulative" || samples[0].RelayGlobalCumulative.Counts[udpRelayMulticastEntered] != 7 {
++		t.Fatal("real local observation row omitted explicit global cumulative counters")
++	}
++	data, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, private := range []string{dir, "private-synthetic-body-marker", "127.0.0.1", "uin", "room_id", "subject", "sequence"} {
++		if bytes.Contains(data, []byte(private)) {
++			t.Fatal("identity, path or body content appeared in aggregate sample")
++		}
++	}
++	// Maximum-width integers keep even the enlarged observation row bounded.
++	for index := range udpRelayWatchCounterCount {
++		counters.counts[index].Store(math.MaxUint64)
++	}
++	for stage := range udpRelayNativeStageCount {
++		counters.nativeBatches[stage].Store(math.MaxUint64)
++		counters.schemaTruncated[stage].Store(math.MaxUint64)
++		for category := range udpRelaySchemaCount {
++			counters.schemaPresence[stage][category].Store(math.MaxUint64)
++		}
++	}
++	observer := &udpIngressWatch{origin: time.Now(), relayCounters: counters}
++	row, err := json.Marshal(observer.snapshot(nil))
++	if err != nil {
++		t.Fatal(err)
++	}
++	limit := 2 * (len(row) + 64)
++	var bounded bytes.Buffer
++	observer.run(t.Context(), nil, &bounded, time.Now(), time.Millisecond, 20*time.Millisecond, limit)
++	if bounded.Len() == 0 || bounded.Len() > limit {
++		t.Fatal("global counter rows escaped hard byte limit")
++	}
++}
+--- /dev/null
++++ b/internal/server/probe/udp_relay_watch.go
+@@ -0,0 +1,188 @@
++package probe
++
++import (
++	"sync/atomic"
++
++	"qqtang/internal/protocol/game"
++)
++
++// Fixed indices are part of diagnostic sample version 2. They describe only
++// original call-site outcomes, never accounts, rooms, payloads or delivery.
++type udpRelayWatchCounter uint8
++
++const (
++	udpRelayMulticastEntered udpRelayWatchCounter = iota
++	udpRelaySenderRejected
++	udpRelayTargetsResolveRejected
++	udpRelayNoCurrentTarget // subset of targets_resolve_rejected
++	udpRelaySenderChanged
++	udpRelayInputBudgetRejected
++	udpRelaySequenceAnchorRejected
++	udpRelayEnvelopeRejected
++	udpRelayNativeActorRejected
++	udpRelayWaitingRoomRejected
++	udpRelayRewriteRejected
++	udpRelayEncodeRejected
++	udpRelayBeforeCall
++	udpRelayFunctionEntered
++	udpRelayTargetCandidates
++	udpRelayTargetAttempts
++	udpRelayWriteCalls
++	udpRelayWriteSucceeded
++	udpRelayWriteFailed
++	udpRelayTargetConnectionAbsent
++	udpRelayWatchCounterCount
++)
++
++var udpRelayWatchCounterNames = [udpRelayWatchCounterCount]string{
++	"multicast_entered", "sender_rejected", "targets_resolve_rejected", "no_current_target",
++	"sender_changed", "input_budget_rejected", "sequence_anchor_rejected", "gameplay_envelope_rejected",
++	"native_actor_rejected", "waitingroom_rejected", "rewrite_rejected", "encode_rejected",
++	"before_relay_call", "relay_function_entered", "target_candidates", "target_attempts",
++	"write_calls", "write_succeeded", "write_failed", "target_connection_absent",
++}
++
++type udpRelayNativeStage uint8
++
++const (
++	udpRelayNativeSeen udpRelayNativeStage = iota
++	udpRelayNativeRejected
++	udpRelayNativePassed
++	udpRelayNativeStageCount
++)
++
++const (
++	udpRelaySchemaMove = iota
++	udpRelaySchemaBombPlace
++	udpRelaySchemaBombExplode
++	udpRelaySchemaPlayerHit
++	udpRelaySchemaPlayerDie
++	udpRelaySchemaPickupRequest
++	udpRelaySchemaPickupNotify
++	udpRelaySchemaNPCSkill
++	udpRelaySchemaOther
++	udpRelaySchemaPlayerExploded // append only; existing indices remain stable
++	udpRelaySchemaCount
++	udpRelaySchemaScanLimit = 64
++)
++
++var udpRelaySchemaNames = [udpRelaySchemaCount]string{
++	"move", "bomb_place", "bomb_explode", "player_hit", "player_die",
++	"pickup_req", "pickup_notify", "npc_skill", "other", "player_exploded",
++}
++
++type udpRelayWatchCounters struct {
++	counts          [udpRelayWatchCounterCount]atomic.Uint64
++	nativeBatches   [udpRelayNativeStageCount]atomic.Uint64
++	schemaPresence  [udpRelayNativeStageCount][udpRelaySchemaCount]atomic.Uint64
++	schemaTruncated [udpRelayNativeStageCount]atomic.Uint64
++	private         udpPrivateWatchCounters
++}
++
++// Installed only after an opt-in observer has opened its validated local file.
++// A Server retains this one object until shutdown; all listeners share it.
++// No Server or authentication function is needed to test this pure CAS helper.
++func installUDPRelayWatchCounters(slot *atomic.Pointer[udpRelayWatchCounters]) *udpRelayWatchCounters {
++	if counters := slot.Load(); counters != nil {
++		return counters
++	}
++	candidate := new(udpRelayWatchCounters)
++	if slot.CompareAndSwap(nil, candidate) {
++		return candidate
++	}
++	return slot.Load()
++}
++
++func (counters *udpRelayWatchCounters) add(kind udpRelayWatchCounter, count uint64) {
++	counters.counts[kind].Add(count)
++}
++
++type udpRelaySchemaPresence struct {
++	mask      uint16
++	truncated bool
++}
++
++// Look only at the already-decoded DataID field. At most 64 message structs
++// and 64 outer entries are visited, including an empty-entry adversarial case.
++// Presence is once per category/batch, not a count of messages or actors.
++func udpRelayDecodedSchemaPresence(batch game.GameplayBatch) udpRelaySchemaPresence {
++	var presence udpRelaySchemaPresence
++	visited := 0
++	for entryIndex := 0; entryIndex < len(batch.Entries); entryIndex++ {
++		if entryIndex >= udpRelaySchemaScanLimit {
++			presence.truncated = true
++			return presence
++		}
++		messages := batch.Entries[entryIndex].Package.Messages
++		for messageIndex := range messages {
++			if visited >= udpRelaySchemaScanLimit {
++				presence.truncated = true
++				return presence
++			}
++			visited++
++			category := udpRelaySchemaOther
++			switch messages[messageIndex].DataID {
++			case uint32(game.PlayerMoveSchema):
++				category = udpRelaySchemaMove
++			case uint32(game.PlayerUseBomb), uint32(game.NotifyPlayerUseBomb):
++				category = udpRelaySchemaBombPlace
++			case uint32(game.NotifyBombExplode):
++				category = udpRelaySchemaBombExplode
++			case uint32(game.PlayerBeHarmed):
++				category = udpRelaySchemaPlayerHit
++			case uint32(game.NotifyPlayerDieEvent), uint32(game.NotifyPlayerKilled):
++				category = udpRelaySchemaPlayerDie
++			case uint32(game.RequestGetItem):
++				category = udpRelaySchemaPickupRequest
++			case uint32(game.NotifyPlayerGetItem):
++				category = udpRelaySchemaPickupNotify
++			case uint32(game.NotifyNPCUseSkill):
++				category = udpRelaySchemaNPCSkill
++			case uint32(0x0FA5), uint32(0x0FA6):
++				category = udpRelaySchemaPlayerExploded
++			}
++			presence.mask |= 1 << category
++		}
++	}
++	return presence
++}
++
++func (counters *udpRelayWatchCounters) native(stage udpRelayNativeStage, presence udpRelaySchemaPresence) {
++	counters.nativeBatches[stage].Add(1)
++	for category := range udpRelaySchemaCount {
++		if presence.mask&(1<<category) != 0 {
++			counters.schemaPresence[stage][category].Add(1)
++		}
++	}
++	if presence.truncated {
++		counters.schemaTruncated[stage].Add(1)
++	}
++}
++
++// Fixed arrays keep each sample bounded without repeating long labels. Their
++// index legends live in README.md. Fields are separate atomic loads, so this
++// is not a transactional snapshot and no cross-field conservation is implied.
++type udpRelayWatchSnapshot struct {
++	PrivateSixPlayerCumulative *udpPrivateWatchSnapshot                              `json:"private_six_player_cumulative,omitempty"`
++	Scope                      string                                                `json:"scope"`
++	Counts                     [udpRelayWatchCounterCount]uint64                     `json:"counts"`
++	NativeBatches              [udpRelayNativeStageCount]uint64                      `json:"native_batches"`
++	SchemaPresence             [udpRelayNativeStageCount][udpRelaySchemaCount]uint64 `json:"schema_presence"`
++	SchemaTruncated            [udpRelayNativeStageCount]uint64                      `json:"schema_truncated"`
++}
++
++func (counters *udpRelayWatchCounters) snapshot() udpRelayWatchSnapshot {
++	snapshot := udpRelayWatchSnapshot{Scope: "server_global_cumulative"}
++	for index := range udpRelayWatchCounterCount {
++		snapshot.Counts[index] = counters.counts[index].Load()
++	}
++	for stage := range udpRelayNativeStageCount {
++		snapshot.NativeBatches[stage] = counters.nativeBatches[stage].Load()
++		snapshot.SchemaTruncated[stage] = counters.schemaTruncated[stage].Load()
++		for category := range udpRelaySchemaCount {
++			snapshot.SchemaPresence[stage][category] = counters.schemaPresence[stage][category].Load()
++		}
++	}
++	snapshot.PrivateSixPlayerCumulative = counters.privateSnapshot()
++	return snapshot
++}

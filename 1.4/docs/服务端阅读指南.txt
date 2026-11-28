@@ -1,0 +1,43 @@
+服务端源码诊断包导读（选材回执；2026-11-27）
+模型：gpt-6.1-sol。范围：静态读源码/Git对象/既有审计报告；没有编译、测试、游戏运行、远程访问、原始日志/玩家库读取或产品修改。
+
+一、唯一主基线
+主源码根：server-ED9
+HEAD 5554d66322ff7935d75dca30b183d232dc8d4460，读取时工作树干净。
+这是S=5a0976445e0e2de554967aac1b06407b5bcd7719叠ED9覆盖层后的普通源码：8产品文件、2测试文件。本次逐项用git hash-object按仓库属性计算blob，10项均与release/1.411-server-ed9/source-profile.json一致。
+历史43程序SHA256：ed9fefcb8afa6b2195da792c7ac92e5ab792f20f3e03581e708a1e0fd426d5a2；此为既有配对资料，不是本子任务读取远端实件的新验证。
+不要用本地母版ed85/c345代替，ED9主目录不要混入UDPwatch-v2、activity-lock、profile-clone、pet-care等独立候选；后续六账号私测7dd6单独选材，见candidate-selection.json，当前部署/运行态本任务未复核。ED9在本包中是历史线上对照；当前43运行态本任务未复核，不能由历史停服记录推断当前状态。
+
+二、完整随包范围
+server-selection.json列出cmd/qqt-server的静态内部import闭包：57个package、1963个Go源码/测试文件；跨所有build tags保留，完整internal/server/probe、application、persistence、gm及所需protocol/game、battleengine、room、match、活动/道具/宠物等内部依赖。不要只发几个UDP片段，否则权限/World/会话/库存锁链断裂。
+逐文件go_source_files是可执行选材表；package_directories用于导航，不能直接整目录拷贝（会带入同目录资源）。public_text_inputs_candidates_review_before_copy为仓库内公开schema/表/网页等文本候选，复制前主窗口复核；不读取/复制运行server.json、GM认证、.env、日志、玩家库和WAL/SHM。
+配置schema入口internal/server/probe/config.go、LoadConfig与request_limits.go，存储schema入口internal/server/persistence/schema.go。配置字段与默认值足够审读；禁止附线上带密钥的实配。必要构建/依赖：go.mod、go.sum、VERSION、CLIENT_BUILD、build-release.cmd与source-profile.json；main入口cmd/qqt-server/main.go。
+
+三、当前主线的阅读顺序（路径下文省略internal/server/probe/前缀）
+1. server.go建立UDP监听 -> udp_ingress.go每监听队列及串行consumer -> handleUDPDatagram -> room_peer_udp.go Type1/Type2 -> sender mutex -> resolve/validate -> snapshot targets -> 逐目标relay/write。看queue等待、业务处理、整批return、单目标continue四个不同边界；UDP返回成功不等于辅机收包或应用。
+2. room_peer_udp.go + room_peer_udp_pair.go + room_peer_batch.go + room_peer_compression.go + qqt1_split_egress_recovery.go + room_peer_udp_recovery.go/rendezvous_recovery.go；对应协议internal/protocol/game、transport/peer。看presence owner、liveRoomID/slot、World当前成员、endpoint/序号、split-egress恢复和压缩raw fallback。目标漏副本与整批拒绝不能混同。
+3. qqt2_native_event_authority.go -> pickup_reward_authority.go -> gameplay_compatibility.go；internal/protocol/game/combat_event.go、game_event.go以及battleengine裁决者/wire stage。新增通用FAD(0x0FAD)权限前检可影响无活动普通拾取，失败整批return，同批移动亦不relay。现有审计没有证明合法正常生产者必被误拒；需对应活局/阶段/裁决者的故障证据。
+4. 防断连：player_feature_commands.go -> disconnect_confirmation.go + internal/disconnectconfirm/protocol.go；live_sessions.go的claimAuthenticatedLease/promoteSessionContinuation与session_departure.go、tcp_sender.go、adventure_security.go。query不是逐UDP双确认，不直接清presence/World；新增token移交发生在既有sender/liveMu临界区，条件争用disconnectMu可传递等待。Type1还有authMu交点；没有现场时长就不能判成秒级根因。当前客户端query独立新TCP连接的结论来自既有交叉审计。
+5. 代际/小区重入：live_sessions.go、district_auth_receipt.go、session_departure.go、adventure_security.go与QQT1恢复活性协议。区分主连接、aux/continuation、合法lease替代、真实transportClosed及离房cleanup；不要把正常旧包拒绝当误拒。
+
+四、次要TCP与完整背景链
+TCP：server.go接入/分帧/dispatch -> tcp_ingress.go -> tcp_request_budget.go -> request_limits.go -> command handler -> tcp_sender.go。默认普通业务每连接40/s、burst80；不是全区共享40。已认证primary RoomFast走输入分类，合法观战ticket走独立screen分类，仍受对应总消息/字节额度；仅声称UIN、QSV1 magic或aux身份不能获得高额度。连续拒绝256帧才触发关闭，一帧成功重置计数。细则以源码为准，不把“豁免业务桶”写成“不限流”。用户确认聊天/结算/房间正常，故TCP只沿影响UDP的共享边保留。
+完整成本背景：activities_native_pickup.go/activities_pickup_notices.go/pickup_caps.go -> application service -> persistence；inventory_pages.go/room_inventory.go/room_inventory_item_dispatch.go -> application -> persistence/inventory_reads.go、schema与事务；adventure_damage_attribution.go、combat dispatch、battleengine；pet_growth.go runPetCare/tickPetCare -> application TickPetCare -> persistence pet-care事务。照料不要求活动掉落；无宠物也可能SELECT事务，有宠物未变值也可能写计时。既有合成库微基准不是生产耗时或卡顿复现。
+锁链必须联看room_actor.go、live_sessions.go、session_departure.go、application账号锁、persistence事务及battleengine/World锁。UDP sender mutex不是session.mu；不能因宠物持session.mu就直接推导UDP也持同一把锁。
+
+五、最小1.3对照
+本目录两个*.diff分别从6a624cde026e6f4a2c356ce5186cd2ddba08dca2、80e5cd04fbffad11038e6dada3dc947c1b8cf34d比较到当前物化ED9，覆盖普通UDP、批次权限、live/安全/离房/断连、入口限流及actor共21条路径。diff是对照资料，不是可直接应用的修复补丁。
+这两个点VERSION均1.3.0.0；不声称已经绑定用户当年的实际安装二进制。QUR安装/维护周期/双扫描及核心presence条件在1.3已有，不能标作ED9新增；通用FAD扩围与ED9 token转移需单独辨识。石化已进入较后80e点，不可全部归到1.3之后。
+
+六、资源/构建外部缺口
+embed_requirements列出闭包内全部go:embed。公开JSON/GM HTML CSS JS尽量随包；petassets/previous-large-index.bin、staffbadges/resources、adventureicons/resources/previous20/previous-top等二进制/原作资源按本任务排除。即使所有Go文本完整，缺这些embed输入仍可能无法go build；不要造空替身以声称复现原构建。其它需通过资源表/路径读取的客户端原作资源也不在此文本包。
+记录的ED9构建为Go1.26.9 windows/amd64、CGO=true，tags onnxruntime,qqt_release_no_halloween,qqt_release_activity14；go.mod声明1.26。ONNX Runtime、对应原生库/模型及第三方依赖需外部准备，本包不含可运行服务器环境。大部分游戏原作客户端/美术/音频及专有引擎资源也未由这些Go源码覆盖。build-release.cmd是构建入口参考，不在本任务执行；不要因本机有较新Go自动升级依赖。
+
+七、复核结论与不确定性
+本次完成选材与源码身份核验，没有根因结论或修复。最新审计把持续多秒consumer堵塞/UDP全区额度触顶的优先级下调，优先看归属/presence、目标跳过、FAD整批门控与写出后到达；既有汇总不是本次子任务独立运行观测。源码存在拒绝条件并不证明正常输入被误拒，条件锁链也不证明现场命中。
+供主窗口挑选的既有审计：多人卡顿源码核查-20261126/当前进展.md；两条主线追查-20261127/disconnect-audit/{结论,server,waits}.md；disconnect-audit/followup/1.3对照与后台实验结论.md；UDP相对1.3继续追查-20261127/{当前收窄结论,batch-gates,ingress-guards,continuation,shop-server-audit}.md。只选已脱敏结论，不能把原始日志/账号/远程配置一并带入源码包。
+
+八、后续六账号私测候选（独立目录）
+candidate-selection.json选择四人最小测试准备-20261127/server-src内19个Go文件，全部raw SHA256与冻结指纹吻合。该目录HEAD仍是ED9的5554d663，但存在6个tracked修改和13个新增Go文件，不能只看HEAD把它当干净ED9。既有candidate-validation回执将这些源码配对7dd6be38e709fb4c756a75ea6010f097403374562fa9da0eec94ad2163ce2da3；此为回执核对，未重读远端程序或验证当前运行态。
+新增范围为UDPwatch v2/私测样本v3和六账号fail-closed准入；它是诊断私测分支，不是已确认卡顿修复。ED9-to-private6-7dd6-source.diff只含这19个Go源码/合成测试对ED9的差异，保留在独立候选资料目录，不覆盖历史ED9主体。构建新增qqt_private_test tag；实际准入名单、private目录、运行配置、账号、ops部署脚本、执行包和运行记录全部排除。源码只保留从外部配置加载的机制及A-F槽位，没有复制真实配置。
+本任务只查源码指纹/实现回执，不重跑回执中的构建或合成测试；candidate-validation里build阶段的executable_run/deployed=false是当时状态，不能推为当前未部署。

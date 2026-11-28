@@ -1,0 +1,1195 @@
+{
+  "schema_version": 1,
+  "pets": [
+    {
+      "card_item_id": 28047,
+      "pet_type_id": 25909,
+      "name": "圣诞老人",
+      "rank": "S",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 10
+        },
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 10
+        },
+        {
+          "target": "糖币",
+          "kind": "shine",
+          "percent": 10
+        }
+      ]
+    },
+    {
+      "card_item_id": 28048,
+      "pet_type_id": 25912,
+      "name": "寒光马",
+      "rank": "A",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "材料",
+          "kind": "shine",
+          "percent": 7
+        }
+      ]
+    },
+    {
+      "card_item_id": 28049,
+      "pet_type_id": 25906,
+      "name": "九尾狐",
+      "rank": "S",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 10
+        },
+        {
+          "target": "勇气",
+          "kind": "shine",
+          "percent": 10
+        },
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 10
+        }
+      ]
+    },
+    {
+      "card_item_id": 28042,
+      "pet_type_id": 25030,
+      "name": "至尊火麒麟",
+      "rank": "S",
+      "talents": [
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 10
+        },
+        {
+          "target": "糖币",
+          "kind": "light",
+          "percent": 10
+        },
+        {
+          "target": "材料",
+          "kind": "shine",
+          "percent": 10
+        }
+      ]
+    },
+    {
+      "card_item_id": 28026,
+      "pet_type_id": 25015,
+      "name": "熊猫大宝",
+      "rank": "S",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 10
+        },
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 10
+        },
+        {
+          "target": "糖币",
+          "kind": "shine",
+          "percent": 10
+        }
+      ]
+    },
+    {
+      "card_item_id": 28050,
+      "pet_type_id": 25042,
+      "name": "雪人",
+      "rank": "S",
+      "talents": [
+        {
+          "target": "勇气",
+          "kind": "shine",
+          "percent": 10
+        },
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 10
+        },
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 10
+        }
+      ]
+    },
+    {
+      "card_item_id": 28051,
+      "pet_type_id": 25043,
+      "name": "白光虎",
+      "rank": "S",
+      "talents": [
+        {
+          "target": "材料",
+          "kind": "shine",
+          "percent": 10
+        },
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 10
+        },
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 10
+        }
+      ]
+    },
+    {
+      "card_item_id": 28041,
+      "pet_type_id": 25029,
+      "name": "神龙",
+      "rank": "S",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 10
+        },
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 10
+        },
+        {
+          "target": "材料",
+          "kind": "shine",
+          "percent": 10
+        }
+      ]
+    },
+    {
+      "card_item_id": 28052,
+      "pet_type_id": 25904,
+      "name": "海豚",
+      "rank": "S",
+      "talents": [
+        {
+          "target": "材料",
+          "kind": "shine",
+          "percent": 10
+        },
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 10
+        },
+        {
+          "target": "勇气",
+          "kind": "shine",
+          "percent": 10
+        }
+      ]
+    },
+    {
+      "card_item_id": 28017,
+      "pet_type_id": 25006,
+      "name": "光明火精灵",
+      "rank": "A",
+      "talents": [
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "糖币",
+          "kind": "light",
+          "percent": 7
+        }
+      ]
+    },
+    {
+      "card_item_id": 28023,
+      "pet_type_id": 25012,
+      "name": "紫光龙",
+      "rank": "A",
+      "talents": [
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 7
+        },
+        {
+          "target": "勇气",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "材料",
+          "kind": "shine",
+          "percent": 7
+        }
+      ]
+    },
+    {
+      "card_item_id": 28031,
+      "pet_type_id": 25020,
+      "name": "圣诞麋鹿",
+      "rank": "A",
+      "talents": [
+        {
+          "target": "材料",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 7
+        }
+      ]
+    },
+    {
+      "card_item_id": 28032,
+      "pet_type_id": 25021,
+      "name": "机甲蝎",
+      "rank": "A",
+      "talents": [
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "糖币",
+          "kind": "light",
+          "percent": 7
+        }
+      ]
+    },
+    {
+      "card_item_id": 28033,
+      "pet_type_id": 25022,
+      "name": "幸运牛娃娃",
+      "rank": "A",
+      "talents": [
+        {
+          "target": "糖币",
+          "kind": "light",
+          "percent": 7
+        },
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 7
+        }
+      ]
+    },
+    {
+      "card_item_id": 28034,
+      "pet_type_id": 25023,
+      "name": "丘比特",
+      "rank": "A",
+      "talents": [
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 7
+        }
+      ]
+    },
+    {
+      "card_item_id": 28053,
+      "pet_type_id": 25040,
+      "name": "嫦娥玉兔",
+      "rank": "A",
+      "talents": [
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 7
+        }
+      ]
+    },
+    {
+      "card_item_id": 28054,
+      "pet_type_id": 25044,
+      "name": "乖乖虎",
+      "rank": "A",
+      "talents": [
+        {
+          "target": "糖币",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 7
+        }
+      ]
+    },
+    {
+      "card_item_id": 28055,
+      "pet_type_id": 25050,
+      "name": "格里芬",
+      "rank": "A",
+      "talents": [
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 7
+        },
+        {
+          "target": "糖币",
+          "kind": "light",
+          "percent": 7
+        }
+      ]
+    },
+    {
+      "card_item_id": 28056,
+      "pet_type_id": 25054,
+      "name": "肥胖龙",
+      "rank": "A",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 7
+        },
+        {
+          "target": "勇气",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "材料",
+          "kind": "shine",
+          "percent": 7
+        }
+      ]
+    },
+    {
+      "card_item_id": 28057,
+      "pet_type_id": 25057,
+      "name": "独角兽",
+      "rank": "S",
+      "talents": [
+        {
+          "target": "材料",
+          "kind": "shine",
+          "percent": 10
+        },
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 10
+        },
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 10
+        }
+      ]
+    },
+    {
+      "card_item_id": 28029,
+      "pet_type_id": 25018,
+      "name": "梦想宝宝",
+      "rank": "B",
+      "talents": [
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 5
+        },
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 5
+        }
+      ]
+    },
+    {
+      "card_item_id": 28058,
+      "pet_type_id": 25053,
+      "name": "贵妇犬",
+      "rank": "B",
+      "talents": [
+        {
+          "target": "材料",
+          "kind": "shine",
+          "percent": 5
+        },
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 5
+        }
+      ]
+    },
+    {
+      "card_item_id": 28024,
+      "pet_type_id": 25013,
+      "name": "陆行鸟",
+      "rank": "B",
+      "talents": [
+        {
+          "target": "糖币",
+          "kind": "shine",
+          "percent": 5
+        },
+        {
+          "target": "勇气",
+          "kind": "shine",
+          "percent": 5
+        }
+      ]
+    },
+    {
+      "card_item_id": 28016,
+      "pet_type_id": 25005,
+      "name": "黑暗火精灵",
+      "rank": "B",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 5
+        },
+        {
+          "target": "亲密",
+          "kind": "light",
+          "percent": 5
+        }
+      ]
+    },
+    {
+      "card_item_id": 28019,
+      "pet_type_id": 25008,
+      "name": "流光龙",
+      "rank": "B",
+      "talents": [
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 5
+        },
+        {
+          "target": "勇气",
+          "kind": "shine",
+          "percent": 5
+        }
+      ]
+    },
+    {
+      "card_item_id": 28045,
+      "pet_type_id": 25033,
+      "name": "饲养快女",
+      "rank": "B",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 5
+        },
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 5
+        }
+      ]
+    },
+    {
+      "card_item_id": 28018,
+      "pet_type_id": 25007,
+      "name": "小菜娃",
+      "rank": "B",
+      "talents": [
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 5
+        },
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 5
+        }
+      ]
+    },
+    {
+      "card_item_id": 28025,
+      "pet_type_id": 25014,
+      "name": "粉便便",
+      "rank": "B",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 5
+        },
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 5
+        }
+      ]
+    },
+    {
+      "card_item_id": 28028,
+      "pet_type_id": 25017,
+      "name": "爱心宝宝",
+      "rank": "B",
+      "talents": [
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 5
+        },
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 5
+        }
+      ]
+    },
+    {
+      "card_item_id": 28059,
+      "pet_type_id": 25913,
+      "name": "孙小圣",
+      "rank": "B",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 5
+        },
+        {
+          "target": "勇气",
+          "kind": "shine",
+          "percent": 5
+        }
+      ]
+    },
+    {
+      "card_item_id": 28060,
+      "pet_type_id": 25911,
+      "name": "龙宝宝",
+      "rank": "B",
+      "talents": [
+        {
+          "target": "亲密",
+          "kind": "light",
+          "percent": 5
+        },
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 5
+        }
+      ]
+    },
+    {
+      "card_item_id": 28061,
+      "pet_type_id": 25903,
+      "name": "帝黑星",
+      "rank": "B",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 5
+        },
+        {
+          "target": "糖币",
+          "kind": "shine",
+          "percent": 5
+        }
+      ]
+    },
+    {
+      "card_item_id": 28062,
+      "pet_type_id": 25041,
+      "name": "彩雀",
+      "rank": "B",
+      "talents": [
+        {
+          "target": "糖币",
+          "kind": "shine",
+          "percent": 5
+        },
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 5
+        }
+      ]
+    },
+    {
+      "card_item_id": 28063,
+      "pet_type_id": 25910,
+      "name": "胖小丁",
+      "rank": "B",
+      "talents": [
+        {
+          "target": "材料",
+          "kind": "shine",
+          "percent": 5
+        },
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 5
+        }
+      ]
+    },
+    {
+      "card_item_id": 28064,
+      "pet_type_id": 25908,
+      "name": "宝石小鬼",
+      "rank": "C",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 3
+        }
+      ]
+    },
+    {
+      "card_item_id": 28027,
+      "pet_type_id": 25016,
+      "name": "咪咪猫",
+      "rank": "C",
+      "talents": [
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 3
+        }
+      ]
+    },
+    {
+      "card_item_id": 28040,
+      "pet_type_id": 25028,
+      "name": "No.1神兽",
+      "rank": "C",
+      "talents": [
+        {
+          "target": "材料",
+          "kind": "shine",
+          "percent": 3
+        }
+      ]
+    },
+    {
+      "card_item_id": 28044,
+      "pet_type_id": 25032,
+      "name": "螃蟹",
+      "rank": "C",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 3
+        }
+      ]
+    },
+    {
+      "card_item_id": 28046,
+      "pet_type_id": 25034,
+      "name": "暗夜使者",
+      "rank": "C",
+      "talents": [
+        {
+          "target": "糖币",
+          "kind": "light",
+          "percent": 3
+        }
+      ]
+    },
+    {
+      "card_item_id": 28065,
+      "pet_type_id": 25045,
+      "name": "小蝴蝶",
+      "rank": "C",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 3
+        }
+      ]
+    },
+    {
+      "card_item_id": 28066,
+      "pet_type_id": 25047,
+      "name": "肥松鼠",
+      "rank": "C",
+      "talents": [
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 3
+        }
+      ]
+    },
+    {
+      "card_item_id": 28067,
+      "pet_type_id": 25052,
+      "name": "外星人",
+      "rank": "C",
+      "talents": [
+        {
+          "target": "材料",
+          "kind": "shine",
+          "percent": 3
+        }
+      ]
+    },
+    {
+      "card_item_id": 28068,
+      "pet_type_id": 25056,
+      "name": "龙猫",
+      "rank": "C",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 3
+        }
+      ]
+    },
+    {
+      "card_item_id": 28069,
+      "pet_type_id": 25058,
+      "name": "幽灵王子",
+      "rank": "C",
+      "talents": [
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 3
+        }
+      ]
+    },
+    {
+      "card_item_id": 28070,
+      "pet_type_id": 25901,
+      "name": "毛毛兽",
+      "rank": "C",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 3
+        }
+      ]
+    },
+    {
+      "card_item_id": 28071,
+      "pet_type_id": 25902,
+      "name": "树苗",
+      "rank": "C",
+      "talents": [
+        {
+          "target": "勇气",
+          "kind": "shine",
+          "percent": 3
+        }
+      ]
+    },
+    {
+      "card_item_id": 28072,
+      "pet_type_id": 25905,
+      "name": "酷比兔子",
+      "rank": "C",
+      "talents": [
+        {
+          "target": "材料",
+          "kind": "shine",
+          "percent": 3
+        }
+      ]
+    },
+    {
+      "card_item_id": 28073,
+      "pet_type_id": 25907,
+      "name": "糖果国王",
+      "rank": "C",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 3
+        }
+      ]
+    },
+    {
+      "card_item_id": 28074,
+      "pet_type_id": 25055,
+      "name": "新年兔子",
+      "rank": "D",
+      "talents": [
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 3
+        }
+      ]
+    },
+    {
+      "card_item_id": 28014,
+      "pet_type_id": 25004,
+      "name": "爱情酷比",
+      "rank": "D",
+      "talents": []
+    },
+    {
+      "card_item_id": 28043,
+      "pet_type_id": 25031,
+      "name": "红包Q",
+      "rank": "D",
+      "talents": []
+    },
+    {
+      "card_item_id": 28008,
+      "pet_type_id": 25114,
+      "name": "布鲁斯",
+      "rank": "D",
+      "talents": []
+    },
+    {
+      "card_item_id": 28013,
+      "pet_type_id": 25096,
+      "name": "恩佐",
+      "rank": "D",
+      "talents": []
+    },
+    {
+      "card_item_id": 28010,
+      "pet_type_id": 25072,
+      "name": "善战的恶魔",
+      "rank": "D",
+      "talents": []
+    },
+    {
+      "card_item_id": 28075,
+      "pet_type_id": 25051,
+      "name": "私房猫",
+      "rank": "D",
+      "talents": []
+    },
+    {
+      "card_item_id": 28076,
+      "pet_type_id": 25048,
+      "name": "飞骷髅",
+      "rank": "D",
+      "talents": []
+    },
+    {
+      "card_item_id": 28077,
+      "pet_type_id": 25046,
+      "name": "小雪兔",
+      "rank": "D",
+      "talents": []
+    },
+    {
+      "card_item_id": 28078,
+      "pet_type_id": 25035,
+      "name": "炯炯有神",
+      "rank": "D",
+      "talents": []
+    },
+    {
+      "card_item_id": 28038,
+      "pet_type_id": 25026,
+      "name": "爱情Q哥",
+      "rank": "D",
+      "talents": []
+    },
+    {
+      "card_item_id": 28039,
+      "pet_type_id": 25027,
+      "name": "爱情Q妹",
+      "rank": "D",
+      "talents": []
+    },
+    {
+      "card_item_id": 28006,
+      "pet_type_id": 25038,
+      "name": "勤劳米多",
+      "rank": "D",
+      "talents": []
+    },
+    {
+      "card_item_id": 28036,
+      "pet_type_id": 25024,
+      "name": "旺旺狗",
+      "rank": "D",
+      "talents": []
+    },
+    {
+      "card_item_id": 28079,
+      "pet_type_id": 25914,
+      "name": "地狱火龙",
+      "rank": "S",
+      "description_prefix": "诞生于地底烈焰的小龙，愿用炽热双翼守护伙伴。",
+      "talents": [
+        {
+          "target": "糖币",
+          "kind": "shine",
+          "percent": 10
+        },
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 10
+        },
+        {
+          "target": "勇气",
+          "kind": "shine",
+          "percent": 10
+        }
+      ]
+    },
+    {
+      "card_item_id": 28080,
+      "pet_type_id": 25915,
+      "name": "沙漠乔驼",
+      "rank": "S",
+      "description_prefix": "来自大漠商队的小伙伴，循着驼铃陪你远行。",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 10
+        },
+        {
+          "target": "糖币",
+          "kind": "light",
+          "percent": 10
+        },
+        {
+          "target": "糖币",
+          "kind": "shine",
+          "percent": 10
+        }
+      ]
+    },
+    {
+      "card_item_id": 28081,
+      "pet_type_id": 25916,
+      "name": "幽糖巫喵",
+      "rank": "B",
+      "preview_only": true,
+      "description_prefix": "2026年万圣节活动兑换获得的B级宠物卡，可领养幽糖巫喵。",
+      "talents": [
+        {
+          "target": "糖币",
+          "kind": "light",
+          "percent": 5
+        },
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 5
+        }
+      ],
+      "talent_label": "天赋：",
+      "talent_separator": "、"
+    },
+    {
+      "card_item_id": 28082,
+      "pet_type_id": 25917,
+      "name": "绯月魅喵",
+      "rank": "A",
+      "preview_only": true,
+      "description_prefix": "2026年万圣节活动兑换获得的A级宠物卡，可领养绯月魅喵。",
+      "talents": [
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "糖币",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 7
+        }
+      ],
+      "talent_label": "天赋：",
+      "talent_separator": "、"
+    },
+    {
+      "card_item_id": 28083,
+      "pet_type_id": 25918,
+      "name": "霜月猫爵",
+      "rank": "S",
+      "preview_only": true,
+      "description_prefix": "2026年万圣节活动期间，通过欢乐幸运星抽奖获得的S级宠物卡，可领养霜月猫爵。",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 10
+        },
+        {
+          "target": "勇气",
+          "kind": "shine",
+          "percent": 10
+        },
+        {
+          "target": "材料",
+          "kind": "shine",
+          "percent": 10
+        }
+      ],
+      "talent_label": "天赋：",
+      "talent_separator": "、"
+    },
+    {
+      "card_item_id": 28084,
+      "pet_type_id": 25919,
+      "name": "夜幕猫爵",
+      "rank": "A",
+      "preview_only": true,
+      "description_prefix": "2026年万圣节活动兑换获得的A级宠物卡，可领养夜幕猫爵。",
+      "talents": [
+        {
+          "target": "积分",
+          "kind": "shine",
+          "percent": 7
+        },
+        {
+          "target": "勇气",
+          "kind": "light",
+          "percent": 7
+        },
+        {
+          "target": "材料",
+          "kind": "shine",
+          "percent": 7
+        }
+      ],
+      "talent_label": "天赋：",
+      "talent_separator": "、"
+    },
+    {
+      "card_item_id": 28085,
+      "pet_type_id": 25049,
+      "name": "小萝莉",
+      "rank": "A",
+      "description_prefix": "击败金色杰王子时有机会获得的A级宠物卡，可领养小萝莉。",
+      "talents": [
+        {"target": "积分", "kind": "shine", "percent": 7},
+        {"target": "亲密", "kind": "shine", "percent": 7},
+        {"target": "糖币", "kind": "light", "percent": 7}
+      ],
+      "talent_label": "天赋：",
+      "talent_separator": "、"
+    },
+    {
+      "card_item_id": 28086,
+      "pet_type_id": 25920,
+      "name": "缀夜星",
+      "rank": "S",
+      "preview_only": true,
+      "description_prefix": "击败金色杰王子时有机会获得的S级宠物卡，可领养缀夜星。",
+      "talent_label": "天赋：",
+      "talent_separator": "、",
+      "talents": [
+        {
+          "target": "亲密",
+          "kind": "shine",
+          "percent": 10
+        },
+        {
+          "target": "积分",
+          "kind": "light",
+          "percent": 10
+        },
+        {
+          "target": "糖币",
+          "kind": "shine",
+          "percent": 10
+        }
+      ]
+    }
+  ]
+}

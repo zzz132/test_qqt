@@ -1,0 +1,198 @@
+[
+  {
+    "item_id": 32002,
+    "category": "bomb",
+    "resource_id": 1001,
+    "name": "剑魄鎏睿",
+    "description": "白玉凝光，剑魄流转。百家字泡泡系列·剑魄鎏睿。",
+    "frames": 4
+  },
+  {
+    "item_id": 32002,
+    "category": "bomb",
+    "resource_id": 1001,
+    "name": "剑魄鎏睿",
+    "description": "专属荣耀，献给全服首位达到 2000 声望的玩家。",
+    "frames": 4
+  },
+  {
+    "item_id": 32010,
+    "category": "bomb",
+    "resource_id": 1005,
+    "name": "撒旦之链",
+    "description": "黑铬凝光，银链环绕，骷髅印记绽放暗夜锋芒。",
+    "frames": 4
+  },
+  {
+    "item_id": 32011,
+    "category": "bg",
+    "resource_id": 1003,
+    "name": "撒旦之链背景",
+    "description": "黑铬与银链交织，骷髅纹饰点亮暗夜。撒旦之链主题动态背景。",
+    "frames": 6
+  },
+  {
+    "item_id": 32012,
+    "category": "namecard",
+    "resource_id": 1002,
+    "name": "撒旦之链名片",
+    "description": "银链流光，暗夜留名。撒旦之链主题动态名片。",
+    "frames": 6
+  },
+  {
+    "item_id": 32010,
+    "category": "bomb",
+    "resource_id": 1005,
+    "name": "撒旦之链",
+    "description": "黑铬凝光，银链环绕，骷髅印记绽放暗夜锋芒。「撒旦之链」套系·泡泡外观。",
+    "frames": 4
+  },
+  {
+    "item_id": 32010,
+    "category": "bomb",
+    "resource_id": 1005,
+    "name": "撒旦之链",
+    "description": "黑铬凝光，银链环绕，骷髅印记绽放暗夜锋芒。「撒旦之链」套系·泡泡外观。装备后，所获积分增加1%。",
+    "frames": 4
+  },
+  {
+    "item_id": 32990,
+    "category": "cap",
+    "resource_id": 1500,
+    "name": "金红虎甲·头盔",
+    "description": "金红虎甲套系的头盔外观。",
+    "frames": 24,
+    "storefront": true,
+    "walk_frames": 24
+  },
+  {
+    "item_id": 32992,
+    "category": "cladorn",
+    "resource_id": 1500,
+    "name": "金红虎甲·衣甲",
+    "description": "金红虎甲套系的衣甲外观。",
+    "frames": 24,
+    "storefront": true,
+    "walk_frames": 24
+  },
+  {
+    "item_id": 32996,
+    "category": "npack",
+    "resource_id": 1500,
+    "name": "金红虎甲·背负长枪",
+    "description": "金红虎甲套系的背负长枪外观。",
+    "frames": 24,
+    "storefront": true,
+    "walk_frames": 24
+  },
+  {
+    "item_id": 32994,
+    "category": "fpack",
+    "resource_id": 1500,
+    "name": "金红虎甲·白披风",
+    "description": "金红虎甲套系的白披风外观。",
+    "frames": 24,
+    "storefront": true,
+    "walk_frames": 24
+  },
+  {
+    "item_id": 32991,
+    "category": "cap",
+    "resource_id": 1501,
+    "name": "银紫虎甲·头盔",
+    "description": "银紫虎甲套系的头盔外观。",
+    "frames": 24,
+    "storefront": true,
+    "walk_frames": 24
+  },
+  {
+    "item_id": 32993,
+    "category": "cladorn",
+    "resource_id": 1501,
+    "name": "银紫虎甲·衣甲",
+    "description": "银紫虎甲套系的衣甲外观。",
+    "frames": 24,
+    "storefront": true,
+    "walk_frames": 24
+  },
+  {
+    "item_id": 32997,
+    "category": "npack",
+    "resource_id": 1501,
+    "name": "银紫虎甲·背负长枪",
+    "description": "银紫虎甲套系的背负长枪外观。",
+    "frames": 24,
+    "storefront": true,
+    "walk_frames": 24
+  },
+  {
+    "item_id": 32995,
+    "category": "fpack",
+    "resource_id": 1501,
+    "name": "银紫虎甲·白披风",
+    "description": "银紫虎甲套系的白披风外观。",
+    "frames": 24,
+    "storefront": true,
+    "walk_frames": 24
+  },
+  {
+    "item_id": 32990,
+    "category": "cap",
+    "resource_id": 1500,
+    "name": "金红虎甲·头盔",
+    "description": "金红虎魂套系，黄金甲内城 BOSS 掉落。虎纹头盔配以白缨，盔壳居中衬出武将气势。",
+    "frames": 24,
+    "storefront": true,
+    "walk_frames": 24
+  },
+  {
+    "item_id": 32992,
+    "category": "cladorn",
+    "resource_id": 1500,
+    "name": "金红虎甲·衣甲",
+    "description": "金红虎魂套系，黄金甲内城 BOSS 掉落。虎纹衣甲搭配完整袖甲，环绕闪电随动作流转。",
+    "frames": 24,
+    "storefront": true,
+    "walk_frames": 24
+  },
+  {
+    "item_id": 32996,
+    "category": "npack",
+    "resource_id": 1500,
+    "name": "金红虎甲·背负长枪",
+    "description": "金红虎魂套系，黄金甲内城 BOSS 掉落。修长的背负长枪，以斜向枪身衬托武将身姿。",
+    "frames": 24,
+    "storefront": true,
+    "walk_frames": 24
+  },
+  {
+    "item_id": 32991,
+    "category": "cap",
+    "resource_id": 1501,
+    "name": "银紫虎甲·头盔",
+    "description": "银紫虎魂套系，黄金甲外城 BOSS 掉落。虎纹头盔配以白缨，盔壳居中衬出武将气势。",
+    "frames": 24,
+    "storefront": true,
+    "walk_frames": 24
+  },
+  {
+    "item_id": 32993,
+    "category": "cladorn",
+    "resource_id": 1501,
+    "name": "银紫虎甲·衣甲",
+    "description": "银紫虎魂套系，黄金甲外城 BOSS 掉落。虎纹衣甲搭配完整袖甲，环绕闪电随动作流转。",
+    "frames": 24,
+    "storefront": true,
+    "walk_frames": 24
+  },
+  {
+    "item_id": 32997,
+    "category": "npack",
+    "resource_id": 1501,
+    "name": "银紫虎甲·背负长枪",
+    "description": "银紫虎魂套系，黄金甲外城 BOSS 掉落。修长的背负长枪，以斜向枪身衬托武将身姿。",
+    "frames": 24,
+    "storefront": true,
+    "walk_frames": 24
+  }
+]

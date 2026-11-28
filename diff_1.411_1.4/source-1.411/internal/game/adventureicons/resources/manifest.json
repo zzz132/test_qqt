@@ -1,0 +1,186 @@
+{
+  "schema_version": 2,
+  "levels": [
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+  ],
+  "frames": {
+    "31": 1,
+    "32": 1,
+    "33": 1,
+    "34": 1,
+    "35": 1,
+    "36": 1,
+    "37": 1,
+    "38": 1,
+    "39": 8,
+    "40": 8
+  },
+  "files": {
+    "object/ui/level/adventure/031.img": "a766df056e40d69693953e7dbb6eeb15373cb2ab2d1e0fe05524d842c11fb2f8",
+    "object/ui/level/adventure/032.img": "090ebac38b2e7a47a7e25e4bf74190007151cbde5e1635cee4fd9d69e029fbb9",
+    "object/ui/level/adventure/033.img": "4cbf3adbf283a503572f348eb2305818c56dd16859ac5fb6e70c6e31122f6c5a",
+    "object/ui/level/adventure/034.img": "3b1fef2f0f464680f40b5f6f6a21b257b4abf96b24206a95c4a602ea5178c0d4",
+    "object/ui/level/adventure/035.img": "710a953c7d617f303a50f6273077849d70e2c52bf5ed81081977569d81e33ade",
+    "object/ui/level/adventure/036.img": "4aea2ba99187d176dc3eb4df4d3cb0685e95d621f6047413327e56334f95afdd",
+    "object/ui/level/adventure/037.img": "611b888c50c7e65f2ecfb778f87c9ae45d797b24190d51b48d064c3f0f709aff",
+    "object/ui/level/adventure/038.img": "1fbbc4ff4fd071018e990e898d37d33e33e2298db7f17b3a411c08d9a1285dca",
+    "object/ui/level/adventure/039.img": "7607a8c7b3dd4ab151d26ef2c1bc950296e84b0da9ed6a9c0acf68bdf5e92ca9",
+    "object/ui/level/adventure/040.img": "7e50603670119e30eb894576be1c3a86e0dad22c6559927552e345e80e99d8ca",
+    "res/qqt-hd/index.bin": "7fa3cb26c07b8de6a7bc1779206dfdc8cc0e303012a3f64bf48bbc035f325339",
+    "res/qqt-hd/pixels/0baa6e0078f48e85619b72353a2721e990a96c48a5c4f7d2ec832ec0f3c9c286.bin": "0baa6e0078f48e85619b72353a2721e990a96c48a5c4f7d2ec832ec0f3c9c286",
+    "res/qqt-hd/pixels/14f5c43ac67d102814abb742da1ec0ba520dc3f9a15e6cf60825a057155fa3ad.bin": "14f5c43ac67d102814abb742da1ec0ba520dc3f9a15e6cf60825a057155fa3ad",
+    "res/qqt-hd/pixels/16416278fb10d9526403aeb3329b48aafd9775788593437c97102aad5de01799.bin": "16416278fb10d9526403aeb3329b48aafd9775788593437c97102aad5de01799",
+    "res/qqt-hd/pixels/1e16a0f0b1c962b08d475719c2358f757e8af66ebf2985bb78b39470e295bfaa.bin": "1e16a0f0b1c962b08d475719c2358f757e8af66ebf2985bb78b39470e295bfaa",
+    "res/qqt-hd/pixels/263cf714631f743f5fd9db2eff8241aff0bda74e79594793ad1a01ac04f7d3c1.bin": "263cf714631f743f5fd9db2eff8241aff0bda74e79594793ad1a01ac04f7d3c1",
+    "res/qqt-hd/pixels/2e26493c6978b84b4864ee17d7c9f8036b9e6d2dd3ac08ee8aa576a678b79cca.bin": "2e26493c6978b84b4864ee17d7c9f8036b9e6d2dd3ac08ee8aa576a678b79cca",
+    "res/qqt-hd/pixels/356ddf85ca332d40a64ff78292b0c15ac25d0054a3d2ef4e193832144158f88b.bin": "356ddf85ca332d40a64ff78292b0c15ac25d0054a3d2ef4e193832144158f88b",
+    "res/qqt-hd/pixels/452162c8338029ca05a2dcdd8790c710375c880ea098dd8450c77bc9b91583d7.bin": "452162c8338029ca05a2dcdd8790c710375c880ea098dd8450c77bc9b91583d7",
+    "res/qqt-hd/pixels/5a55d70b530ad6fa42e238f7637f7c504e7213d926dcdc9889fbbfbf42f8d064.bin": "5a55d70b530ad6fa42e238f7637f7c504e7213d926dcdc9889fbbfbf42f8d064",
+    "res/qqt-hd/pixels/6f6adf25afe0086a755f4f8c0d4db68be99fb3e5c396e5b7dc7e3ec112b53403.bin": "6f6adf25afe0086a755f4f8c0d4db68be99fb3e5c396e5b7dc7e3ec112b53403",
+    "res/qqt-hd/pixels/774417058919b14cea34c9fc5d7e8feca019940a786f375aa39e7a0200556ff1.bin": "774417058919b14cea34c9fc5d7e8feca019940a786f375aa39e7a0200556ff1",
+    "res/qqt-hd/pixels/882524190fb7cbf5cb19bf3fc4b5d4df284e898cfa16abfcedfb7893609bba34.bin": "882524190fb7cbf5cb19bf3fc4b5d4df284e898cfa16abfcedfb7893609bba34",
+    "res/qqt-hd/pixels/8a55ded0091282b106ab3cb3b72adebf3d9f8472738849d41f6a542030d55a7d.bin": "8a55ded0091282b106ab3cb3b72adebf3d9f8472738849d41f6a542030d55a7d",
+    "res/qqt-hd/pixels/991b53d70f23c7a8edbe06db26f9ed2412937a112860e5e370cb5ecb8d67d2fa.bin": "991b53d70f23c7a8edbe06db26f9ed2412937a112860e5e370cb5ecb8d67d2fa",
+    "res/qqt-hd/pixels/9e77bc1a1ee46e9477c2a07418f095f00ed98a8890c60de7027c1870dfe1af58.bin": "9e77bc1a1ee46e9477c2a07418f095f00ed98a8890c60de7027c1870dfe1af58",
+    "res/qqt-hd/pixels/a6bf95b04aa8f293d4545bea08b314cd6a2bfb47374f4e783558cff6b2f503f2.bin": "a6bf95b04aa8f293d4545bea08b314cd6a2bfb47374f4e783558cff6b2f503f2",
+    "res/qqt-hd/pixels/b26512169235e3d7cb2544871d722564daa59156db6a907fd7f2deb41f09472f.bin": "b26512169235e3d7cb2544871d722564daa59156db6a907fd7f2deb41f09472f",
+    "res/qqt-hd/pixels/b6cfeb62f4f9b5d4778d18547b9a40185a2a87c82727a0e9679288aa19ecacd0.bin": "b6cfeb62f4f9b5d4778d18547b9a40185a2a87c82727a0e9679288aa19ecacd0",
+    "res/qqt-hd/pixels/c5b92b9c765e836a20dea2b10a67341da100332c55acd2f6f5c1ca1eaf153b3d.bin": "c5b92b9c765e836a20dea2b10a67341da100332c55acd2f6f5c1ca1eaf153b3d",
+    "res/qqt-hd/pixels/c5ebd499ba86b3d6c45f62f17116d44a565c153a59d43f28c3901298da711d16.bin": "c5ebd499ba86b3d6c45f62f17116d44a565c153a59d43f28c3901298da711d16",
+    "res/qqt-hd/pixels/cefb33491c071468516c2e9a5c8c42a49548f5bdbf109fcf8645c618fd376ab4.bin": "cefb33491c071468516c2e9a5c8c42a49548f5bdbf109fcf8645c618fd376ab4",
+    "res/qqt-hd/pixels/e3716d767f46fbfcd25a208d82dff949118b66c977af99f4e1f65da0e13553e2.bin": "e3716d767f46fbfcd25a208d82dff949118b66c977af99f4e1f65da0e13553e2",
+    "res/qqt-hd/pixels/e3fc2e30c29b0e33bd0aaebd0f9cc909fd2c46701d2313d1132f8f6b0246f789.bin": "e3fc2e30c29b0e33bd0aaebd0f9cc909fd2c46701d2313d1132f8f6b0246f789",
+    "res/qqt-hd/pixels/ed3be52ef6e0788ef8d22c802976243c7f3536081e4c486541eda3014ab200f5.bin": "ed3be52ef6e0788ef8d22c802976243c7f3536081e4c486541eda3014ab200f5"
+  },
+  "sources": [
+    {
+      "level": 39,
+      "file": "assets/art/adventure-ranks/source/level39-approved-20261107.png",
+      "sha256": "f20e1e909eefa882ff0578333a1b00e857c2610557b12af3b341bbf20d30b573"
+    },
+    {
+      "level": 40,
+      "file": "assets/art/adventure-ranks/source/level40-approved-20261107.png",
+      "sha256": "68618fc9d21197b69a38d4116ba755452ece130998f52549fbdd3fcd652837b9"
+    }
+  ],
+  "derived_bases": {
+    "39": {
+      "alpha_floor": 96,
+      "alpha_levels": [
+        0,
+        255
+      ],
+      "base_25": "assets/art/adventure-ranks/native/039.png",
+      "base_25_sha256": "28de5d55f12bcbb44e02edc0a95d0e300274983a198d17ed419e6167d9c94401",
+      "base_50": "assets/art/adventure-ranks/native/039-hd.png",
+      "base_50_sha256": "5f87dce00fa36c8ad6c8d21cdcf796469bdcd782640b921cf0b2f7d6f16244fb",
+      "canvas": [
+        25,
+        25
+      ],
+      "crop": [
+        192,
+        162,
+        1063,
+        977
+      ],
+      "fit": 23,
+      "hd_canvas": [
+        50,
+        50
+      ],
+      "note": "crop/scale/centre only; frames and DIMG/HD encoding are Go",
+      "scale_25": 0.026406,
+      "scale_50": 0.052813,
+      "source": "assets/art/adventure-ranks/source/level39-approved-20261107.png",
+      "source_sha256": "f20e1e909eefa882ff0578333a1b00e857c2610557b12af3b341bbf20d30b573",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "visible_25": [
+        23,
+        22
+      ],
+      "visible_origin_25": [
+        1,
+        1
+      ]
+    },
+    "40": {
+      "alpha_floor": 96,
+      "alpha_levels": [
+        0,
+        255
+      ],
+      "base_25": "assets/art/adventure-ranks/native/040.png",
+      "base_25_sha256": "dc7743339aafb3d02b83a1af8b545411317c11d5c1bb661f140a0446d2364e4b",
+      "base_50": "assets/art/adventure-ranks/native/040-hd.png",
+      "base_50_sha256": "357e2909377b1010feb4be8e1927f61ae74092d69c8edaf2401b4a6d35a46129",
+      "canvas": [
+        25,
+        25
+      ],
+      "crop": [
+        143,
+        109,
+        1112,
+        1070
+      ],
+      "fit": 23,
+      "hd_canvas": [
+        50,
+        50
+      ],
+      "note": "crop/scale/centre only; frames and DIMG/HD encoding are Go",
+      "scale_25": 0.023736,
+      "scale_50": 0.047472,
+      "source": "assets/art/adventure-ranks/source/level40-approved-20261107.png",
+      "source_sha256": "68618fc9d21197b69a38d4116ba755452ece130998f52549fbdd3fcd652837b9",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "visible_25": [
+        23,
+        23
+      ],
+      "visible_origin_25": [
+        1,
+        1
+      ]
+    }
+  },
+  "animation": {
+    "frames": 8,
+    "base_frame": 0,
+    "amplitude_permille": [
+      0,
+      22,
+      62,
+      105,
+      150,
+      132,
+      80,
+      32
+    ],
+    "selection": "alpha\u003e0 \u0026\u0026 HSV saturation\u003e=0.35 \u0026\u0026 value\u003e=0.85 (polished gold edge and gem highlights only)",
+    "modulation": "rgb=(rgb*(1000+amp)+500)/1000; alpha plane untouched",
+    "geometry": "25x25 native and 50x50 HD canvases; one fixed alpha silhouette",
+    "cycle_millis_hint": 960,
+    "limits": [
+      "native chat rich-text frame advance is not runtime-verified",
+      "HUD/profile animation depends on the installed framescheme/framespeed support"
+    ]
+  }
+}

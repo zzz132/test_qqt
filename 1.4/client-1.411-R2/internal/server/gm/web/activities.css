@@ -1,0 +1,43 @@
+/* Shared activity editors inherit the main GM theme and navigation. */
+.activity-admin .page-title{margin-bottom:.6rem}
+.activity-admin main{display:grid;grid-template-columns:240px minmax(0,1fr);gap:1.5rem}
+.activity-admin aside.panel{align-self:start}
+.activity-admin article{min-width:0}
+.activity-admin label{display:block;margin:.8rem 0;color:var(--text-secondary);font-size:.9rem}
+.activity-admin input,.activity-admin select,.activity-admin textarea{padding:.625rem .75rem;max-width:100%;background:var(--bg-elevated);color:var(--text-primary);border:1px solid var(--border);border-radius:6px;font:inherit;color-scheme:dark}
+.activity-admin input[type=text],.activity-admin input[type=datetime-local],.activity-admin textarea{width:100%}
+.activity-admin input[type=checkbox]{accent-color:var(--accent);margin-right:.3rem}
+.activity-admin input:focus,.activity-admin select:focus,.activity-admin textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.activity-admin button{margin:.25rem .25rem .25rem 0;cursor:pointer}
+.activity-admin button:not(.btn-primary){background:var(--bg-elevated);color:var(--text-primary);border:1px solid var(--border);padding:.625rem .8rem;border-radius:6px;font:inherit;font-size:.9rem}
+.activity-admin button:not(.btn-primary):hover{border-color:var(--text-secondary)}
+.activity-admin .switches{display:flex;gap:1.2rem;flex-wrap:wrap}
+.activity-admin .switches label{display:inline}
+.activity-admin textarea{font-family:Consolas,monospace}
+.activity-admin #status{white-space:pre-wrap;margin:.75rem 0 1.5rem;font-size:.9rem}
+.activity-admin #list button{display:block;width:100%;text-align:left;overflow-wrap:anywhere}
+.activity-admin pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:460px;overflow:auto;font-size:.8rem;margin-top:1rem}
+.activity-admin .help{color:var(--text-secondary);font-size:.875rem;margin:.6rem 0 1rem}
+.activity-admin .row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.activity-admin .rule-table{overflow-x:auto;margin-bottom:1rem}
+.activity-admin .rule-table table{border-collapse:collapse;width:100%;font-size:.85rem}
+.activity-admin .rule-table td,.activity-admin .rule-table th{padding:.6rem .4rem;border-bottom:1px solid var(--border);text-align:left}
+.activity-admin .rule-table th{color:var(--text-secondary);font-weight:500}
+.activity-admin .rule-table input{width:90px;padding:.45rem}
+.activity-admin details{margin:1.2rem 0}
+.activity-admin summary{cursor:pointer;padding:.6rem 0;color:var(--accent)}
+.activity-admin .error{color:var(--danger)}
+.activity-admin .success{color:var(--success)}
+.activity-admin a:not(.tab-btn):not(.btn-secondary){color:var(--accent)}
+.tabs a.tab-btn{text-decoration:none}
+.header-actions a.btn-secondary{text-decoration:none;display:inline-block}
+@media(max-width:850px){.activity-admin main,.activity-admin .row{display:block}}
+/* Shared quotas and per-encounter rules use the existing GM theme. */
+.activity-pool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1rem 0}
+.activity-pool-card,.boss-drop-card{background:var(--bg-elevated);border:1px solid var(--border);border-radius:8px;padding:1rem}
+.activity-pool-card input[type=number]{width:100%}.boss-editor-note{background:var(--bg-elevated);border-left:3px solid var(--text-secondary);padding:.8rem 1rem;color:var(--text-secondary);font-size:.85rem;margin:1rem 0}
+.boss-editor-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:1.2rem;margin-top:1rem}.boss-editor-list{border:1px solid var(--border);border-radius:6px;padding:.6rem;background:var(--bg-base);align-self:start}.boss-editor-list h4{color:var(--text-secondary);font-size:.8rem;margin:.6rem}.activity-admin .boss-editor-list button{display:block;width:100%;text-align:left;margin:.2rem 0;background:transparent;border-color:transparent}.activity-admin .boss-editor-list button.selected{color:var(--accent);border-color:var(--accent);background:var(--bg-elevated)}
+.boss-editor-detail{min-width:0}.boss-base-fields{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:center}.boss-drop-card{margin:1rem 0}.boss-drop-heading{display:flex;justify-content:space-between;align-items:center}.boss-drop-fields{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:.8rem}.boss-drop-fields input,.boss-drop-fields select{width:100%}.boss-drop-card .activity-item-field{max-width:100%}.boss-drop-card details{margin:.5rem 0}.boss-editor-detail>details label{display:inline-flex;align-items:center;gap:.5rem;margin:.4rem .9rem .4rem 0}#bossDropSelect{max-width:100%;margin-top:.8rem}
+@media(max-width:1150px){.activity-pool-grid{grid-template-columns:1fr}.boss-drop-fields{grid-template-columns:1fr 1fr}.boss-base-fields{grid-template-columns:1fr}}@media(max-width:850px){.boss-editor-layout{display:block}.boss-editor-list{display:none}.boss-drop-fields{grid-template-columns:1fr}}
+
+.pool-card-heading{display:flex;align-items:center;gap:.7rem}.pool-material-icon{width:42px;height:42px;object-fit:contain;background:var(--bg-base);border:1px solid var(--border);border-radius:5px;padding:3px}

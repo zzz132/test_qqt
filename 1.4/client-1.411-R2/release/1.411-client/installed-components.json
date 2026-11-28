@@ -1,0 +1,126 @@
+{
+  "schema": "qqt-local-1.411-installed-components-v1",
+  "version": "1.4.1.1",
+  "display_version": "1.411",
+  "client_source_base": "7ff78902afea5a55774909795ebfc50db3c6fe63",
+  "actual_installed_components": [
+    {
+      "relative": "QQTang-Client.exe",
+      "exists": true,
+      "bytes": 4098560,
+      "sha256": "1fe4e5ba419c276cb3427222b75a3d041e6219a3efdf61efcc9dfa594cd99b75",
+      "manifest_sha256": "1fe4e5ba419c276cb3427222b75a3d041e6219a3efdf61efcc9dfa594cd99b75",
+      "matches_manifest": true
+    },
+    {
+      "relative": "runtime/bin/qqt-launch-local.exe",
+      "exists": true,
+      "bytes": 6318592,
+      "sha256": "71ef63afeb0d84340b1a3c4921528873d201f8bc1e90b51f4308a38f3ec9f24e",
+      "manifest_sha256": "71ef63afeb0d84340b1a3c4921528873d201f8bc1e90b51f4308a38f3ec9f24e",
+      "matches_manifest": true
+    },
+    {
+      "relative": "runtime/bin/qqt-launcher-core.exe",
+      "exists": true,
+      "bytes": 12285440,
+      "sha256": "78a817e95ab479d8738d1885203d767eda015e64d2d6d9ad3aea28eefefa7429",
+      "manifest_sha256": "78a817e95ab479d8738d1885203d767eda015e64d2d6d9ad3aea28eefefa7429",
+      "matches_manifest": true
+    },
+    {
+      "relative": "runtime/bin/qqt-login-immediate.exe",
+      "exists": true,
+      "bytes": 4117504,
+      "sha256": "ece982a85942bc63cc79d87722a235b8ef9a256016cf6b0a6c52ce57918446e4",
+      "manifest_sha256": "ece982a85942bc63cc79d87722a235b8ef9a256016cf6b0a6c52ce57918446e4",
+      "matches_manifest": true
+    },
+    {
+      "relative": "runtime/bin/qqt-player-log-export.exe",
+      "exists": true,
+      "bytes": 3585536,
+      "sha256": "7ef7eafd530621536e63d35f6534cd0f7cda6aca84c3759caede9447023451a8",
+      "manifest_sha256": "7ef7eafd530621536e63d35f6534cd0f7cda6aca84c3759caede9447023451a8",
+      "matches_manifest": true
+    },
+    {
+      "relative": "runtime/client-patched/Client.exe",
+      "exists": true,
+      "bytes": 14041088,
+      "sha256": "5fce083901cef451b11c121ef10d68b6f47f00424e731584ec2a14a77fbd5ebe",
+      "manifest_sha256": "5fce083901cef451b11c121ef10d68b6f47f00424e731584ec2a14a77fbd5ebe",
+      "matches_manifest": true
+    },
+    {
+      "relative": "runtime/client-patched/QQTSection.dll",
+      "exists": true,
+      "bytes": 483328,
+      "sha256": "60dd33cdd576cd937dd87f3486ccb973a02fd5e28a854142dc4d8594c60db7cd",
+      "manifest_sha256": "60dd33cdd576cd937dd87f3486ccb973a02fd5e28a854142dc4d8594c60db7cd",
+      "matches_manifest": true
+    },
+    {
+      "relative": "runtime/client-patched/qqtfeatures.pyd",
+      "exists": true,
+      "bytes": 3469824,
+      "sha256": "c2381056c40acaf3f020c375c2d2a9993138494ff6efff2ac76f4e81c068d008",
+      "manifest_sha256": "c2381056c40acaf3f020c375c2d2a9993138494ff6efff2ac76f4e81c068d008",
+      "matches_manifest": true
+    },
+    {
+      "relative": "runtime/client-patched/res/uiRes/uiMain.pyc",
+      "exists": true,
+      "bytes": 779043,
+      "sha256": "a998bfa69b88c123bf2e3444c037564a7bcbab361c9939ac71955729df894925",
+      "manifest_sha256": "a998bfa69b88c123bf2e3444c037564a7bcbab361c9939ac71955729df894925",
+      "matches_manifest": true
+    },
+    {
+      "relative": "runtime/client-patched/res/uiRes/uiSelRoom.pyc",
+      "exists": true,
+      "bytes": 387005,
+      "sha256": "97363f91870df7f0cc1b99574d5085538bc2a5de2673372d09566661618c9fa7",
+      "manifest_sha256": "97363f91870df7f0cc1b99574d5085538bc2a5de2673372d09566661618c9fa7",
+      "matches_manifest": true
+    },
+    {
+      "relative": "runtime/client-patched/res/uiRes/uiSelSect.pyc",
+      "exists": true,
+      "bytes": 57326,
+      "sha256": "38a3f0221d65e556de1e3e0bd31810c2757cb26fc90e76a83a5e0acccb596e1d",
+      "manifest_sha256": "38a3f0221d65e556de1e3e0bd31810c2757cb26fc90e76a83a5e0acccb596e1d",
+      "matches_manifest": true
+    },
+    {
+      "relative": "runtime/client-patched/object/ui/login/qqt_login_notice.txt",
+      "exists": true,
+      "bytes": 5744,
+      "sha256": "9ef4ea4b92702404bae7358ac7291ab2d04cbd0371b42edecdbec6873564144e",
+      "manifest_sha256": "6423efc3df56fec1f4b41cfa78a45b39cf76badd97b3590f3cccc19ef31038ec",
+      "matches_manifest": false
+    }
+  ],
+  "server_profiles": [
+    {
+      "role": "installed_local_test_server",
+      "source_commit": "ed85d0c88f8e8f01470f11ccd1ae37e83f6a477c",
+      "branch": "release/local-1.411-server-20261127",
+      "executable_sha256": "c345ee7cc1d3359627200be6b2299bac2d1e34e2f0fcfc479bfa29c4908432b8"
+    },
+    {
+      "role": "paired_server_ed9",
+      "source_base_commit": "5a0976445e0e2de554967aac1b06407b5bcd7719",
+      "branch": "release/server-ed9-1.411-20261127",
+      "executable_sha256": "ed9fefcb8afa6b2195da792c7ac92e5ab792f20f3e03581e708a1e0fd426d5a2"
+    }
+  ],
+  "scope": "Source archive and static identities; no binaries, credentials, player data or runtime logs.",
+  "limits": [
+    "This matches the installed local client, not every player package sharing the 1.411 display label.",
+    "Final UI outputs are a998/97363/38a3; earlier childapproved d0b6/7c00/e426 are superseded.",
+    "Installed login notice differs from the earlier manifest and is not silently updated here.",
+    "Legacy engine, original DLL/PYC inputs, Python 2.3 runtime and artwork build inputs remain external.",
+    "Historical recipes include local paths and are preserved as source evidence; building/installing was not performed during upload."
+  ]
+}

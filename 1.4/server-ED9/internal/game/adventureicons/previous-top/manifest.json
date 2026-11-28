@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "levels": [
+    39,
+    40
+  ],
+  "files": {
+    "object/ui/level/adventure/039.img": "189d17d12f3b776ce7ac1a892ea78a4dacdc3a94c32e74cfb67321ca3cf10040",
+    "object/ui/level/adventure/040.img": "5bed29bd26a9d6dab786414c127425595c1cb1f909907f0243d819a4f0eecf2b"
+  },
+  "superseded_hd_keys": [
+    "35e5109dd46e1d161a9eebce14b3354066a6c8a31a21ef14e3aedfe9a8be623b",
+    "8c77e99655e31789a86675ec37afcbe56566351793029b1c680ac3e72d7980d6"
+  ],
+  "note": "v3 25px top ranks; only exact matches may be upgraded or removed"
+}

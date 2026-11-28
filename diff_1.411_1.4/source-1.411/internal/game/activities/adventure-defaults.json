@@ -1,0 +1,162 @@
+{
+  "enabled": true,
+  "min_real_players": 2,
+  "routes": [
+    {
+      "route_id": 1,
+      "enabled": true,
+      "candy": {
+        "chance_bps": 2930,
+        "quantity": 3
+      },
+      "gift_box": {
+        "chance_bps": 4400,
+        "quantity": 3
+      }
+    },
+    {
+      "route_id": 2,
+      "enabled": true,
+      "candy": {
+        "chance_bps": 2800,
+        "quantity": 3
+      },
+      "gift_box": {
+        "chance_bps": 4200,
+        "quantity": 3
+      }
+    },
+    {
+      "route_id": 3,
+      "enabled": true,
+      "candy": {
+        "chance_bps": 3400,
+        "quantity": 2
+      },
+      "gift_box": {
+        "chance_bps": 5100,
+        "quantity": 2
+      }
+    },
+    {
+      "route_id": 4,
+      "enabled": true,
+      "candy": {
+        "chance_bps": 2800,
+        "quantity": 3
+      },
+      "gift_box": {
+        "chance_bps": 4200,
+        "quantity": 3
+      }
+    },
+    {
+      "route_id": 5,
+      "enabled": true,
+      "candy": {
+        "chance_bps": 2400,
+        "quantity": 2
+      },
+      "gift_box": {
+        "chance_bps": 3600,
+        "quantity": 2
+      }
+    },
+    {
+      "route_id": 6,
+      "enabled": true,
+      "candy": {
+        "chance_bps": 2600,
+        "quantity": 2
+      },
+      "gift_box": {
+        "chance_bps": 3900,
+        "quantity": 2
+      }
+    },
+    {
+      "route_id": 7,
+      "enabled": true,
+      "candy": {
+        "chance_bps": 2200,
+        "quantity": 2
+      },
+      "gift_box": {
+        "chance_bps": 3300,
+        "quantity": 2
+      }
+    },
+    {
+      "route_id": 13,
+      "enabled": true,
+      "candy": {
+        "chance_bps": 2930,
+        "quantity": 3
+      },
+      "gift_box": {
+        "chance_bps": 4400,
+        "quantity": 3
+      }
+    },
+    {
+      "route_id": 8,
+      "enabled": true,
+      "candy": {
+        "chance_bps": 1400,
+        "quantity": 2
+      },
+      "gift_box": {
+        "chance_bps": 2100,
+        "quantity": 2
+      }
+    },
+    {
+      "route_id": 9,
+      "enabled": true,
+      "candy": {
+        "chance_bps": 1400,
+        "quantity": 2
+      },
+      "gift_box": {
+        "chance_bps": 2100,
+        "quantity": 2
+      }
+    },
+    {
+      "route_id": 10,
+      "enabled": true,
+      "candy": {
+        "chance_bps": 1600,
+        "quantity": 2
+      },
+      "gift_box": {
+        "chance_bps": 2400,
+        "quantity": 2
+      }
+    },
+    {
+      "route_id": 11,
+      "enabled": true,
+      "candy": {
+        "chance_bps": 1200,
+        "quantity": 2
+      },
+      "gift_box": {
+        "chance_bps": 1800,
+        "quantity": 2
+      }
+    },
+    {
+      "route_id": 12,
+      "enabled": true,
+      "candy": {
+        "chance_bps": 1200,
+        "quantity": 2
+      },
+      "gift_box": {
+        "chance_bps": 1800,
+        "quantity": 2
+      }
+    }
+  ]
+}
